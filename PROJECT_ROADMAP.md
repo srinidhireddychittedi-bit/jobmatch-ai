@@ -9,7 +9,7 @@ Each phase starts only after it is approved.
 | 0 | Project setup, configuration, logging, health checks | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Partial: piloted on 40 postings; human review, vocabulary decisions and the backfill (10 of 200) are open |
+| 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. The backfill (10 of 200) continues daily; human review is in phase 7 |
 | 3 | Full-text, vector and hybrid search, query parsing | Done |
 | 4A | Résumé parsing and profiles | Next, not started |
 | 4B | Recommendations | Pending |
@@ -69,18 +69,16 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 
 ## Phases in detail
 
-### 2B. Remaining work
+### 2B. Closed on 2026-12-20
 
 - **Done:** evidence check for every extracted value, seniority and skill rules, longer input, checked
   search filters, pilot on 40 postings ([results](docs/ingestion.md#pilot-on-40-postings-2026-12-20)).
-- **Prepared:** review page and comparison report, backfill tool and plan, vocabulary proposals, 60
-  postings reserved for phase 7C.
-- **Open, for the owner:**
-  1. review 20 pilot postings ([how](docs/ingestion.md#review-the-postings-yourself));
-  2. then decide on 110 skill proposals ([how](docs/ingestion.md#skill-vocabulary-why-417-of-513-names-didnt-match));
-  3. run one backfill batch a day, 190 postings left ([how](docs/ingestion.md#backfill-up-to-200-more-postings)).
-- **Accepted when:** the pilot is scored against the human labels and the difference to the AI labels is
-  explained. The backfill and vocabulary may continue during phase 4A.
+- **Also done:** automated second review of 20 postings
+  ([results](docs/ingestion.md#second-automated-review)); an automated decision with a reason for each of the 110 skill
+  proposals, approved by the owner as a whole and applied ([effect](docs/ingestion.md#skill-vocabulary-why-417-of-513-names-didnt-match)); backfill tool and plan; 60 postings reserved for phase 7C.
+- **Still running, for the owner:** run one backfill batch a day, 190 postings left ([how](docs/ingestion.md#backfill-up-to-200-more-postings)).
+- **Accepted when:** the pilot is scored with both sets of AI labels and the differences are explained (done). The
+  human review has moved to phase 7A. The backfill may continue during phase 4A.
 
 ### 4A. Résumé parsing and profiles
 
@@ -143,7 +141,9 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 
 - **Done:** results saved with date, commit, model and dataset version (search, extraction,
   truncation); a human review page for extraction.
-- **Tasks:** one command for all suites; human labelling for search and recommendations;
+- **Tasks:** one command for all suites; human labelling for search and recommendations; human review of the 20
+  pilot postings, starting with the skill lists where the two automated sets differ; the 19 deferred
+  skill proposals; a check of the 83 accepted ones on postings they weren't made from;
   versioned label files; dataset version in the older embedding experiment.
 - **Accepted when:** one command lists and runs every suite; AI and human labels can't be mixed
   by accident; a report refuses to compare different dataset versions without a warning.
@@ -229,6 +229,8 @@ Changes are compared with this and need a decision before they are adopted.
 | 2026-12-20 | Extract up to 200 more postings with the free plan, at most 45 a day; buy no quota | Enough to develop phase 4, with a reserve for search |
 | 2026-12-20 | Reserve 60 random postings for the final extraction test | The pilot influenced the rules, so it can't show how they generalise |
 | 2026-12-20 | New skills need a person's decision | Most unmatched names aren't useful skills |
+| 2026-12-20 | Apply the AI assistant's 83 accepted skills; the owner approved them as a whole | Each has a recorded reason; human checks follow in phase 7 |
+| 2026-12-20 | Category tags never give a job a skill | "Sales" would have marked 110 postings, whatever the job asks for |
 
 **Open:** whether to extract more than these 200. New postings appear faster than the free plan can process them.
 
@@ -240,8 +242,9 @@ Changes are compared with this and need a decision before they are adopted.
 | `search_labels_multilingual_extra.json` | 229 pairs, not graded blind | AI assistant | 0 |
 | `extraction_labels.json` | 5 postings | AI assistant | 0 |
 | `extraction_pilot_labels_ai.json` | 20 postings | AI assistant | 0 |
+| `extraction_pilot_labels_automated_review.json` | The same 20 postings, with quotes | The same AI assistant | 0 |
 | `extraction_pilot_labels_human.json` | Doesn't exist until the review is imported | Project owner | – |
-| `skill_mentions_classified.csv`, `skill_candidates.csv` | 487 names, 110 proposals | AI assistant | 0 |
+| `skill_mentions_classified.csv`, `skill_candidates.csv` | 487 names, 110 proposals with decisions | AI assistant | 0 |
 | `extraction_holdout.json` | 60 postings, no labels yet | – | – |
 | `query_understanding_cases.json` | 8 queries | AI assistant | 0 |
 

@@ -62,7 +62,7 @@ see `.env.example`.
 Extracted facts must be backed by a quote from the posting; anything else stays unknown. In a
 pilot on 40 postings, with 20 labelled by an AI assistant and not yet reviewed by a human, this removed all
 9 values that the postings didn't state, and lost 3 correct ones. Precision was 0.96 and
-recall 0.79 for known skills. Some rules were fixed after seeing these postings, so expect less on new ones. See
+recall 0.79 for known skills. A second automated review, by the same assistant, gave 0.96 and 0.82. These figures use the first 126 skills; the vocabulary now has 204 ([effect](docs/ingestion.md#skill-vocabulary-why-417-of-513-names-didnt-match)). Some rules were fixed after seeing these postings, so expect less on new ones. See
 [the pilot](docs/ingestion.md#pilot-on-40-postings-2026-12-20).
 
 ## Search

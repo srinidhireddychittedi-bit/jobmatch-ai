@@ -87,7 +87,7 @@ identical data makes no LLM calls and no embedding calls (tested).
   The rest stay queued. Errors about one posting don't count towards this.
 - **Graceful without an LLM:** with no API key (or `--no-llm`) jobs are still
   stored, embedded and searchable. Source fields, title rules and source
-  tags still apply.
+  Remotive's skill tags still apply.
 
 **Which value wins** ([`enrich.py`](../src/jobmatch_ai/ingest/enrich.py)), highest first:
 
@@ -212,6 +212,36 @@ seeing these postings. Before that, the check left one wrong seniority, and skil
 An [earlier check](../evals/results/llm_extraction_20261220_072743_c8dd92f-dirty.md) with the first
 prompt on five postings led to these changes.
 
+### Second, automated review
+
+The same 20 postings were reviewed again **by the same AI assistant, not by a human**
+([labels](../evals/data/extraction_pilot_labels_automated_review.json),
+[report](../evals/results/extraction_pilot_automated_review_20261220_155841_d4f8b70-dirty.md)). It worked from the posting text alone, without opening the
+earlier labels or the model's answers. Every labelled value has a quote, and `score` stops if a quote isn't in the posting.
+Missing information is `null`. Fields that the posting leaves ambiguous are skipped.
+
+| Saved extraction, scored with | First AI labels | Automated review |
+|---|---|---|
+| Seniority | 17 of 17 | 17 of 17 |
+| Remote type | 15 of 18 | 15 of 19 |
+| Employment type | 17 of 19 | 17 of 18 |
+| Salary amounts and currency | all right | all right |
+| Salary period | 19 of 20 | 19 of 20 |
+| Skills: precision / recall / F1 | 0.96 / 0.79 / 0.87 | 0.96 / 0.82 / 0.88 |
+| Required skills: precision / recall / F1 | 0.81 / 0.72 / 0.76 | 0.81 / 0.76 / 0.78 |
+
+**All seven fields agree** wherever both sets have a label. The skill lists differ in five postings, always
+about what counts as a skill: whether a duty ("product management", "data analysis") or a tool in the team's stack
+(PostgreSQL) is a requirement. That is a question for the labelling rules.
+
+**Six stated values are still missing, and none is wrong:** remote type in four postings ("work from home or use one of our
+offices", "im Homeoffice", "working from home regularly", an internship in an office and on a quay), "Vollzeit" in a list of job
+details, and "Annually". The 11 missed skills are mostly tools in duties or examples: AWS, Azure and GCP, CI/CD, dbt, Terraform, Looker.
+
+**Agreement here isn't proof.** One assistant made both sets, had worked with these results before, and shares
+its own blind spots. No model from another family was available. It also knew the skill proposals below when it
+wrote the skill lists. The review by a person is planned for phase 7.
+
 ### Review the postings yourself
 
 ```bash
@@ -232,7 +262,7 @@ uv run python -m jobmatch_ai.evals.extraction_eval score
 This creates `evals/data/extraction_pilot_labels_human.json` and a separate report. AI-made labels stay
 in their own file. The report scores the same extraction with both sets of labels, side by side, and lists every
 difference between them. It also records the vocabulary version, because skill scores change when the
-vocabulary does. So finish the review **before** applying new skills. The review page contains full
+vocabulary does. The review page contains full
 postings, so Git ignores its folder.
 
 ### Skill vocabulary: why 417 of 513 names didn't match
@@ -252,24 +282,78 @@ Every unmatched name of the pilot was classified **by an AI assistant**
 So the vocabulary explains only 159 of the 417. The other 258 show a different problem: the model lists things
 that the prompt tells it to leave out. They do no harm, because unmatched names aren't stored.
 
-**The proposals** are in [`skill_candidates.csv`](../evals/data/skill_candidates.csv): 110 rows, of which 77 are
-recommended and 33 marked "unsure" with a reason. Nothing is added without a person's decision:
+**The proposals** are in [`skill_candidates.csv`](../evals/data/skill_candidates.csv): 110 rows, of which 77 were
+recommended and 33 marked "unsure". **An AI assistant has decided on each row: 83 accepted, 8 rejected, 19 deferred to
+phase 7.** The `automated_decision`, `automated_aliases` and `automated_reason` columns hold the result. The `decision`
+column is kept for a person and always wins.
 
-1. Open the file in a spreadsheet program. Write `accept` or `reject` in the `decision` column. An
-   empty cell means no. The aliases can be edited too. Save it as CSV.
-2. Run:
+| Rule | Example |
+|---|---|
+| Accept a tool, standard or method with one clear meaning | `slurm`, `hgb` (German accounting law), `it-grundschutz` |
+| Accept exact translations | "regeltechniek" → control engineering, "automates" → plc |
+| Map a narrower name to the broader skill | "month-end close" → accounting |
+| Leave out a name with a second meaning | "PCI" (also a hardware bus), "EMR" (also an Amazon service), "Lambda" and "Aladdin" |
+| Reject what is too general or a soft skill | cloud computing, AI tools, software engineering, negotiation |
+| Defer when one name covers several skills, or the evidence is thin | audit, process automation, telephony |
+
+Unfamiliar names were checked in documentation or reference works, for example at the
+[BSI](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Zertifizierung-und-Anerkennung/Zertifizierung-von-Managementsystemen/ISO-27001-Basis-IT-Grundschutz/iso-27001-basis-it-grundschutz.html),
+[Slurm](https://slurm.schedmd.com/overview.html),
+[KPMG](https://kpmg.com/de/en/home/insights/overview/accounting-financial-reporting-ifrs-hgb.html) (HGB) and
+[Techniques de l'Ingénieur](https://www.techniques-ingenieur.fr/base-documentaire/automatique-robotique-th16/automatique-sequentielle-42395210/automates-programmables-industriels-s8015/) (PLC).
+
+**Applied on 2026-12-20.** The project owner approved the decisions as a whole, without checking single rows. Measured in
+the database before and after ([before](../evals/results/vocabulary_coverage_20261220_161230_d4f8b70-dirty.md),
+[after](../evals/results/vocabulary_coverage_20261220_161338_d4f8b70-dirty.md)):
+
+| | Before | After |
+|---|---|---|
+| Skills in the vocabulary | 126 | 204 |
+| Pilot: names that match | 96 of 513 | 211 of 515 |
+| Pilot: translated names that match | 0 of 20 | 15 of 20 |
+| Pilot: postings without a known skill | 17 of 40 | 5 of 40 |
+| Backfill: names that match | 21 of 133 | 31 of 133 |
+| Backfill: postings without a known skill | 4 of 10 | 2 of 10 |
+| Skills, automated review labels: right / extra / missed | 49 / 2 / 11 | 104 / 4 / 15 |
+| Required skills, automated review labels: precision / recall | 0.81 / 0.76 | 0.86 / 0.85 |
+| Required skills, first AI labels: precision / recall | 0.81 / 0.72 | 0.77 / 0.85 |
+| Stored jobs with at least one skill | 81 | **48** |
+| Stored links between jobs and skills (required ones) | 206 (103) | 254 (194) |
+
+The pilot has two more names because the text check now knows more aliases.
+
+**Fewer jobs have a skill, on purpose.** A tag can no longer prove a skill on its own:
+
+| Source tags | Problem | Rule now |
+|---|---|---|
+| Arbeitnow, Jobicy | They name departments and job categories. "Sales" would have given 110 postings the skill `sales`, "Cybersecurity" gave auditors `security` | Never a skill |
+| Remotive | They name skills, but an office assistant was tagged `php` and `git` | Nice-to-have, and only if the posting's text contains it |
+| Remotive, ordinary words ("REST", "Go", "Excel", "R") | "The rest of the team" looks like REST | Never a skill |
+
+Two postings now have the skill `sales`, both from extracted requirements. The jobs that lost their skills
+get them back, from their text, when they are extracted.
+
+**What these numbers don't show**
+
+- **This is the fit to known postings, not a forecast.** The proposals were made from the names in these postings.
+  Only new backfill batches and the reserved set can show how the list generalises.
+- **Precision depends on the labels.** It rises with one set and falls with the other, because the first labels
+  don't list some of the new skills. No human has checked either set.
+- **More matches don't prove better recommendations.** That can only be measured in phase 4B.
+
+Further vocabulary work waits for phase 7. To change a row, write `accept` or `reject` in the `decision` column, which
+always wins. `apply` only adds names; to remove one, edit `skills_vocabulary.json`. Then:
 
 ```bash
-uv run python -m jobmatch_ai.evals.vocabulary apply      # refuses typos and conflicting names
-uv run python -m jobmatch_ai.ingest seed-skills
-uv run python -m jobmatch_ai.ingest rebuild              # offline, no API calls
-uv run python -m jobmatch_ai.evals.vocabulary coverage
+uv run python -m jobmatch_ai.evals.vocabulary apply --automated    # without the flag: only a person's decisions
+uv run python -m jobmatch_ai.ingest rebuild                        # offline, no API calls
+uv run python -m jobmatch_ai.evals.vocabulary coverage             # measures and saves a report
 ```
 
-Accepting all recommended rows would raise matching names in the pilot from 96 to 209 of 513 (19% to 41%), and
-postings without any known skill would fall from 17 to 5 of 40. These are the postings the proposals were
-made from, so expect less on new ones. The next backfill batches will show it. `vocabulary new` then lists
-the names that nobody has classified yet.
+`rebuild` loads the vocabulary and updates all jobs in one transaction, so an error changes nothing. A second run
+changes 0 jobs. It refuses to start while a backfill batch is running.
+
+`vocabulary new` then lists the names that nobody has classified yet.
 
 ### Backfill: up to 200 more postings
 
@@ -393,8 +477,8 @@ Counts are from the end of the pilot. Every backfill batch changes them a little
 - **Salary:** 179 of 1,213 jobs (15%), mostly from Jobicy. Amounts are in several
   currencies (PHP, KRW, CZK, ...) and aren't converted. Yearly figures for hourly
   jobs assume 40 hours for 52 weeks.
-- **Skills:** only 76 jobs (6%) have one. 40 jobs were extracted with the LLM; for the others,
-  skills come only from source tags.
+- **Skills:** only 48 jobs (4%) have one: 43 of the 50 extracted with the LLM, and 5 through Remotive's
+  tags.
 - **Remote type:** known for 380 jobs (31%). Arbeitnow's `remote: false` doesn't
   distinguish on-site from hybrid, so it is stored as unknown.
 - **Seniority:** known for 598 jobs (49%), less than before because vague titles are no longer guessed.

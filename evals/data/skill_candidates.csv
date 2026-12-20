@@ -1,111 +1,111 @@
-decision,recommendation,skill,kind,aliases,seen_as,mentions,postings_containing_a_seen_name,reason
-,accept,crm,new skill,crm software; client relationship management (crm); customer relationship management,crm; crm software; client relationship management (crm),3,126,
-,accept,ai agents,new skill,agent frameworks; agent architecture; multi‑agent workflows; ai agent; agentic ai; multi-agent workflows,ai agents; agent frameworks; agent architecture; multi‑agent workflows,4,103,
-,accept,audit,new skill,audits; auditing,audit; audits,2,98,
-,accept,testing,more names for an existing skill,automatisiertes testing; tests,automatisiertes testing; tests,2,92,
-,accept,payments,new skill,payment operations; card payments; electronic payments,payments; payment operations; card payments; electronic payments,4,91,
-,accept,go-to-market,new skill,gtm; go-to-market strategies; go-to-market strategy,go-to-market; gtm; go-to-market strategies,3,90,
-,accept,devops,new skill,,devops,1,59,
-,accept,ai coding tools,new skill,ai coding agents; claude code; codex; copilot; cursor; github copilot,ai coding tools; ai coding agents; claude code; codex; copilot; cursor,6,57,
-,accept,sales,new skill,enterprise sales; channel sales; indirect sales; consultative selling; b2b sales; vertrieb; vente,enterprise sales; channel sales; indirect sales; consultative selling,4,55,"Also matches the source tag Sales, so about 110 postings get it as nice-to-have"
-,accept,forecasting,new skill,demand forecasting,forecasting,1,54,
-,accept,social media,new skill,social media marketing; social media management,social media,2,47,
-,accept,erp,new skill,enterprise resource planning,erp,1,42,
-,accept,data engineering,new skill,modern data engineering; data pipelines; data pipeline,modern data engineering; data pipelines,2,36,
-,accept,technical support,new skill,it-support; helpdesk; it support; technischer support; help desk,technical support; it-support; helpdesk,3,35,
-,accept,iam,new skill,identity and access management,iam; identity and access management,2,33,
-,accept,microsoft office,new skill,ms office; office 365,ms office,3,32,
-,accept,code review,new skill,code reviews,code reviews,1,31,
-,accept,cloud security,new skill,,cloud security,1,24,
-,accept,google workspace,new skill,google sheets,google workspace; google sheets,2,22,
-,accept,containers,new skill,containerization; conteneurs,containers,1,20,
-,accept,databricks,new skill,,databricks,1,17,
-,accept,root cause analysis,new skill,root-cause analysis,root-cause analysis,1,17,
-,accept,controlling,new skill,,controlling,1,17,
-,accept,iso 27001,new skill,iso27001; iso/iec 27001,iso 27001,1,16,
-,accept,partner management,new skill,channel partner relationships; strategic partnerships,partner management; channel partner relationships; strategic partnerships,3,16,
-,accept,soc 2,new skill,soc2,soc 2,1,14,
-,accept,encryption,new skill,cryptography,encryption,1,14,
-,accept,financial reporting,new skill,,financial reporting,1,14,
-,accept,platform engineering,new skill,,platform engineering,1,12,
-,accept,embedded systems,new skill,embedded software; bare-metal embedded architectures; embedded,embedded software; bare-metal embedded architectures,2,10,
-,accept,security,more names for an existing skill,security engineering; cybersecurity expertise,security engineering; cybersecurity expertise,2,10,
-,accept,generative ai,new skill,genai; gen ai,genai,1,9,
-,accept,incident management,new skill,incident reviews; incident response,incident reviews,1,8,
-,accept,campaign management,new skill,kampagnen; campaigns,kampagnen,1,8,
-,accept,accounting,new skill,general ledger accounting; u.s. gaap accounting; journal entries; bank reconciliations; account balancing; month-end close; transaction-level reconciliations; buchhaltung; comptabilité,general ledger accounting; u.s. gaap accounting; journal entries; bank reconciliations; account balancing; month-end close; transaction-level reconciliations,7,8,
-,accept,m&a,new skill,mergers and acquisitions,m&a,1,8,
-,accept,prompt engineering,new skill,,prompt engineering,1,7,
-,accept,infiniband,new skill,,infiniband,1,7,
-,accept,nist,new skill,nist csf,nist,1,7,
-,accept,grc,new skill,"security governance; governance, risk and compliance; governance risk and compliance",security governance,1,7,
-,accept,plc,new skill,automates; sps; programmable logic controller,plc; automates,2,7,
-,accept,fraud prevention,new skill,fraud detection,fraud prevention,1,7,
-,accept,program management,new skill,programme management,program management,1,7,
-,accept,fp&a,new skill,financial planning and analysis; financial planning & analysis,fp&a,1,6,
-,accept,transfer pricing,new skill,,transfer pricing,1,6,
-,accept,jetpack compose,new skill,,jetpack compose,1,5,
-,accept,internal controls,new skill,,internal controls,1,5,
-,accept,sql,more names for an existing skill,bases de données sql; basic sql,bases de données sql; basic sql,2,5,
-,accept,sagemaker,new skill,amazon sagemaker,sagemaker,1,4,
-,accept,slurm,new skill,,slurm,1,4,
-,accept,opentelemetry,new skill,otel,opentelemetry,1,4,
-,accept,swiftui,new skill,,swiftui,1,4,
-,accept,uikit,new skill,,uikit,1,4,
-,accept,pci dss,new skill,pci,pci,1,4,
-,accept,risk management,new skill,enterprise risk management; risk controls; risk modeling,enterprise risk management; risk controls; risk modeling,3,4,
-,accept,product marketing,new skill,product positioning,product positioning,1,4,
-,accept,financial modeling,new skill,three-statement forecasts; financial modelling,financial modeling; three-statement forecasts,2,4,
-,accept,openshift,new skill,red hat openshift,red hat openshift,1,3,
-,accept,object-oriented programming,new skill,programmation orientée objet; oop; object oriented; object-oriented,programmation orientée objet,1,3,
-,accept,webrtc,new skill,webrtc concepts,webrtc concepts,1,3,
-,accept,data analysis,more names for an existing skill,data-analyse,data-analyse,1,3,
-,accept,mlflow,new skill,,mlflow,1,2,
-,accept,experimental design,new skill,a/b testing; experimentation,experimental design,1,2,
-,accept,functional programming,new skill,programmation fonctionnelle,programmation fonctionnelle,1,2,
-,accept,content creation,new skill,content-erstellung,content-erstellung,2,2,
-,accept,content strategy,new skill,content-strategien,content-strategien,1,2,
-,accept,digital marketing,new skill,digitalem marketing; digitales marketing; online marketing,digitalem marketing,2,2,
-,accept,tax,new skill,steuerrecht; international taxation; indirect taxes; taxation; tax compliance,steuerrecht; international taxation; indirect taxes,3,2,
-,accept,data quality,new skill,data quality monitoring,data quality monitoring; data quality monitoring tools and frameworks,2,1,
-,accept,rtos,new skill,freertos,"rtos internals (zephyr, freertos, threadx)",1,1,
-,accept,control engineering,new skill,regeltechniek; systems & control; regelungstechnik; control systems,regeltechniek; systems & control,2,1,
-,accept,robotics,new skill,robots industriels; industrial robots,robots industriels,1,1,
-,accept,electronic medical records,new skill,electronic medical record (emr); emr; ehr; electronic health records,electronic medical record (emr),1,1,
-,accept,mlops,more names for an existing skill,mlops best practices; model deployment,mlops best practices,1,1,
-,accept,nosql,new skill,bases de données nosql; nosql databases,bases de données nosql,1,0,
-,accept,vault,new skill,hashicorp vault,hashicorp vault,1,0,
-,accept,meddpicc,new skill,structured sales methodologies meddpicc; meddic,structured sales methodologies meddpicc,1,0,
-,unsure,cloud computing,new skill,cloud; cloud-native environments; distributed cloud services; cloud infrastructure; cloud-native,cloud; cloud-native environments; distributed cloud services,4,256,"Very general; aws, azure and gcp say more"
-,unsure,ai tools,new skill,ai-enabled tools; ki-tools; chatgpt; claude; gemini,ai tools; ai-enabled tools; ki-tools; chatgpt; claude; gemini,8,213,"Common, but says little about a candidate"
-,unsure,process automation,new skill,automation; automating workflows; workflow automation,automation; automating workflows,2,194,"""Automation"" also means industrial automation"
-,unsure,api development,new skill,apis; openapi; api design,apis; openapi,2,122,"""APIs"" alone is vague"
-,unsure,software engineering,new skill,programmeren; software development,software engineering; programmeren,2,81,Very general
-,unsure,negotiation,new skill,,negotiation,1,53,Between a professional and a soft skill
-,unsure,data visualization,new skill,dashboards; dashboard experience; data visualisation,dashboards; dashboard experience,2,46,"""Dashboards"" can also mean only reading them"
-,unsure,customer experience,new skill,,customer experience,1,40,Often a team name and not a skill
-,unsure,slack,new skill,,slack,1,31,"Easy to learn, says little about a candidate"
-,unsure,okr,new skill,okrs,okr; okrs,2,13,"A method of setting goals, rarely decisive"
-,unsure,bloomberg,new skill,bloomberg terminal,bloomberg,1,8,Also a company name
-,unsure,schematics,new skill,wiring diagrams,schematics; wiring diagrams,2,7,Few postings so far
-,unsure,llm evaluation,new skill,evals,evals,1,5,Few postings so far
-,unsure,gpu computing,new skill,gpu clusters; gpu/xpu clusters,gpu clusters; gpu/xpu clusters,2,5,Few postings so far
-,unsure,telephony,new skill,voip; sip; telefonie,voip; sip; telefonie,3,5,Few postings so far
-,unsure,aws,more names for an existing skill,lambda,lambda,1,5,"""Lambda"" is also a company"
-,unsure,geospatial analysis,new skill,geospatial; gis,geospatial,1,4,Few postings so far
-,unsure,market research,new skill,market analysis; qualitative research; quantitative research,market analysis; qualitative research; quantitative research,3,4,Few postings so far
-,unsure,hmi,new skill,,hmi,1,3,Few postings so far
-,unsure,cash management,new skill,,cash management,1,3,Few postings so far
-,unsure,hgb,new skill,,hgb,1,3,German accounting law; few postings so far
-,unsure,motivational interviewing,new skill,,motivational interviewing,1,3,Few postings so far
-,unsure,it-grundschutz,new skill,bsi it-grundschutz,bsi it-grundschutz,1,2,"One posting, but a standard name in Germany"
-,unsure,vehicle electronics,new skill,fahrzeugelektronik; automotive electronics; vehicle electrical systems,fahrzeugelektronik; automotive electronics; vehicle electrical systems,3,2,Few postings so far
-,unsure,inference serving,new skill,model serving,inference serving,1,1,Few postings so far
-,unsure,athena,new skill,amazon athena; aws athena,athena,1,1,One posting
-,unsure,hardware-in-the-loop,new skill,hil-testsystemen; hil; hil testing,hil-testsystemen,1,1,One posting
-,unsure,sage intacct,new skill,,sage intacct,1,1,One posting
-,unsure,blackrock aladdin,new skill,aladdin,blackrock aladdin,1,1,One posting
-,unsure,simcorp dimension,new skill,,simcorp dimension,1,1,One posting
-,unsure,pitchbook,new skill,,pitchbook,1,1,One posting
-,unsure,capital iq,new skill,s&p capital iq pro; s&p capital iq,s&p capital iq pro,1,1,One posting
-,unsure,trauma-informed care,new skill,,trauma-informed care,1,1,One posting
+decision,recommendation,skill,kind,aliases,automated_decision,automated_aliases,automated_reason,seen_as,mentions,postings_containing_a_seen_name,reason
+,accept,crm,new skill,crm software; client relationship management (crm); customer relationship management,accept,crm software; client relationship management (crm); customer relationship management,Customer relationship management: software and practice with one clear meaning; the names are spellings of it.,crm; crm software; client relationship management (crm),3,126,
+,accept,ai agents,new skill,agent frameworks; agent architecture; multi‑agent workflows; ai agent; agentic ai; multi-agent workflows,accept,agent frameworks; agent architecture; multi‑agent workflows; ai agent; agentic ai; multi-agent workflows,Building LLM agents. The aliases name parts of the same work.,ai agents; agent frameworks; agent architecture; multi‑agent workflows,4,103,
+,accept,audit,new skill,audits; auditing,defer,,"One word for three different skills here: accounting, compliance and internal audits. Needs separate entries.",audit; audits,2,98,
+,accept,testing,more names for an existing skill,automatisiertes testing; tests,accept,automatisiertes testing,'automatisiertes Testing' is German for automated testing. 'tests' is left out: as a bare word it can mean anything.,automatisiertes testing; tests,2,92,
+,accept,payments,new skill,payment operations; card payments; electronic payments,accept,payment operations; card payments; electronic payments,"Work on payment systems, stated as experience in two postings; the aliases are narrower forms.",payments; payment operations; card payments; electronic payments,4,91,
+,accept,go-to-market,new skill,gtm; go-to-market strategies; go-to-market strategy,accept,gtm; go-to-market strategies; go-to-market strategy,Planning a product launch. GTM is its standard abbreviation.,go-to-market; gtm; go-to-market strategies,3,90,
+,accept,devops,new skill,,accept,,Standard name with one meaning.,devops,1,59,
+,accept,ai coding tools,new skill,ai coding agents; claude code; codex; copilot; cursor; github copilot,accept,ai coding agents; claude code; codex; cursor; github copilot,"Claude Code, Codex, Cursor and GitHub Copilot are coding tools. Bare 'copilot' is left out: Microsoft 365 Copilot is an office assistant.",ai coding tools; ai coding agents; claude code; codex; copilot; cursor,6,57,
+,accept,sales,new skill,enterprise sales; channel sales; indirect sales; consultative selling; b2b sales; vertrieb; vente,accept,enterprise sales; channel sales; indirect sales; consultative selling; b2b sales; vertrieb; vente,"A genuine profession; the aliases are forms of it, 'Vertrieb' and 'vente' the German and French words. Side effect: the source's category tags Sales and Vente match too.",enterprise sales; channel sales; indirect sales; consultative selling,4,55,"Also matches the source tag Sales, so about 110 postings get it as nice-to-have"
+,accept,forecasting,new skill,demand forecasting,accept,demand forecasting,Demand forecasting is a narrower form.,forecasting,1,54,
+,accept,social media,new skill,social media marketing; social media management,accept,social media marketing; social media management,Clear skill in marketing postings.,social media,2,47,
+,accept,erp,new skill,enterprise resource planning,accept,enterprise resource planning,Enterprise resource planning: standard name for a kind of software.,erp,1,42,
+,accept,data engineering,new skill,modern data engineering; data pipelines; data pipeline,accept,modern data engineering; data pipelines; data pipeline,Building data pipelines is the core of data engineering.,modern data engineering; data pipelines,2,36,
+,accept,technical support,new skill,it-support; helpdesk; it support; technischer support; help desk,accept,it-support; helpdesk; it support; technischer support; help desk,IT-Support and Helpdesk are used in German postings with the same meaning.,technical support; it-support; helpdesk,3,35,
+,accept,iam,new skill,identity and access management,accept,identity and access management,Identity and access management: standard security term and abbreviation.,iam; identity and access management,2,33,
+,accept,microsoft office,new skill,ms office; office 365,accept,ms office; office 365,MS Office and Office 365 are the same product family.,ms office,3,32,
+,accept,code review,new skill,code reviews,accept,code reviews,Standard engineering practice.,code reviews,1,31,
+,accept,cloud security,new skill,,accept,,Standard specialisation.,cloud security,1,24,
+,accept,google workspace,new skill,google sheets,accept,google sheets,"Google Sheets is part of Google Workspace, so it maps to the broader name.",google workspace; google sheets,2,22,
+,accept,containers,new skill,containerization; conteneurs,accept,containerization; conteneurs,'conteneurs' is the French word. Docker stays a separate skill.,containers,1,20,
+,accept,databricks,new skill,,accept,,"A data platform named as a tool, not as an employer.",databricks,1,17,
+,accept,root cause analysis,new skill,root-cause analysis,accept,root-cause analysis,Spelling with a hyphen is the same method.,root-cause analysis,1,17,
+,accept,controlling,new skill,,accept,,"In German companies: management accounting (planning, budgets, reporting). Checked in German business references; not the English verb.",controlling,1,17,
+,accept,iso 27001,new skill,iso27001; iso/iec 27001,accept,iso27001; iso/iec 27001,The international standard for information security management.,iso 27001,1,16,
+,accept,partner management,new skill,channel partner relationships; strategic partnerships,accept,channel partner relationships,"Managing sales partners. 'strategic partnerships' is left out: broader, and often a company activity.",partner management; channel partner relationships; strategic partnerships,3,16,
+,accept,soc 2,new skill,soc2,accept,soc2,A standard audit report on security controls.,soc 2,1,14,
+,accept,encryption,new skill,cryptography,accept,,"'cryptography' is left out: the science behind it is a different, deeper skill.",encryption,1,14,
+,accept,financial reporting,new skill,,accept,,Standard finance skill.,financial reporting,1,14,
+,accept,platform engineering,new skill,,accept,,Standard specialisation.,platform engineering,1,12,
+,accept,embedded systems,new skill,embedded software; bare-metal embedded architectures; embedded,accept,embedded software; bare-metal embedded architectures,Bare-metal means software that runs without an operating system: embedded work. The bare word 'embedded' is left out.,embedded software; bare-metal embedded architectures,2,10,
+,accept,security,more names for an existing skill,security engineering; cybersecurity expertise,accept,security engineering; cybersecurity expertise,Both names mean what the existing skill 'security' covers.,security engineering; cybersecurity expertise,2,10,
+,accept,generative ai,new skill,genai; gen ai,accept,genai; gen ai,GenAI is the standard short form.,genai,1,9,
+,accept,incident management,new skill,incident reviews; incident response,accept,incident reviews; incident response,Leading incident reviews and incident response are parts of it.,incident reviews,1,8,
+,accept,campaign management,new skill,kampagnen; campaigns,defer,,"The only evidence is the bare German word for campaigns, in a training advertisement.",kampagnen,1,8,
+,accept,accounting,new skill,general ledger accounting; u.s. gaap accounting; journal entries; bank reconciliations; account balancing; month-end close; transaction-level reconciliations; buchhaltung; comptabilité,accept,general ledger accounting; u.s. gaap accounting; journal entries; bank reconciliations; month-end close; buchhaltung; comptabilité,"General ledger, US GAAP, journal entries, bank reconciliations and month-end close are accounting; Buchhaltung and comptabilité are translations. Two names left out: in the posting they describe payment operations.",general ledger accounting; u.s. gaap accounting; journal entries; bank reconciliations; account balancing; month-end close; transaction-level reconciliations,7,8,
+,accept,m&a,new skill,mergers and acquisitions,accept,mergers and acquisitions,Mergers and acquisitions: standard name.,m&a,1,8,
+,accept,prompt engineering,new skill,,accept,,Standard name.,prompt engineering,1,7,
+,accept,infiniband,new skill,,accept,,A network technology for computing clusters.,infiniband,1,7,
+,accept,nist,new skill,nist csf,accept,nist csf,"Used in postings for the security frameworks of the US standards institute, next to ISO and SOC 2.",nist,1,7,
+,accept,grc,new skill,"security governance; governance, risk and compliance; governance risk and compliance",accept,"security governance; governance, risk and compliance; governance risk and compliance","Governance, risk and compliance: standard name. Security governance is its first part, and the posting is for a GRC team.",security governance,1,7,
+,accept,plc,new skill,automates; sps; programmable logic controller,accept,automates; programmable logic controller,'automates' is the French word for programmable logic controllers (checked in Techniques de l'Ingénieur). The German abbreviation 'sps' is left out: never seen in an extraction and not confirmed.,plc; automates,2,7,
+,accept,fraud prevention,new skill,fraud detection,accept,fraud detection,Detection is part of prevention.,fraud prevention,1,7,
+,accept,program management,new skill,programme management,accept,programme management,"Standard name, British and American spelling.",program management,1,7,
+,accept,fp&a,new skill,financial planning and analysis; financial planning & analysis,accept,financial planning and analysis; financial planning & analysis,Financial planning and analysis: standard name.,fp&a,1,6,
+,accept,transfer pricing,new skill,,accept,,A tax specialisation: prices between companies of one group.,transfer pricing,1,6,
+,accept,jetpack compose,new skill,,accept,,Android's toolkit for user interfaces.,jetpack compose,1,5,
+,accept,internal controls,new skill,,accept,,Standard finance and compliance skill.,internal controls,1,5,
+,accept,sql,more names for an existing skill,bases de données sql; basic sql,accept,bases de données sql; basic sql,French 'bases de données SQL' (SQL databases) and 'basic SQL' mean SQL.,bases de données sql; basic sql,2,5,
+,accept,sagemaker,new skill,amazon sagemaker,accept,amazon sagemaker,Amazon's machine learning service.,sagemaker,1,4,
+,accept,slurm,new skill,,accept,,A job scheduler for computing clusters (checked in its documentation).,slurm,1,4,
+,accept,opentelemetry,new skill,otel,accept,otel,"The open standard for traces, metrics and logs.",opentelemetry,1,4,
+,accept,swiftui,new skill,,accept,,Apple's newer toolkit for user interfaces.,swiftui,1,4,
+,accept,uikit,new skill,,accept,,Apple's older toolkit for user interfaces.,uikit,1,4,
+,accept,pci dss,new skill,pci,defer,,"The only evidence is 'PCI', which is also a hardware bus.",pci,1,4,
+,accept,risk management,new skill,enterprise risk management; risk controls; risk modeling,accept,enterprise risk management,"Enterprise risk management is a form of it. 'risk controls' comes from a trading product and 'risk modeling' is a quantitative skill, so both are left out.",enterprise risk management; risk controls; risk modeling,3,4,
+,accept,product marketing,new skill,product positioning,accept,product positioning,"Positioning is a core task of product marketing, and the posting is for that role.",product positioning,1,4,
+,accept,financial modeling,new skill,three-statement forecasts; financial modelling,accept,three-statement forecasts; financial modelling,A three-statement forecast is a standard financial model.,financial modeling; three-statement forecasts,2,4,
+,accept,openshift,new skill,red hat openshift,accept,red hat openshift,"Red Hat's Kubernetes platform: a product, not the company.",red hat openshift,1,3,
+,accept,object-oriented programming,new skill,programmation orientée objet; oop; object oriented; object-oriented,accept,programmation orientée objet; oop; object oriented; object-oriented,The French name is an exact translation.,programmation orientée objet,1,3,
+,accept,webrtc,new skill,webrtc concepts,accept,webrtc concepts,The standard for real-time audio and video in browsers.,webrtc concepts,1,3,
+,accept,data analysis,more names for an existing skill,data-analyse,accept,data-analyse,The Dutch and German spelling.,data-analyse,1,3,
+,accept,mlflow,new skill,,accept,,A tool for tracking machine learning experiments.,mlflow,1,2,
+,accept,experimental design,new skill,a/b testing; experimentation,accept,a/b testing,A/B testing is its commonest form. 'experimentation' is left out: postings also use it for a general attitude.,experimental design,1,2,
+,accept,functional programming,new skill,programmation fonctionnelle,accept,programmation fonctionnelle,The French name is an exact translation.,programmation fonctionnelle,1,2,
+,accept,content creation,new skill,content-erstellung,accept,content-erstellung,'Content-Erstellung' is an exact translation.,content-erstellung,2,2,
+,accept,content strategy,new skill,content-strategien,accept,content-strategien,'Content-Strategien' is an exact translation.,content-strategien,1,2,
+,accept,digital marketing,new skill,digitalem marketing; digitales marketing; online marketing,accept,digitalem marketing; digitales marketing; online marketing,An exact translation; online marketing is a synonym.,digitalem marketing,2,2,
+,accept,tax,new skill,steuerrecht; international taxation; indirect taxes; taxation; tax compliance,accept,steuerrecht; international taxation; indirect taxes; taxation; tax compliance,Steuerrecht is German for tax law; the other names are parts of tax work.,steuerrecht; international taxation; indirect taxes,3,2,
+,accept,data quality,new skill,data quality monitoring,accept,data quality monitoring,Monitoring is the practice of it.,data quality monitoring; data quality monitoring tools and frameworks,2,1,
+,accept,rtos,new skill,freertos,accept,freertos,Real-time operating systems; FreeRTOS is one of them (checked in its documentation).,"rtos internals (zephyr, freertos, threadx)",1,1,
+,accept,control engineering,new skill,regeltechniek; systems & control; regelungstechnik; control systems,accept,regeltechniek; systems & control; regelungstechnik,Regeltechniek and Regelungstechnik are the Dutch and German words. 'control systems' is left out: it can also mean access control.,regeltechniek; systems & control,2,1,
+,accept,robotics,new skill,robots industriels; industrial robots,accept,robots industriels; industrial robots,'robots industriels' is French for industrial robots.,robots industriels,1,1,
+,accept,electronic medical records,new skill,electronic medical record (emr); emr; ehr; electronic health records,accept,electronic medical record (emr); ehr; electronic health records,EMR and EHR systems hold patient records. Bare 'emr' is left out: it is also an Amazon data service.,electronic medical record (emr),1,1,
+,accept,mlops,more names for an existing skill,mlops best practices; model deployment,accept,mlops best practices,"Best practices of the same skill. 'model deployment' is left out: only one part, and never seen.",mlops best practices,1,1,
+,accept,nosql,new skill,bases de données nosql; nosql databases,accept,bases de données nosql; nosql databases,The French name is an exact translation.,bases de données nosql,1,0,
+,accept,hashicorp vault,new skill,,accept,,"Renamed from 'vault' to the full product name, because the bare word has other meanings.",hashicorp vault,1,0,
+,accept,meddpicc,new skill,structured sales methodologies meddpicc; meddic,accept,structured sales methodologies meddpicc; meddic,A method for qualifying sales opportunities; MEDDIC is the original version without two of its steps.,structured sales methodologies meddpicc,1,0,
+,unsure,cloud computing,new skill,cloud; cloud-native environments; distributed cloud services; cloud infrastructure; cloud-native,reject,,"Too general: it occurs in hundreds of postings, and aws, azure and gcp already say more.",cloud; cloud-native environments; distributed cloud services,4,256,"Very general; aws, azure and gcp say more"
+,unsure,ai tools,new skill,ai-enabled tools; ki-tools; chatgpt; claude; gemini,reject,,"Too general: using ChatGPT, Claude or Gemini says little about a candidate.",ai tools; ai-enabled tools; ki-tools; chatgpt; claude; gemini,8,213,"Common, but says little about a candidate"
+,unsure,process automation,new skill,automation; automating workflows; workflow automation,defer,,'automation' also means industrial automation. Two skills that need to be told apart.,automation; automating workflows,2,194,"""Automation"" also means industrial automation"
+,unsure,api development,new skill,apis; openapi; api design,defer,,'APIs' can mean using or building them; OpenAPI is a separate specification.,apis; openapi,2,122,"""APIs"" alone is vague"
+,unsure,software engineering,new skill,programmeren; software development,reject,,Too general: about 75 postings would get it from a source category.,software engineering; programmeren,2,81,Very general
+,unsure,negotiation,new skill,,reject,,"Mostly a soft skill, which the project leaves out.",negotiation,1,53,Between a professional and a soft skill
+,unsure,data visualization,new skill,dashboards; dashboard experience; data visualisation,defer,,'dashboards' can mean building or only reading them.,dashboards; dashboard experience,2,46,"""Dashboards"" can also mean only reading them"
+,unsure,customer experience,new skill,,reject,,"Usually a team or an aim, not a skill.",customer experience,1,40,Often a team name and not a skill
+,unsure,slack,new skill,,reject,,An everyday chat tool; says little about a candidate.,slack,1,31,"Easy to learn, says little about a candidate"
+,unsure,okr,new skill,okrs,reject,,"A way of setting company goals, rarely a requirement that decides.",okr; okrs,2,13,"A method of setting goals, rarely decisive"
+,unsure,bloomberg,new skill,bloomberg terminal,defer,,"The terminal and the company have the same name, and postings name the company as a customer.",bloomberg,1,8,Also a company name
+,unsure,schematics,new skill,wiring diagrams,defer,,Electronic schematics and vehicle wiring diagrams may be two skills.,schematics; wiring diagrams,2,7,Few postings so far
+,unsure,llm evaluation,new skill,evals,defer,,"One mention, and 'evals' is jargon whose use is still changing.",evals,1,5,Few postings so far
+,unsure,gpu computing,new skill,gpu clusters; gpu/xpu clusters,defer,,Running GPU clusters and programming GPUs are different skills.,gpu clusters; gpu/xpu clusters,2,5,Few postings so far
+,unsure,telephony,new skill,voip; sip; telefonie,defer,,VoIP and SIP are protocols; whether they belong under one name needs more postings.,voip; sip; telefonie,3,5,Few postings so far
+,unsure,aws,more names for an existing skill,lambda,reject,,Bare 'Lambda' is also a company. 'AWS Lambda' already counts as AWS.,lambda,1,5,"""Lambda"" is also a company"
+,unsure,geospatial analysis,new skill,geospatial; gis,defer,,One mention of a bare adjective.,geospatial,1,4,Few postings so far
+,unsure,market research,new skill,market analysis; qualitative research; quantitative research,defer,,Qualitative and quantitative research aren't only about markets.,market analysis; qualitative research; quantitative research,3,4,Few postings so far
+,unsure,hmi,new skill,,defer,,Human-machine interface: means different work in vehicles and in factories.,hmi,1,3,Few postings so far
+,unsure,cash management,new skill,,defer,,Means treasury work in finance and till handling in retail.,cash management,1,3,Few postings so far
+,unsure,hgb,new skill,,accept,,"The German Commercial Code, the accounting standard for most German companies (checked at KPMG and EY).",hgb,1,3,German accounting law; few postings so far
+,unsure,motivational interviewing,new skill,,accept,,A named counselling method with its own training; one clear meaning.,motivational interviewing,1,3,Few postings so far
+,unsure,it-grundschutz,new skill,bsi it-grundschutz,accept,bsi it-grundschutz,"The German federal security standard, which can be certified together with ISO 27001 (checked at the BSI).",bsi it-grundschutz,1,2,"One posting, but a standard name in Germany"
+,unsure,vehicle electronics,new skill,fahrzeugelektronik; automotive electronics; vehicle electrical systems,defer,,Electronics and electrical systems of vehicles may be two skills.,fahrzeugelektronik; automotive electronics; vehicle electrical systems,3,2,Few postings so far
+,unsure,inference serving,new skill,model serving,defer,,One mention; overlaps with MLOps.,inference serving,1,1,Few postings so far
+,unsure,athena,new skill,amazon athena; aws athena,defer,,"Amazon Athena here, but the bare name is also a medical software company.",athena,1,1,One posting
+,unsure,hardware-in-the-loop,new skill,hil-testsystemen; hil; hil testing,accept,hil-testsystemen; hil testing,A standard way of testing control software against simulated hardware (checked at MathWorks and IEEE). The bare abbreviation is left out.,hil-testsystemen,1,1,One posting
+,unsure,sage intacct,new skill,,accept,,Accounting software; the full name has one meaning (checked at Sage).,sage intacct,1,1,One posting
+,unsure,blackrock aladdin,new skill,aladdin,accept,,BlackRock's platform for investment and risk management. The full name is needed: 'Aladdin' alone is ambiguous.,blackrock aladdin,1,1,One posting
+,unsure,simcorp dimension,new skill,,accept,,"Investment management software (checked at Deutsche Börse, the owner). The product, not the company SimCorp.",simcorp dimension,1,1,One posting
+,unsure,pitchbook,new skill,,defer,,"A data platform, but a 'pitchbook' is also a presentation in investment banking.",pitchbook,1,1,One posting
+,unsure,capital iq,new skill,s&p capital iq pro; s&p capital iq,accept,s&p capital iq pro; s&p capital iq,S&P's platform for company and market data; a product name with one meaning.,s&p capital iq pro,1,1,One posting
+,unsure,trauma-informed care,new skill,,accept,,A defined approach in health and social care (checked at SAMHSA).,trauma-informed care,1,1,One posting

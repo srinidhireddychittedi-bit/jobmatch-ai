@@ -110,7 +110,7 @@ def test_source_values_beat_llm_values() -> None:
         )
     )
 
-    columns = build_job_values(raw, llm).columns
+    columns = build_job_values(raw, llm, "remotive").columns
 
     assert columns["remote_type"] == "remote"
     assert columns["seniority"] == "mid"
@@ -128,7 +128,7 @@ def test_llm_fills_gaps_and_salary_is_annualised() -> None:
         )
     )
 
-    columns = build_job_values(make_raw(), llm).columns
+    columns = build_job_values(make_raw(), llm, "remotive").columns
 
     assert columns["employment_type"] == "contract"
     assert (columns["salary_min"], columns["salary_max"], columns["currency"]) == (
@@ -151,19 +151,27 @@ def test_seniority_comes_from_the_title_then_the_llm(
     title: str, from_llm: str | None, expected: str | None
 ) -> None:
     llm = JobExtraction.model_validate(extraction_json(seniority=from_llm))
-    assert build_job_values(make_raw(title=title), llm).columns["seniority"] == expected
+    assert build_job_values(make_raw(title=title), llm, "remotive").columns["seniority"] == expected
 
 
 def test_small_amount_without_a_period_is_not_a_yearly_salary() -> None:
     hourly = extraction_json(salary_min=25, salary_max=30, salary_currency="EUR")
     yearly = extraction_json(salary_min=60_000, salary_currency="EUR")
 
-    assert build_job_values(make_raw(), JobExtraction(**hourly)).columns["salary_min"] is None
-    assert build_job_values(make_raw(), JobExtraction(**yearly)).columns["salary_min"] == 60_000
+    assert (
+        build_job_values(make_raw(), JobExtraction(**hourly), "remotive").columns["salary_min"]
+        is None
+    )
+    assert (
+        build_job_values(make_raw(), JobExtraction(**yearly), "remotive").columns["salary_min"]
+        == 60_000
+    )
 
 
 def test_swapped_salary_range_is_fixed() -> None:
-    columns = build_job_values(make_raw(salary_min=90_000, salary_max=60_000), None).columns
+    columns = build_job_values(
+        make_raw(salary_min=90_000, salary_max=60_000), None, "remotive"
+    ).columns
 
     assert (columns["salary_min"], columns["salary_max"]) == (60_000, 90_000)
 
@@ -173,10 +181,24 @@ def test_skills_from_llm_and_tags() -> None:
         extraction_json(required_skills=["python"], nice_to_have_skills=["docker"])
     )
 
-    values = build_job_values(make_raw(tags=["aws", "python"]), llm)
+    raw = make_raw(tags=["aws", "python", "php"], description_html="<p>Python on AWS.</p>")
+    values = build_job_values(raw, llm, "remotive")
 
     assert values.required_skills == ["python"]
-    assert values.optional_skills == ["docker", "aws", "python"]  # tags are never "required"
+    assert values.optional_skills == [
+        "docker",
+        "aws",
+        "python",
+    ]  # never "required"; php isn't in the text
+
+
+@pytest.mark.parametrize("source", ["arbeitnow", "jobicy"])
+def test_category_tags_are_not_skills(source: str) -> None:
+    raw = make_raw(
+        title="City Manager", tags=["Sales"], description_html="<p>Work with our sales team.</p>"
+    )
+    values = build_job_values(raw, None, source)
+    assert (values.required_skills, values.optional_skills) == ([], [])
 
 
 def test_source_payload_round_trips() -> None:
@@ -316,4 +338,9 @@ def test_salary_with_cents_is_valid() -> None:
     )
     extraction, dropped = ground(raw, JobExtraction.model_validate(answer))
     assert dropped == []
-    assert build_job_values(raw, extraction).columns["salary_min"] == 60_984
+    assert build_job_values(raw, extraction, "remotive").columns["salary_min"] == 60_984
+
+
+def test_a_tag_that_is_an_ordinary_word_is_not_a_skill() -> None:
+    raw = make_raw(tags=["REST", "Go"], description_html="<p>Go and meet the rest of us.</p>")
+    assert build_job_values(raw, None, "remotive").optional_skills == []

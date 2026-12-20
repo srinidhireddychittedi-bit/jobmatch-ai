@@ -7,7 +7,7 @@ Precedence for each field, highest first:
 If none of them states a value, it stays unknown. A title that names several levels
 ("(Senior) Consultant", "Staff/Senior Engineer") also means unknown.
 
-`build_job_values` is a pure function of (RawJob, extraction): the same
+`build_job_values` is a pure function of (RawJob, extraction, source): the same
 inputs always give the same row. Re-running it is always safe.
 """
 
@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Any
 
 from jobmatch_ai.ingest.connectors.base import RawJob, annualize
-from jobmatch_ai.ingest.extraction import JobExtraction
+from jobmatch_ai.ingest.extraction import JobExtraction, stated_skills
 from jobmatch_ai.ingest.text import content_hash, html_to_text, title_levels
 
 # Text used for embeddings. bge-small reads at most 512 tokens (~2,000 chars),
@@ -25,6 +25,12 @@ EMBEDDING_TEXT_CHARS = 2000
 
 # An amount without a stated period is read as yearly only from here up.
 MIN_YEARLY_SALARY = 10_000
+
+# These sources' tags name a department or job category ("Sales", "Cybersecurity"), not a
+# skill the candidate needs.
+CATEGORY_TAG_SOURCES = {"arbeitnow", "jobicy"}
+# Finding one of these in the text proves nothing: "the rest of the team", "ready to go".
+ORDINARY_WORDS = {"excel", "go", "r", "rest"}
 
 
 @dataclass
@@ -62,7 +68,7 @@ def raw_content_hash(raw: RawJob) -> str:
 # --- Building the final values ------------------------------------------------------
 
 
-def build_job_values(raw: RawJob, extraction: JobExtraction | None) -> JobValues:
+def build_job_values(raw: RawJob, extraction: JobExtraction | None, source: str) -> JobValues:
     ex = extraction
     salary_min, salary_max, currency = raw.salary_min, raw.salary_max, raw.currency
     if salary_min is None and salary_max is None and ex is not None:
@@ -90,9 +96,16 @@ def build_job_values(raw: RawJob, extraction: JobExtraction | None) -> JobValues
         "content_hash": raw_content_hash(raw),
     }
     required = list(ex.required_skills) if ex else []
-    # Source tags are unlabelled, so they count as nice-to-have, never required.
-    optional = (list(ex.nice_to_have_skills) if ex else []) + list(raw.tags)
+    optional = (list(ex.nice_to_have_skills) if ex else []) + tag_skills(raw, source)
     return JobValues(columns, required, optional)
+
+
+def tag_skills(raw: RawJob, source: str) -> list[str]:
+    """Tags that may count as skills: nice-to-have, never required, because tags don't say
+    which. Like an extracted skill, a tag must also be in the posting's text."""
+    if source in CATEGORY_TAG_SOURCES:
+        return []
+    return stated_skills(raw, [tag for tag in raw.tags if tag.lower() not in ORDINARY_WORDS])
 
 
 def _seniority(title: str, extraction: JobExtraction | None) -> str | None:

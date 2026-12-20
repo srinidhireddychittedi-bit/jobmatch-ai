@@ -97,9 +97,11 @@ def skill_aliases(raw: str) -> list[str]:
     return [raw, *_names_by_key().get(skill_key(raw), [])]
 
 
-def sync_vocabulary(session: Session) -> int:
+def sync_vocabulary(
+    session: Session, vocabulary: list[dict[str, list[str] | str]] | None = None
+) -> int:
     """Insert new skills and update aliases of existing ones. Returns the row count."""
-    vocabulary = load_vocabulary()
+    vocabulary = load_vocabulary() if vocabulary is None else vocabulary
     for entry in vocabulary:
         statement = insert(Skill).values(name=entry["name"], aliases=entry["aliases"])
         session.execute(

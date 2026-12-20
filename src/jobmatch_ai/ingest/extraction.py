@@ -149,6 +149,14 @@ def _skill_is_stated(skill: str, paragraphs: list[str]) -> bool:
     )
 
 
+def stated_skills(raw: RawJob, names: list[str]) -> list[str]:
+    """The names that the posting's own text mentions."""
+    posting = _posting(raw)
+    lines = f"{posting['title']}\n{posting['description']}".split("\n")
+    paragraphs = [" ".join(grounding.tokens(line)) for line in lines if line.strip()]
+    return [name for name in names if _skill_is_stated(name, paragraphs)]
+
+
 def ground(raw: RawJob, extraction: JobExtraction) -> tuple[JobExtraction, list[str]]:
     """Return the extraction without unsupported values, and a list of what was dropped."""
     posting = _posting(raw)

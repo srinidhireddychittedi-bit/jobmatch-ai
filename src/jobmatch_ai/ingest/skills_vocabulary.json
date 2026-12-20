@@ -91,7 +91,10 @@
  },
  {
   "name": "sql",
-  "aliases": []
+  "aliases": [
+   "bases de données sql",
+   "basic sql"
+  ]
  },
  {
   "name": "postgresql",
@@ -486,7 +489,9 @@
  },
  {
   "name": "mlops",
-  "aliases": []
+  "aliases": [
+   "mlops best practices"
+  ]
  },
  {
   "name": "statistics",
@@ -496,7 +501,8 @@
   "name": "data analysis",
   "aliases": [
    "data analytics",
-   "datenanalyse"
+   "datenanalyse",
+   "data-analyse"
   ]
  },
  {
@@ -553,7 +559,9 @@
    "cybersecurity",
    "information security",
    "it security",
-   "it-sicherheit"
+   "it-sicherheit",
+   "security engineering",
+   "cybersecurity expertise"
   ]
  },
  {
@@ -567,7 +575,8 @@
   "aliases": [
    "unit testing",
    "automated testing",
-   "test automation"
+   "test automation",
+   "automatisiertes testing"
   ]
  },
  {
@@ -656,5 +665,490 @@
    "kundenservice",
    "kundensupport"
   ]
+ },
+ {
+  "name": "crm",
+  "aliases": [
+   "crm software",
+   "client relationship management (crm)",
+   "customer relationship management"
+  ]
+ },
+ {
+  "name": "ai agents",
+  "aliases": [
+   "agent frameworks",
+   "agent architecture",
+   "multi‑agent workflows",
+   "ai agent",
+   "agentic ai",
+   "multi-agent workflows"
+  ]
+ },
+ {
+  "name": "payments",
+  "aliases": [
+   "payment operations",
+   "card payments",
+   "electronic payments"
+  ]
+ },
+ {
+  "name": "go-to-market",
+  "aliases": [
+   "gtm",
+   "go-to-market strategies",
+   "go-to-market strategy"
+  ]
+ },
+ {
+  "name": "devops",
+  "aliases": []
+ },
+ {
+  "name": "ai coding tools",
+  "aliases": [
+   "ai coding agents",
+   "claude code",
+   "codex",
+   "cursor",
+   "github copilot"
+  ]
+ },
+ {
+  "name": "sales",
+  "aliases": [
+   "enterprise sales",
+   "channel sales",
+   "indirect sales",
+   "consultative selling",
+   "b2b sales",
+   "vertrieb",
+   "vente"
+  ]
+ },
+ {
+  "name": "forecasting",
+  "aliases": [
+   "demand forecasting"
+  ]
+ },
+ {
+  "name": "social media",
+  "aliases": [
+   "social media marketing",
+   "social media management"
+  ]
+ },
+ {
+  "name": "erp",
+  "aliases": [
+   "enterprise resource planning"
+  ]
+ },
+ {
+  "name": "data engineering",
+  "aliases": [
+   "modern data engineering",
+   "data pipelines",
+   "data pipeline"
+  ]
+ },
+ {
+  "name": "technical support",
+  "aliases": [
+   "it-support",
+   "helpdesk",
+   "it support",
+   "technischer support",
+   "help desk"
+  ]
+ },
+ {
+  "name": "iam",
+  "aliases": [
+   "identity and access management"
+  ]
+ },
+ {
+  "name": "microsoft office",
+  "aliases": [
+   "ms office",
+   "office 365"
+  ]
+ },
+ {
+  "name": "code review",
+  "aliases": [
+   "code reviews"
+  ]
+ },
+ {
+  "name": "cloud security",
+  "aliases": []
+ },
+ {
+  "name": "google workspace",
+  "aliases": [
+   "google sheets"
+  ]
+ },
+ {
+  "name": "containers",
+  "aliases": [
+   "containerization",
+   "conteneurs"
+  ]
+ },
+ {
+  "name": "databricks",
+  "aliases": []
+ },
+ {
+  "name": "root cause analysis",
+  "aliases": [
+   "root-cause analysis"
+  ]
+ },
+ {
+  "name": "controlling",
+  "aliases": []
+ },
+ {
+  "name": "iso 27001",
+  "aliases": [
+   "iso27001",
+   "iso/iec 27001"
+  ]
+ },
+ {
+  "name": "partner management",
+  "aliases": [
+   "channel partner relationships"
+  ]
+ },
+ {
+  "name": "soc 2",
+  "aliases": [
+   "soc2"
+  ]
+ },
+ {
+  "name": "encryption",
+  "aliases": []
+ },
+ {
+  "name": "financial reporting",
+  "aliases": []
+ },
+ {
+  "name": "platform engineering",
+  "aliases": []
+ },
+ {
+  "name": "embedded systems",
+  "aliases": [
+   "embedded software",
+   "bare-metal embedded architectures"
+  ]
+ },
+ {
+  "name": "generative ai",
+  "aliases": [
+   "genai",
+   "gen ai"
+  ]
+ },
+ {
+  "name": "incident management",
+  "aliases": [
+   "incident reviews",
+   "incident response"
+  ]
+ },
+ {
+  "name": "accounting",
+  "aliases": [
+   "general ledger accounting",
+   "u.s. gaap accounting",
+   "journal entries",
+   "bank reconciliations",
+   "month-end close",
+   "buchhaltung",
+   "comptabilité"
+  ]
+ },
+ {
+  "name": "m&a",
+  "aliases": [
+   "mergers and acquisitions"
+  ]
+ },
+ {
+  "name": "prompt engineering",
+  "aliases": []
+ },
+ {
+  "name": "infiniband",
+  "aliases": []
+ },
+ {
+  "name": "nist",
+  "aliases": [
+   "nist csf"
+  ]
+ },
+ {
+  "name": "grc",
+  "aliases": [
+   "security governance",
+   "governance, risk and compliance",
+   "governance risk and compliance"
+  ]
+ },
+ {
+  "name": "plc",
+  "aliases": [
+   "automates",
+   "programmable logic controller"
+  ]
+ },
+ {
+  "name": "fraud prevention",
+  "aliases": [
+   "fraud detection"
+  ]
+ },
+ {
+  "name": "program management",
+  "aliases": [
+   "programme management"
+  ]
+ },
+ {
+  "name": "fp&a",
+  "aliases": [
+   "financial planning and analysis",
+   "financial planning & analysis"
+  ]
+ },
+ {
+  "name": "transfer pricing",
+  "aliases": []
+ },
+ {
+  "name": "jetpack compose",
+  "aliases": []
+ },
+ {
+  "name": "internal controls",
+  "aliases": []
+ },
+ {
+  "name": "sagemaker",
+  "aliases": [
+   "amazon sagemaker"
+  ]
+ },
+ {
+  "name": "slurm",
+  "aliases": []
+ },
+ {
+  "name": "opentelemetry",
+  "aliases": [
+   "otel"
+  ]
+ },
+ {
+  "name": "swiftui",
+  "aliases": []
+ },
+ {
+  "name": "uikit",
+  "aliases": []
+ },
+ {
+  "name": "risk management",
+  "aliases": [
+   "enterprise risk management"
+  ]
+ },
+ {
+  "name": "product marketing",
+  "aliases": [
+   "product positioning"
+  ]
+ },
+ {
+  "name": "financial modeling",
+  "aliases": [
+   "three-statement forecasts",
+   "financial modelling"
+  ]
+ },
+ {
+  "name": "openshift",
+  "aliases": [
+   "red hat openshift"
+  ]
+ },
+ {
+  "name": "object-oriented programming",
+  "aliases": [
+   "programmation orientée objet",
+   "oop",
+   "object oriented",
+   "object-oriented"
+  ]
+ },
+ {
+  "name": "webrtc",
+  "aliases": [
+   "webrtc concepts"
+  ]
+ },
+ {
+  "name": "mlflow",
+  "aliases": []
+ },
+ {
+  "name": "experimental design",
+  "aliases": [
+   "a/b testing"
+  ]
+ },
+ {
+  "name": "functional programming",
+  "aliases": [
+   "programmation fonctionnelle"
+  ]
+ },
+ {
+  "name": "content creation",
+  "aliases": [
+   "content-erstellung"
+  ]
+ },
+ {
+  "name": "content strategy",
+  "aliases": [
+   "content-strategien"
+  ]
+ },
+ {
+  "name": "digital marketing",
+  "aliases": [
+   "digitalem marketing",
+   "digitales marketing",
+   "online marketing"
+  ]
+ },
+ {
+  "name": "tax",
+  "aliases": [
+   "steuerrecht",
+   "international taxation",
+   "indirect taxes",
+   "taxation",
+   "tax compliance"
+  ]
+ },
+ {
+  "name": "data quality",
+  "aliases": [
+   "data quality monitoring"
+  ]
+ },
+ {
+  "name": "rtos",
+  "aliases": [
+   "freertos"
+  ]
+ },
+ {
+  "name": "control engineering",
+  "aliases": [
+   "regeltechniek",
+   "systems & control",
+   "regelungstechnik"
+  ]
+ },
+ {
+  "name": "robotics",
+  "aliases": [
+   "robots industriels",
+   "industrial robots"
+  ]
+ },
+ {
+  "name": "electronic medical records",
+  "aliases": [
+   "electronic medical record (emr)",
+   "ehr",
+   "electronic health records"
+  ]
+ },
+ {
+  "name": "nosql",
+  "aliases": [
+   "bases de données nosql",
+   "nosql databases"
+  ]
+ },
+ {
+  "name": "hashicorp vault",
+  "aliases": []
+ },
+ {
+  "name": "meddpicc",
+  "aliases": [
+   "structured sales methodologies meddpicc",
+   "meddic"
+  ]
+ },
+ {
+  "name": "hgb",
+  "aliases": []
+ },
+ {
+  "name": "motivational interviewing",
+  "aliases": []
+ },
+ {
+  "name": "it-grundschutz",
+  "aliases": [
+   "bsi it-grundschutz"
+  ]
+ },
+ {
+  "name": "hardware-in-the-loop",
+  "aliases": [
+   "hil-testsystemen",
+   "hil testing"
+  ]
+ },
+ {
+  "name": "sage intacct",
+  "aliases": []
+ },
+ {
+  "name": "blackrock aladdin",
+  "aliases": []
+ },
+ {
+  "name": "simcorp dimension",
+  "aliases": []
+ },
+ {
+  "name": "capital iq",
+  "aliases": [
+   "s&p capital iq pro",
+   "s&p capital iq"
+  ]
+ },
+ {
+  "name": "trauma-informed care",
+  "aliases": []
  }
 ]

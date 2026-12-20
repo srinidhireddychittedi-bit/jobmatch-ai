@@ -1,0 +1,141 @@
+{
+  "suite": "vocabulary_simulation",
+  "generated_at": "2026-12-20T15:58:44+00:00",
+  "commit": "d4f8b70-dirty",
+  "dataset_version": "3d5e481a0432",
+  "decisions": {
+    "accept": 83,
+    "defer": 19,
+    "reject": 8
+  },
+  "before": {
+    "skills": 126,
+    "pilot": {
+      "postings": 40,
+      "names": 513,
+      "matched": 96,
+      "translated names": 20,
+      "translated matched": 0,
+      "postings without a known skill": 17
+    },
+    "backfill": {
+      "postings": 10,
+      "names": 133,
+      "matched": 21,
+      "translated names": 3,
+      "translated matched": 0,
+      "postings without a known skill": 4
+    },
+    "source tags": {
+      "postings": 1152,
+      "with a skill from a tag": 54
+    },
+    "scores": {
+      "ai": {
+        "skills": {
+          "right": 49,
+          "extra": 2,
+          "missed": 13,
+          "required_right": 34,
+          "required_extra": 8,
+          "required_missed": 13
+        },
+        "precision": 0.9607843137254902,
+        "recall": 0.7903225806451613,
+        "f1": 0.8672566371681416,
+        "required_precision": 0.8095238095238095,
+        "required_recall": 0.723404255319149,
+        "required_f1": 0.7640449438202246
+      },
+      "automated_review": {
+        "skills": {
+          "right": 49,
+          "extra": 2,
+          "missed": 11,
+          "required_right": 34,
+          "required_extra": 8,
+          "required_missed": 11
+        },
+        "precision": 0.9607843137254902,
+        "recall": 0.8166666666666667,
+        "f1": 0.882882882882883,
+        "required_precision": 0.8095238095238095,
+        "required_recall": 0.7555555555555555,
+        "required_f1": 0.7816091954022989
+      }
+    }
+  },
+  "after": {
+    "skills": 204,
+    "pilot": {
+      "postings": 40,
+      "names": 513,
+      "matched": 209,
+      "translated names": 20,
+      "translated matched": 15,
+      "postings without a known skill": 5
+    },
+    "backfill": {
+      "postings": 10,
+      "names": 133,
+      "matched": 31,
+      "translated names": 3,
+      "translated matched": 2,
+      "postings without a known skill": 2
+    },
+    "source tags": {
+      "postings": 1152,
+      "with a skill from a tag": 201
+    },
+    "scores": {
+      "ai": {
+        "skills": {
+          "right": 96,
+          "extra": 12,
+          "missed": 13,
+          "required_right": 71,
+          "required_extra": 21,
+          "required_missed": 13
+        },
+        "precision": 0.8888888888888888,
+        "recall": 0.8807339449541285,
+        "f1": 0.8847926267281107,
+        "required_precision": 0.7717391304347826,
+        "required_recall": 0.8452380952380952,
+        "required_f1": 0.8068181818181818
+      },
+      "automated_review": {
+        "skills": {
+          "right": 104,
+          "extra": 4,
+          "missed": 15,
+          "required_right": 79,
+          "required_extra": 13,
+          "required_missed": 14
+        },
+        "precision": 0.9629629629629629,
+        "recall": 0.8739495798319328,
+        "f1": 0.9162995594713657,
+        "required_precision": 0.8586956521739131,
+        "required_recall": 0.8494623655913979,
+        "required_f1": 0.854054054054054
+      }
+    }
+  },
+  "postings_with_a_new_skill_from_a_tag": {
+    "sales": 110,
+    "technical support": 16,
+    "go-to-market": 7,
+    "digital marketing": 7,
+    "accounting": 2,
+    "google workspace": 2,
+    "data engineering": 2,
+    "crm": 1,
+    "object-oriented programming": 1,
+    "social media": 1,
+    "program management": 1,
+    "product marketing": 1,
+    "embedded systems": 1,
+    "controlling": 1
+  }
+}

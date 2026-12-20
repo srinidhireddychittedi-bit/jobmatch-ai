@@ -12,6 +12,7 @@ from jobmatch_ai.evals import extraction_eval
 from jobmatch_ai.evals.extraction_eval import (
     Labels,
     compare_fields,
+    f1,
     import_review,
     label_differences,
     language,
@@ -82,16 +83,37 @@ def test_review_import_rejects_unknown_postings_and_fields(
     assert not (tmp_path / "human.json").exists()
 
 
-def test_label_differences_between_a_person_and_the_assistant(db: Session) -> None:
+def test_label_differences_between_two_labellers(db: Session) -> None:
     sync_vocabulary(db)
-    ai = {"a:1": Labels(**{**EMPTY, "seniority": "lead", "required_skills": ["k8s", "python"]})}
-    human = {"a:1": Labels(**{**EMPTY, "required_skills": ["Kubernetes"], "skip": ["remote_type"]})}
+    first = {"a:1": Labels(**{**EMPTY, "seniority": "lead", "required_skills": ["k8s", "python"]})}
+    second = {
+        "a:1": Labels(**{**EMPTY, "required_skills": ["Kubernetes"], "skip": ["remote_type"]})
+    }
 
-    result = label_differences(SkillMatcher(db), ai, human)
+    result = label_differences(SkillMatcher(db), first, second)
 
     assert result["agreement"]["seniority"] == [0, 1]
     assert result["agreement"]["remote_type"] == [0, 0]  # ambiguous, so not compared
     assert result["differences"] == [
-        {"key": "a:1", "what": "required_skills", "ai": "python", "human": "-"},
-        {"key": "a:1", "what": "seniority", "ai": "lead", "human": None},
+        {"key": "a:1", "what": "required_skills", "first": "python", "second": "-"},
+        {"key": "a:1", "what": "seniority", "first": "lead", "second": None},
     ]
+
+
+def test_f1_is_the_harmonic_mean() -> None:
+    assert f1(0.5, 1.0) == pytest.approx(2 / 3)
+    assert f1(0.0, 0.0) == 0.0
+    assert f1(None, 1.0) is None
+
+
+def test_automated_labels_have_evidence_and_are_not_called_human() -> None:
+    content = json.loads(extraction_eval.AUTOMATED_LABELS.read_text())
+
+    assert content["labels_by"] == "automated_review"
+    assert content["human_reviewed"] is False
+    assert len(content["labels"]) == extraction_eval.REVIEW_SIZE
+    for key, values in content["labels"].items():
+        labels = Labels.model_validate(values)
+        for name in ("seniority", "remote_type", "employment_type", "salary_min"):
+            part = "salary" if name == "salary_min" else name
+            assert (getattr(labels, name) is not None) == (part in content["evidence"][key])

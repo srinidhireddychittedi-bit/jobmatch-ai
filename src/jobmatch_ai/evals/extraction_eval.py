@@ -6,9 +6,10 @@
   uv run python -m jobmatch_ai.evals.extraction_eval review            # page for human review
   uv run python -m jobmatch_ai.evals.extraction_eval import FILE       # save human corrections
 
-Two label files, never mixed: extraction_pilot_labels_ai.json was written by an AI
-assistant before the run; extraction_pilot_labels_human.json exists only after a person
-has reviewed postings and imported the result.
+Three label files, never mixed. In evals/data/extraction_pilot_labels_*.json:
+  ai                written by an AI assistant before the run
+  automated_review  a second pass by the same assistant, with a quote for every value
+  human             exists only after a person has reviewed postings and imported the result
 
 `run` stores its results in the database like a normal extraction. Everything else is offline.
 """
@@ -52,6 +53,7 @@ from jobmatch_ai.llm.structured import StructuredOutputError
 DATA = Path("evals/data")
 SAMPLE_PATH = DATA / "extraction_pilot_sample.json"
 AI_LABELS = DATA / "extraction_pilot_labels_ai.json"
+AUTOMATED_LABELS = DATA / "extraction_pilot_labels_automated_review.json"
 HUMAN_LABELS = DATA / "extraction_pilot_labels_human.json"
 REVIEW_PAGE = Path("evals/review/extraction_review.html")
 EARLIER_CHECK = DATA / "extraction_labels.json"
@@ -254,6 +256,12 @@ def ratio(part: int, whole: int) -> float | None:
     return part / whole if whole else None
 
 
+def f1(precision: float | None, recall: float | None) -> float | None:
+    if precision is None or recall is None:
+        return None
+    return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+
+
 def compare_fields(got: JobExtraction, want: Labels) -> dict[str, str]:
     """right | wrong | missed (stated, not found) | invented (not stated, filled in)."""
     verdicts = {}
@@ -356,35 +364,36 @@ def score(session: Session, labels: dict[str, Labels]) -> dict[str, Any]:
             right = counts[f"{prefix}right"]
             part[f"{prefix}precision"] = ratio(right, right + counts[f"{prefix}extra"])
             part[f"{prefix}recall"] = ratio(right, right + counts[f"{prefix}missed"])
+            part[f"{prefix}f1"] = f1(part[f"{prefix}precision"], part[f"{prefix}recall"])
     return {"counts": everything, "stages": stages, "postings": rows}
 
 
 def label_differences(
-    matcher: SkillMatcher, ai: dict[str, Labels], human: dict[str, Labels]
+    matcher: SkillMatcher, first: dict[str, Labels], second: dict[str, Labels]
 ) -> dict[str, Any]:
-    """Where the person and the AI assistant disagree about the same postings."""
+    """Where two labellers disagree about the same postings."""
     names = matcher.names
     compared: Counter[str] = Counter()
     agreed: Counter[str] = Counter()
     rows = []
-    for key in human.keys() & ai.keys():
+    for key in first.keys() & second.keys():
         for name in FIELDS:
-            if name in human[key].skip or name in ai[key].skip:
+            if name in first[key].skip or name in second[key].skip:
                 continue
-            values = getattr(ai[key], name), getattr(human[key], name)
+            values = getattr(first[key], name), getattr(second[key], name)
             compared[name] += 1
             agreed[name] += values[0] == values[1]
             if values[0] != values[1]:
-                rows.append({"key": key, "what": name, "ai": values[0], "human": values[1]})
+                rows.append({"key": key, "what": name, "first": values[0], "second": values[1]})
         for what in ("required_skills", "nice_to_have_skills"):
-            theirs, ours = (canonical(matcher, getattr(x[key], what)) for x in (ai, human))
-            if theirs != ours:
+            one, two = (canonical(matcher, getattr(x[key], what)) for x in (first, second))
+            if one != two:
                 rows.append(
                     {
                         "key": key,
                         "what": what,
-                        "ai": ", ".join(sorted(names[i] for i in theirs - ours)) or "-",
-                        "human": ", ".join(sorted(names[i] for i in ours - theirs)) or "-",
+                        "first": ", ".join(sorted(names[i] for i in one - two)) or "-",
+                        "second": ", ".join(sorted(names[i] for i in two - one)) or "-",
                     }
                 )
     return {
@@ -398,22 +407,60 @@ def load_labels(path: Path) -> dict[str, Labels]:
     return {key: Labels.model_validate(value) for key, value in labels.items()}
 
 
+WHO = {
+    "ai": "written by an AI assistant before the run and **not reviewed by a human**",
+    "automated_review": "from an automated review by the same AI assistant, with a quote for "
+    "every value, and **not reviewed by a human**",
+    "human": "reviewed by a human",
+}
+
+
+def unsupported_evidence(session: Session, path: Path) -> list[str]:
+    """Values in a label file with evidence whose quote isn't in the posting."""
+    content = json.loads(path.read_text())
+    if "evidence" not in content:
+        return []
+    problems = []
+    for row, job in load_sample(session):
+        if (values := content["labels"].get(row["key"])) is None:
+            continue
+        posting = json.loads(
+            build_messages(payload_to_raw(job.source_payload))[1]["content"].split("\n", 1)[1]
+        )
+        text = "\n".join(value or "" for value in posting.values())
+        quotes = content["evidence"][row["key"]]
+        for name in FIELDS:
+            part = "salary" if name.startswith("salary") else name
+            if values[name] is not None and not grounding.quote_in_text(quotes.get(part), text):
+                problems.append(f"{row['key']} {name}")
+    return problems
+
+
 def _comparison_tables(report: dict[str, Any]) -> list[str]:
+    these = f"{report['labels_by'].replace('_', ' ')} labels"
     comparison = report["comparison"]
     both = [
         stages["after grounding"] for stages in (comparison["with_ai_labels"], report["stages"])
     ]
-    lines = ["", "## Human labels and AI labels, same postings and same extraction", ""]
+    lines = ["", f"## The first AI labels and the {these}, same postings and same extraction", ""]
     rows = []
     for name in FIELDS:
         agreed, compared = comparison["agreement"][name]
         scores = [f"{c.get('right', 0)} of {sum(c.values())}" for c in
                   (part["fields"][name] for part in both)]  # fmt: skip
         rows.append([name, *scores, f"{agreed} of {compared}"])
-    for name in ("precision", "recall", "required_precision", "required_recall"):
+    for name in (
+        "precision",
+        "recall",
+        "f1",
+        "required_precision",
+        "required_recall",
+        "required_f1",
+    ):
         rows.append([f"skills: {name}", *[results.fmt(part[name]) for part in both], ""])
     lines += results.table(
-        ["Extraction is right", "By AI labels", "By human labels", "The labels agree"], rows
+        ["Extraction is right", "By the first AI labels", f"By the {these}", "The labels agree"],
+        rows,
     )
     lines += [
         "",
@@ -421,24 +468,22 @@ def _comparison_tables(report: dict[str, Any]) -> list[str]:
         "",
     ]
     return lines + results.table(
-        ["Posting", "What", "AI label", "Human label"],
-        [[row["key"], row["what"], row["ai"], row["human"]] for row in comparison["differences"]],
+        ["Posting", "What", "First AI labels", these.capitalize()],
+        [
+            [row["key"], row["what"], row["first"], row["second"]]
+            for row in comparison["differences"]
+        ],
     )
 
 
 def to_markdown(report: dict[str, Any]) -> str:
     runs, counts = report["live_runs"], report["counts"]
-    who = (
-        "reviewed by a human"
-        if report["labels_by"] == "human"
-        else "written by an AI assistant before the run and **not reviewed by a human**"
-    )
     lines = [
         f"# Extraction pilot: {report['generated_at']}",
         "",
         f"Commit `{report['commit']}`, dataset `{report['dataset_version']}`, "
         f"model `{runs[0]['model']}`, prompt `{PROMPT_VERSION}`. Labels for "
-        f"{counts['labelled']} of {counts['postings']} postings, {who}.",
+        f"{counts['labelled']} of {counts['postings']} postings, {WHO[report['labels_by']]}.",
         "",
         "The sample was chosen to contain known problem cases, so these figures don't "
         "estimate the quality over all postings.",
@@ -463,10 +508,10 @@ def to_markdown(report: dict[str, Any]) -> str:
         lines += [
             "",
             f"Vocabulary skills: precision {results.fmt(part['precision'])}, recall "
-            f"{results.fmt(part['recall'])} ({skills['right']} right, {skills['extra']} extra, "
-            f"{skills['missed']} missed). As *required* skills: precision "
-            f"{results.fmt(part['required_precision'])}, recall "
-            f"{results.fmt(part['required_recall'])}.",
+            f"{results.fmt(part['recall'])}, F1 {results.fmt(part['f1'])} "
+            f"({skills['right']} right, {skills['extra']} extra, {skills['missed']} missed). "
+            f"As *required* skills: precision {results.fmt(part['required_precision'])}, recall "
+            f"{results.fmt(part['required_recall'])}, F1 {results.fmt(part['required_f1'])}.",
         ]
     if report["comparison"]:
         lines += _comparison_tables(report)
@@ -557,20 +602,23 @@ def save_score(session: Session, labels_path: Path) -> Path:
     if not runs:
         raise SystemExit("run the extraction first")
     labels = load_labels(labels_path)
+    if unsupported := unsupported_evidence(session, labels_path):
+        raise SystemExit("not supported by the posting: " + "; ".join(unsupported))
     scores = score(session, labels)
     comparison = None
-    if labels_path == HUMAN_LABELS:
+    if labels_path != AI_LABELS:
         ai = {key: value for key, value in load_labels(AI_LABELS).items() if key in labels}
         comparison = {
             "with_ai_labels": score(session, ai)["stages"],
             **label_differences(SkillMatcher(session), ai, labels),
         }
+    labels_by = json.loads(labels_path.read_text())["labels_by"]
     report = results.stamp(
-        "extraction_pilot",
+        "extraction_pilot" if labels_by == "ai" else f"extraction_pilot_{labels_by}",
         vocabulary_version=vocabulary_version(),
         dataset_version=results.dataset_version(session),
         labels_file=str(labels_path),
-        labels_by="human" if labels_path == HUMAN_LABELS else "ai",
+        labels_by=labels_by,
         live_runs=[{k: run[k] for k in ("file", "model", "totals")} for run in runs],
         comparison=comparison,
         **scores,
@@ -613,7 +661,7 @@ def main() -> None:
             print("wrote", results.save(report, "\n".join(lines) + "\n"))
             print(json.dumps(report["totals"], indent=1))
         elif args.command == "score":
-            for path in (AI_LABELS, HUMAN_LABELS):
+            for path in (AI_LABELS, AUTOMATED_LABELS, HUMAN_LABELS):
                 if path.exists():
                     print("wrote", save_score(session, path))
         elif args.command == "review":

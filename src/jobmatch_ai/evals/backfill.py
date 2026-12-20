@@ -24,7 +24,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from jobmatch_ai.db.models import ExtractionCache, Job, QueryLog, Source
@@ -33,7 +33,7 @@ from jobmatch_ai.evals import results
 from jobmatch_ai.evals.extraction_eval import SAMPLE_PATH, TOKENS_PER_MINUTE, language
 from jobmatch_ai.evals.live import RecordingLLM, redact
 from jobmatch_ai.ingest.skills import SkillMatcher
-from jobmatch_ai.ingest.sync import extract_job
+from jobmatch_ai.ingest.sync import EXTRACTION_LOCK, extract_job
 from jobmatch_ai.ingest.text import title_levels
 from jobmatch_ai.llm.base import LLMClient, LLMError, LLMUnavailableError
 from jobmatch_ai.llm.structured import StructuredOutputError
@@ -326,7 +326,7 @@ def main() -> None:
         if size <= 0 or left == 0:
             return
         with get_engine().connect() as lock:  # two batches at once would spend twice
-            if not lock.scalar(text("SELECT pg_try_advisory_lock(20261220)")):
+            if not lock.scalar(select(func.pg_try_advisory_lock(EXTRACTION_LOCK))):
                 raise SystemExit("another batch is running")
             llm = RecordingLLM(timeout=60.0, max_retries=2)
             report = results.stamp("extraction_backfill", **run_batch(session, llm, size))

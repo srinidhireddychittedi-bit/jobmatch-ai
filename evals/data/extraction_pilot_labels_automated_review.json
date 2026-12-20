@@ -1,0 +1,610 @@
+{
+ "note": "Automated review of 20 pilot postings by an AI assistant (Claude), from the text the extraction model receives. NOT human-reviewed ground truth. The earlier labels and the extraction results weren't opened while these were written, but the same assistant wrote those labels and had worked with the results before, so the two sets aren't independent. It also knew the skill proposals in skill_candidates.csv. null means the posting doesn't state it; `skip` lists fields the posting leaves ambiguous. `evidence` quotes the posting for every other value. Skills use the posting's own words; only those in the project's vocabulary are scored.",
+ "labels_by": "automated_review",
+ "human_reviewed": false,
+ "written": "2026-12-20",
+ "labels": {
+  "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Social Media",
+    "Content-Erstellung",
+    "digitalem Marketing",
+    "Content-Strategien",
+    "KI-Tools"
+   ],
+   "nice_to_have_skills": [
+    "Kundenservice",
+    "Büroorganisation"
+   ],
+   "skip": [],
+   "notes": "Full-time or part-time is offered ('in Vollzeit oder Teilzeit'), so no single employment type. The posting advertises a training course."
+  },
+  "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219": {
+   "seniority": "lead",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 113000,
+   "salary_max": 141251,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "LLMs",
+    "prompt engineering",
+    "GenAI",
+    "AWS",
+    "GCP",
+    "Azure",
+    "observability",
+    "backend"
+   ],
+   "nice_to_have_skills": [
+    "agent frameworks",
+    "multi-agent workflows",
+    "Kubernetes",
+    "Docker",
+    "Terraform",
+    "devops"
+   ],
+   "skip": [],
+   "notes": "The pay period isn't written."
+  },
+  "arbeitnow:security-compliance-architect-berlin-161489": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "salary_min": 77000,
+   "salary_max": 96300,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "GRC",
+    "Cloud Security",
+    "Security Engineering",
+    "IAM",
+    "AWS",
+    "GCP",
+    "platform engineering",
+    "enterprise risk management",
+    "ISO 27001",
+    "IT-Grundschutz",
+    "audit",
+    "control testing",
+    "risk modeling",
+    "root-cause analysis"
+   ],
+   "nice_to_have_skills": [
+    "AI governance",
+    "EU AI Act",
+    "data residency"
+   ],
+   "skip": [],
+   "notes": "'Architect' isn't a named level. ISO 27001 is written 'International Organization for Standardization (ISO) 27001'. The pay period isn't written."
+  },
+  "jobicy:169968": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "salary_min": 100000,
+   "salary_max": 150000,
+   "salary_currency": "USD",
+   "salary_period": null,
+   "required_skills": [
+    "enterprise sales",
+    "consultative",
+    "negotiation",
+    "pricing",
+    "promotion",
+    "pipeline"
+   ],
+   "nice_to_have_skills": [
+    "MEDDPICC",
+    "SaaS",
+    "trade marketing"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "'(Senior)' offers two levels: uncertain. The variable pay is the same range and isn't added. The pay period isn't written."
+  },
+  "arbeitnow:product-manager-payments-amsterdam-364923": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Product Manager",
+    "payments",
+    "roadmap",
+    "prototyping",
+    "experiments",
+    "Go-to-market",
+    "discovery"
+   ],
+   "nice_to_have_skills": [
+    "fraud prevention",
+    "European payment regulation"
+   ],
+   "skip": [],
+   "notes": "'Genuine work flexibility' and office lunches don't state an arrangement."
+  },
+  "jobicy:155732": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "tax compliance",
+    "Corporate Income Tax",
+    "VAT",
+    "Withholding Tax",
+    "transfer pricing",
+    "international taxation",
+    "indirect taxes",
+    "tax audits"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "'on a full-time basis' can describe the job or the use of the office: uncertain."
+  },
+  "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Product Marketing",
+    "Go-to-Market",
+    "product positioning",
+    "KPIs",
+    "analytical skills"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-business-development-manager-munich-8684": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Looker",
+    "OKR",
+    "project management",
+    "business planning",
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "automating workflows"
+   ],
+   "nice_to_have_skills": [
+    "CRM",
+    "account management",
+    "customer success",
+    "automation"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "'(Senior)' offers two levels: uncertain. The office is mentioned only among the benefits."
+  },
+  "arbeitnow:senior-data-scientist-ml-engineer-284166": {
+   "seniority": "senior",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Python",
+    "machine learning",
+    "statistics",
+    "experimental design",
+    "MLOps",
+    "CI/CD",
+    "data quality monitoring",
+    "AWS",
+    "time series",
+    "demand forecasting",
+    "causal inference",
+    "MLflow",
+    "SageMaker",
+    "Kubernetes",
+    "Spark",
+    "Athena",
+    "Airflow",
+    "dbt",
+    "data engineering",
+    "software engineering",
+    "APIs",
+    "AI coding agents",
+    "data science"
+   ],
+   "nice_to_have_skills": [
+    "GitHub Actions",
+    "Jenkins"
+   ],
+   "skip": [],
+   "notes": "C# is only mentioned as something the team also uses, so it isn't listed."
+  },
+  "arbeitnow:milchtechnologin-lebensmitteltechnologin-gelatoproduktion-60-bern-317636": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Lebensmittelproduktion",
+    "Hygiene- und Qualitätsstandards",
+    "Überwachung der Anlagen"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "The title says 60%, the text 70 to 100%: uncertain."
+  },
+  "arbeitnow:field-sales-engineer-automotive-oem-tier1-munich-364857": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Pre-Sales",
+    "HUD",
+    "HMI",
+    "Embedded Software",
+    "ECU",
+    "Fahrzeugintegration",
+    "RFIs",
+    "RFQs",
+    "PoC"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "'Mid- oder Senior-Level' names two levels, so no single one. Based in Germany, but no work arrangement is stated."
+  },
+  "arbeitnow:junior-implementation-associate-phone-assistant-berlin-29925": {
+   "seniority": "junior",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "technischen Support",
+    "IT-Support",
+    "Helpdesk",
+    "KI-Tools",
+    "Fehleranalyse",
+    "dokumentierst"
+   ],
+   "nice_to_have_skills": [
+    "Netzwerken",
+    "VoIP",
+    "SIP",
+    "Telekommunikation"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:specialiste-assurance-qualite-si-data-integrity-h-f-orleans-157006": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Assurance Qualité",
+    "GMP",
+    "analyses de risques",
+    "Data Integrity",
+    "audit trails",
+    "CAPA",
+    "KPI",
+    "documentation de validation",
+    "revues périodiques"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:stage-operations-events-amsterdam-light-festival-amsterdam-mbo-hbo-wo-11929": {
+   "seniority": "intern",
+   "remote_type": "onsite",
+   "employment_type": "internship",
+   "salary_min": 500,
+   "salary_max": 500,
+   "salary_currency": "EUR",
+   "salary_period": "month",
+   "required_skills": [
+    "planning",
+    "administratie"
+   ],
+   "nice_to_have_skills": [
+    "Excel"
+   ],
+   "skip": [],
+   "notes": "'On site' follows from the stated place of work (office and quay); the word itself isn't used."
+  },
+  "arbeitnow:stage-software-engineer-paris-9th-arrondissement-of-paris-75009-paris-116926": {
+   "seniority": "intern",
+   "remote_type": null,
+   "employment_type": "internship",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Python",
+    "Java",
+    "JavaScript",
+    "Node.js",
+    "Go",
+    "Scala",
+    "programmation orientée objet",
+    "programmation fonctionnelle",
+    "SQL",
+    "NoSQL",
+    "Git",
+    "CI/CD",
+    "Terraform",
+    "DBT",
+    "DevOps",
+    "observabilité"
+   ],
+   "nice_to_have_skills": [
+    "GCP",
+    "AWS",
+    "Azure",
+    "Docker",
+    "Kubernetes"
+   ],
+   "skip": [],
+   "notes": "Cloud and containers appear among the duties but are called 'un atout', so they are preferred. 'basé à Paris' doesn't state an arrangement."
+  },
+  "arbeitnow:senior-back-end-engineer-paris-208983": {
+   "seniority": "senior",
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "Java",
+    "Kotlin",
+    "Scala",
+    "C#",
+    ".NET",
+    "Go",
+    "Rust",
+    "APIs",
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "Copilot",
+    "PostgreSQL",
+    "JVM",
+    "LLM",
+    "software engineering"
+   ],
+   "nice_to_have_skills": [
+    "GraphQL",
+    "OpenAPI"
+   ],
+   "skip": [],
+   "notes": "PostgreSQL comes from the back-end line of the team's stack. The front-end and ML lines describe other teams, so they aren't listed."
+  },
+  "arbeitnow:valuations-data-analyst-amsterdam-332563": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": 5082,
+   "salary_max": 6776,
+   "salary_currency": "EUR",
+   "salary_period": "month",
+   "required_skills": [
+    "data quality",
+    "reconciliations",
+    "data governance",
+    "valuation",
+    "AI",
+    "automation",
+    "data lineage"
+   ],
+   "nice_to_have_skills": [
+    "Databricks",
+    "SimCorp Dimension",
+    "BlackRock Aladdin",
+    "Bloomberg",
+    "S&P Capital IQ Pro",
+    "PitchBook",
+    "EMIR"
+   ],
+   "skip": [],
+   "notes": "36 hours a week isn't called full-time or part-time. Amounts are rounded to whole euros."
+  },
+  "arbeitnow:ai-infrastructure-engineer-cambridge-431201": {
+   "seniority": null,
+   "remote_type": "onsite",
+   "employment_type": null,
+   "salary_min": 115000,
+   "salary_max": 135000,
+   "salary_currency": "GBP",
+   "salary_period": "year",
+   "required_skills": [
+    "Python",
+    "Bash",
+    "Kubernetes",
+    "Slurm",
+    "Tinkerbell",
+    "Canonical MaaS",
+    "observability",
+    "Linux",
+    "containers",
+    "APIs",
+    "InfiniBand",
+    "RoCE",
+    "Ethernet",
+    "NVLink",
+    "distributed systems",
+    "GPU",
+    "troubleshooting"
+   ],
+   "nice_to_have_skills": [
+    "inference serving",
+    "Prometheus",
+    "Grafana",
+    "OpenTelemetry",
+    "data pipelines"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "remotive:2086540": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": "contract",
+   "salary_min": 25000,
+   "salary_max": 35000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "required_skills": [
+    "sales",
+    "CRM software",
+    "Slack",
+    "Google Sheets"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "The pay is commission only; on-target earnings are the only stated range."
+  },
+  "jobicy:163135": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "care manager",
+    "Motivational Interviewing",
+    "Harm Reduction",
+    "Trauma-Informed Care",
+    "CRM",
+    "EMR",
+    "Google Workspace",
+    "MS Office",
+    "care plans"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "seniority",
+    "remote_type"
+   ],
+   "notes": "'Lead Care Manager' is the name of the role, not clearly a level. Duties are called remote but also field-based and in person. Working hours are given, but no employment type."
+  }
+ },
+ "evidence": {
+  "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067": {
+   "remote_type": "Social Media Manager - Remote"
+  },
+  "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219": {
+   "seniority": "Staff AI Engineer",
+   "remote_type": "We are a 100% remote company",
+   "salary": "the Base compensation range for this role is EUR 113,000 - EUR 141,251"
+  },
+  "arbeitnow:security-compliance-architect-berlin-161489": {
+   "remote_type": "This is a full-time, hybrid role",
+   "employment_type": "This is a full-time, hybrid role",
+   "salary": "€77.000—€96.300 EUR"
+  },
+  "jobicy:169968": {
+   "remote_type": "This is a full-time, fully remote position",
+   "employment_type": "This is a full-time, fully remote position",
+   "salary": "$100,000—$150,000 USD"
+  },
+  "arbeitnow:product-manager-payments-amsterdam-364923": {},
+  "jobicy:155732": {
+   "remote_type": "You can chose to work from home or use one of our Central Europe offices"
+  },
+  "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351": {
+   "remote_type": "Hybrid work organization"
+  },
+  "arbeitnow:senior-business-development-manager-munich-8684": {},
+  "arbeitnow:senior-data-scientist-ml-engineer-284166": {
+   "seniority": "Senior Data Scientist / ML Engineer",
+   "remote_type": "Location - Remote (Europe)"
+  },
+  "arbeitnow:milchtechnologin-lebensmitteltechnologin-gelatoproduktion-60-bern-317636": {},
+  "arbeitnow:field-sales-engineer-automotive-oem-tier1-munich-364857": {},
+  "arbeitnow:junior-implementation-associate-phone-assistant-berlin-29925": {
+   "seniority": "Junior Implementation Associate",
+   "remote_type": "Hybride Arbeitsweise (3 Tage Office/Woche)",
+   "employment_type": "Vollzeit"
+  },
+  "arbeitnow:specialiste-assurance-qualite-si-data-integrity-h-f-orleans-157006": {
+   "seniority": "expérience significative de niveau senior"
+  },
+  "arbeitnow:stage-operations-events-amsterdam-light-festival-amsterdam-mbo-hbo-wo-11929": {
+   "seniority": "Operations & Events Stagiair(e)",
+   "remote_type": "Locatie: kantoor in hartje Amsterdam en de kade",
+   "employment_type": "Type stage: meewerkstage",
+   "salary": "Stagevergoeding: € 500 per maand"
+  },
+  "arbeitnow:stage-software-engineer-paris-9th-arrondissement-of-paris-75009-paris-116926": {
+   "seniority": "En tant que stagiaire Software Engineer",
+   "employment_type": "Un stage de 6 mois"
+  },
+  "arbeitnow:senior-back-end-engineer-paris-208983": {
+   "seniority": "Senior back-end engineer",
+   "remote_type": "Remote policy: 2 days a week"
+  },
+  "arbeitnow:valuations-data-analyst-amsterdam-332563": {
+   "remote_type": "because you'll also be working from home regularly",
+   "salary": "the range is € 5.082,02 to € 6.776,03 based on 36 hours"
+  },
+  "arbeitnow:ai-infrastructure-engineer-cambridge-431201": {
+   "remote_type": "This role is on-site at customer’s office",
+   "salary": "Target base salary for this role is £115k–£135k per year"
+  },
+  "remotive:2086540": {
+   "remote_type": "Work Location: Remote",
+   "employment_type": "Job Type: Contract",
+   "salary": "Average first year OTE: 25K-35K (US) Annually"
+  },
+  "jobicy:163135": {}
+ }
+}

@@ -1,0 +1,67 @@
+{
+  "suite": "vocabulary_coverage",
+  "generated_at": "2026-12-20T16:13:38+00:00",
+  "commit": "d4f8b70-dirty",
+  "dataset_version": "3d5e481a0432",
+  "vocabulary_version": "516a4788c756",
+  "skills": 204,
+  "pilot": {
+    "postings": 40,
+    "names": 515,
+    "matched": 211,
+    "translated names": 20,
+    "translated matched": 15,
+    "postings without a known skill": 5
+  },
+  "backfill": {
+    "postings": 10,
+    "names": 133,
+    "matched": 31,
+    "translated names": 3,
+    "translated matched": 2,
+    "postings without a known skill": 2
+  },
+  "stored jobs": {
+    "skill links": 254,
+    "jobs with a skill": 48,
+    "required links": 194
+  },
+  "source tags": {
+    "skill links from tags": 35,
+    "postings with the skill sales from a tag": 0
+  },
+  "scores": {
+    "ai": {
+      "skills": {
+        "right": 96,
+        "extra": 12,
+        "missed": 13,
+        "required_right": 71,
+        "required_extra": 21,
+        "required_missed": 13
+      },
+      "precision": 0.8888888888888888,
+      "recall": 0.8807339449541285,
+      "f1": 0.8847926267281107,
+      "required_precision": 0.7717391304347826,
+      "required_recall": 0.8452380952380952,
+      "required_f1": 0.8068181818181818
+    },
+    "automated_review": {
+      "skills": {
+        "right": 104,
+        "extra": 4,
+        "missed": 15,
+        "required_right": 79,
+        "required_extra": 13,
+        "required_missed": 14
+      },
+      "precision": 0.9629629629629629,
+      "recall": 0.8739495798319328,
+      "f1": 0.9162995594713657,
+      "required_precision": 0.8586956521739131,
+      "required_recall": 0.8494623655913979,
+      "required_f1": 0.854054054054054
+    }
+  }
+}

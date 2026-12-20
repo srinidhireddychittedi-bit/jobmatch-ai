@@ -101,6 +101,7 @@ trade-off: we prefer "unknown" to "wrong", because a wrong value hides a job fro
 
 - Precision = right / everything found. 49 right and 2 wrong: 49 / 51 = 0.96.
 - Recall = right / everything that should be found. 49 right and 13 missed: 49 / 62 = 0.79.
+- F1 combines both into one number, their harmonic mean: 2 × 0.96 × 0.79 / (0.96 + 0.79) = 0.87. If either is low, F1 is low.
 
 ## Three sets of data, three purposes
 
@@ -118,6 +119,23 @@ rules are finished, and it is used once.
 *anchoring*. The review page therefore leaves the factual fields empty. **Annotator agreement** is the share of cases
 where two labellers decide the same. If you and the AI assistant often disagree on a field, its rule is
 unclear, and scores for that field mean little.
+
+**Agreement needs independent labellers.** The AI assistant labelled the 20 postings twice and agreed with itself on every
+factual field. That shows it applies its rules consistently. It doesn't show that the rules or labels are right, because one
+labeller repeats its own mistakes. [Both results](../ingestion.md#second-automated-review) are therefore called automated, not verified.
+
+## Coverage isn't quality
+
+The larger skill vocabulary raised matching names in the pilot from 96 of 513 to 211 of 515. But the proposals were made from those same
+names, so this measures fit, not generalisation. A wrong alias also raises coverage: "EMR" as *electronic medical
+records* would match every posting that asks for Amazon EMR. So names with two meanings
+[stay out](../ingestion.md#skill-vocabulary-why-417-of-513-names-didnt-match), even when that lowers the number.
+
+The same thinking removed category tags. A job tagged "Sales" may be for a city manager. After that rule, only 48 stored jobs
+have a known skill instead of 81. For matching, *unknown* is better than *wrong*.
+
+**Transaction:** the vocabulary and all jobs change together or not at all. **Idempotent:** running the update again changes
+nothing. [sync.py](../../src/jobmatch_ai/ingest/sync.py) (`rebuild_jobs`) does both, and tests check both.
 
 ## A bug that tests didn't catch
 
@@ -157,4 +175,6 @@ prices and limits first.
 7. Why must the final test set be chosen before the vocabulary is extended?
 8. How do you work out a safe daily batch when both requests and tokens are limited?
 9. After fixing bugs found in the pilot, why is a better score on the same postings weak evidence?
-10. Two different jobs at one company scored 0.956. Why, and what would you do?
+10. Two label sets agree on every field. Why might both still be wrong?
+11. Why can higher vocabulary coverage make recommendations worse?
+12. Two different jobs at one company scored 0.956. Why, and what would you do?

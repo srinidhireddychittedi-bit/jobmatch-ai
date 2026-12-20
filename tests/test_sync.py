@@ -2,6 +2,7 @@
 a fake LLM and a fake embedder. Each test checks one guarantee from the spec."""
 
 from datetime import datetime, timedelta
+from typing import Any
 
 import httpx
 import pytest
@@ -9,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from jobmatch_ai.db.models import Company, ExtractionCache, Job, JobEmbedding, JobSkill, Skill
+from jobmatch_ai.ingest import sync
 from jobmatch_ai.ingest.connectors.base import FetchResult
 from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
 from jobmatch_ai.ingest.sync import (
@@ -73,7 +75,7 @@ def test_first_sync_stores_extracts_and_embeds(db: Session, vocab: None) -> None
             make_raw(
                 external_id="a",
                 title="Senior Python Developer",
-                description_html="<p>Python and Postgres. Fully remote.</p>",
+                description_html="<p>Python and Postgres. Docker. Fully remote.</p>",
                 tags=["docker"],
             ),
             make_raw(external_id="b", title="Designer", company_name="Acme, Inc."),
@@ -477,7 +479,7 @@ def test_shared_boilerplate_does_not_make_different_jobs_duplicates(db: Session)
         ("Retrieval-Augmented Generation", {"rag"}),
         ("AWS/GCP", {"aws", "gcp"}),
         ("JavaScript (Node.js)", {"javascript", "node.js"}),
-        ("conteneurs (Docker, Kubernetes)", {"docker", "kubernetes"}),
+        ("conteneurs (Docker, Kubernetes)", {"containers", "docker", "kubernetes"}),
         ("observability tools", {"observability"}),
         ("C/C++", {"c", "c++"}),
         ("CI/CD", {"ci/cd"}),
@@ -524,3 +526,43 @@ def test_rebuild_applies_current_rules_without_fetching_or_paying(db: Session, v
     assert skills_of(db, job) == {"python": True}
     assert len(llm.calls) == 1
     assert rebuild_jobs(db) == 0  # nothing left to change
+
+
+def test_rebuild_applies_a_new_vocabulary_once(db: Session, vocab: None) -> None:
+    llm = FakeLLM(default=extraction_json(required_skills=["regeltechniek"]))
+    raw = make_raw(external_id="a", description_html="<p>Ervaring met regeltechniek.</p>")
+    sync_source(db, FakeConnector(jobs=[raw]), make_deps(llm), FORCE)
+    db.query(JobSkill).delete()
+    db.query(Skill).filter(Skill.name == "control engineering").delete()
+    db.commit()
+
+    assert rebuild_jobs(db) == 1
+    assert skills_of(db, all_jobs(db)["a"]) == {"control engineering": True}
+    assert rebuild_jobs(db) == 0
+    assert len(llm.calls) == 1
+
+
+def test_a_failed_rebuild_changes_nothing(
+    db: Session, vocab: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jobs = [make_raw(external_id=x, title=f"Dev {x}", tags=["Python"]) for x in "ab"]
+    sync_source(db, FakeConnector(jobs=jobs), make_deps(), FORCE)
+    db.query(JobSkill).delete()
+    db.query(Skill).filter(Skill.name == "rust").delete()
+    db.commit()
+    replace = sync.replace_job_skills
+    calls: list[Any] = []
+
+    def fail_on_the_second(*args: Any) -> bool:
+        calls.append(args)
+        if len(calls) == 2:
+            raise RuntimeError("stopped halfway")
+        return replace(*args)
+
+    monkeypatch.setattr(sync, "replace_job_skills", fail_on_the_second)
+    with pytest.raises(RuntimeError):
+        rebuild_jobs(db)
+    db.rollback()
+
+    assert db.query(JobSkill).count() == 0
+    assert db.query(Skill).filter(Skill.name == "rust").count() == 0

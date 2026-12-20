@@ -57,7 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     extract.add_argument("--source", action="append", help="only this source (repeatable)")
     extract.add_argument("--token-budget", type=int, help="stop after using this many LLM tokens")
     commands.add_parser(
-        "rebuild", help="recompute job fields from stored records after a rule change (offline)"
+        "rebuild",
+        help="load the vocabulary and recompute stored jobs after a rule change (offline)",
     )
     args = parser.parse_args(argv)
 

@@ -297,6 +297,9 @@ stemming for full-text search.
   an unknown remote type, and only 8 are known to be on-site or hybrid, so those filters find almost
   nothing. Seniority is unknown for 615 (51%), and employment type for 312 (26%). LLM extraction
   fills these gaps, but only 40 jobs were extracted when these were counted.
+- **Extracted skills aren't used for ranking or filtering yet.** The
+  [larger skill vocabulary](ingestion.md#skill-vocabulary-why-417-of-513-names-didnt-match) therefore didn't change these search
+  results.
 - **Salary filters do little.** Only 179 jobs have a salary, and jobs without one stay in by default.
 - **Currency isn't converted.** A 60k floor treats 60,000 EUR and 60,000 USD as equal.
 - **Gazetteer coverage.** Smaller cities ("Regensburg") only match by name; "Germany" won't find them.

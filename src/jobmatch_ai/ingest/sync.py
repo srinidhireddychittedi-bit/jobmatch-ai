@@ -28,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import httpx
-from sqlalchemy import and_, literal, or_, select, text, update
+from sqlalchemy import and_, func, literal, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -44,7 +44,7 @@ from jobmatch_ai.ingest.enrich import (
 )
 from jobmatch_ai.ingest.extraction import ExtractionOutcome, cached_extraction, extract
 from jobmatch_ai.ingest.http import SourceFetchError
-from jobmatch_ai.ingest.skills import SkillMatcher
+from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
 from jobmatch_ai.ingest.text import (
     normalize_company_name,
     normalize_location,
@@ -59,6 +59,9 @@ from jobmatch_ai.llm.structured import StructuredOutputError
 logger = logging.getLogger(__name__)
 
 EMBED_BATCH_SIZE = 64
+
+# Held by a backfill batch and by a rebuild, so that they never change the same jobs at once.
+EXTRACTION_LOCK = 20261220
 
 # Below this, two titles name different jobs however similar their descriptions are.
 # In the first real sync, every cross-source pair with similarity >= 0.95 but unlike
@@ -342,7 +345,7 @@ def _upsert_one(
 
     # New or changed. If this exact content was extracted before, reuse it for free.
     extraction = cached_extraction(session, raw)
-    values = build_job_values(raw, extraction)
+    values = build_job_values(raw, extraction, source.name)
     company_id = get_or_create_company(session, raw.company_name, companies)
 
     if job is None:
@@ -365,7 +368,8 @@ def _upsert_one(
 
 def replace_job_skills(
     session: Session, job_id: int, values: JobValues, matcher: SkillMatcher
-) -> None:
+) -> bool:
+    """Store the job's skills. Returns False, and writes nothing, if they are already right."""
     skills: dict[int, bool] = {}  # skill_id -> required
     for name in values.required_skills:
         skills.update(dict.fromkeys(matcher.match(name), True))
@@ -373,11 +377,17 @@ def replace_job_skills(
         for skill_id in matcher.match(name):
             skills.setdefault(skill_id, False)  # never downgrade a required skill
 
+    stored = session.execute(
+        select(JobSkill.skill_id, JobSkill.required).where(JobSkill.job_id == job_id)
+    )
+    if {skill_id: required for skill_id, required in stored} == skills:
+        return False
     session.query(JobSkill).filter(JobSkill.job_id == job_id).delete()
     session.add_all(
         JobSkill(job_id=job_id, skill_id=skill_id, required=required)
         for skill_id, required in skills.items()
     )
+    return True
 
 
 def expire_missing(
@@ -416,7 +426,8 @@ def extract_job(
     """Extract one stored job and update its row and skills. The caller commits."""
     raw = payload_to_raw(job.source_payload)
     outcome = extract(session, llm, raw)
-    values = build_job_values(raw, outcome.extraction)
+    source = session.get_one(Source, job.source_id)
+    values = build_job_values(raw, outcome.extraction, source.name)
     for column, value in values.columns.items():
         setattr(job, column, value)
     job.extraction_hash = job.content_hash
@@ -514,21 +525,28 @@ def backfill_extractions(
 
 
 def rebuild_jobs(session: Session) -> int:
-    """Recompute every job's derived columns and skills from its stored source record and
-    cached extraction. For after a rule changed: no network, no LLM. Returns the jobs changed.
+    """Load the skill vocabulary, then recompute every job's derived columns and skills from its
+    stored source record and cached extraction. For after a rule or the vocabulary changed: no
+    network, no LLM. Returns the jobs changed.
+
+    All in one transaction: after an error, vocabulary and jobs are as they were before.
     """
+    if not session.scalar(select(func.pg_try_advisory_xact_lock(EXTRACTION_LOCK))):
+        raise RuntimeError("a backfill batch or another rebuild is running; try again later")
+    sync_vocabulary(session)
+    sources = {source.id: source.name for source in session.scalars(select(Source))}
     matcher = SkillMatcher(session)
     changed = 0
     for job in session.scalars(select(Job).order_by(Job.id)):
         raw = payload_to_raw(job.source_payload)
         extraction = cached_extraction(session, raw)
-        values = build_job_values(raw, extraction)
+        values = build_job_values(raw, extraction, sources[job.source_id])
         values.columns["extraction_hash"] = job.content_hash if extraction else None
         differences = {k: v for k, v in values.columns.items() if getattr(job, k) != v}
         for column, value in differences.items():
             setattr(job, column, value)
-        replace_job_skills(session, job.id, values, matcher)
-        changed += bool(differences)
+        skills_changed = replace_job_skills(session, job.id, values, matcher)
+        changed += bool(differences) or skills_changed
     session.commit()
     return changed
 
