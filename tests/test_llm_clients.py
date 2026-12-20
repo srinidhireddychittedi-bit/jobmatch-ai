@@ -62,3 +62,8 @@ def test_api_key_is_masked_and_missing_key_disables_the_llm() -> None:
     assert "gsk-secret" not in repr(settings)
 
     assert make_llm(Settings(_env_file=None, groq_api_key=None)) is None
+
+
+def test_blank_key_disables_the_llm() -> None:
+    # What a copied but unfilled .env.example gives.
+    assert make_llm(Settings(_env_file=None, groq_api_key="")) is None

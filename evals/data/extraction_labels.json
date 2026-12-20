@@ -1,0 +1,34 @@
+{
+ "note": "Expected extraction for the five newest Arbeitnow jobs on 2026-12-20. Written by an AI assistant (Claude) from the exact text the model receives, BEFORE any model output was seen. Not reviewed by a human. Fields: the accepted values (null = not stated). A list with several values means the posting is ambiguous. core_skills: each entry lists accepted spellings; matching is by substring. canonical_required / canonical_any: vocabulary skills that should be linked as required / linked at all. cut_off: facts in the posting after the 6,000-character limit, which the model cannot see.",
+ "labels_by": "ai",
+ "human_reviewed": false,
+ "jobs": {
+  "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067": {
+   "fields": {"seniority": [null, "junior"], "remote_type": ["remote"], "employment_type": [null, "full_time", "part_time"], "salary_min": [null], "salary_max": [null], "salary_currency": [null], "salary_period": [null]},
+   "core_skills": [["social media"], ["content"], ["digital marketing", "digitales marketing", "digitalem marketing"]],
+   "canonical_required": [], "canonical_any": [], "cut_off": []
+  },
+  "arbeitnow:social-media-manager-berlin-201616": {
+   "fields": {"seniority": [null, "junior"], "remote_type": ["remote"], "employment_type": [null, "full_time", "part_time"], "salary_min": [null], "salary_max": [null], "salary_currency": [null], "salary_period": [null]},
+   "core_skills": [["social media"], ["content"], ["digital marketing", "digitales marketing", "digitalem marketing"]],
+   "canonical_required": [], "canonical_any": [], "cut_off": []
+  },
+  "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219": {
+   "fields": {"seniority": ["lead", "principal"], "remote_type": ["remote"], "employment_type": [null], "salary_min": [null], "salary_max": [null], "salary_currency": [null], "salary_period": [null]},
+   "core_skills": [["llm", "large language model"], ["prompt engineering"], ["genai", "generative ai"]],
+   "canonical_required": ["llm"], "canonical_any": [],
+   "cut_off": ["salary EUR 113,000-141,251", "aws", "gcp", "azure", "kubernetes", "docker", "terraform", "agent frameworks"]
+  },
+  "arbeitnow:senior-product-manager-sovereign-hybrid-deployments-berlin-8379": {
+   "fields": {"seniority": ["senior"], "remote_type": ["hybrid"], "employment_type": ["full_time"], "salary_min": [77000], "salary_max": [96300], "salary_currency": ["EUR"], "salary_period": ["year", null]},
+   "core_skills": [["product management"], ["hybrid cloud", "cloud"], ["kubernetes"], ["terraform"], ["openshift"], ["vault"], ["aws"], ["azure"]],
+   "canonical_required": ["product management", "kubernetes", "terraform"], "canonical_any": ["aws", "azure"], "cut_off": []
+  },
+  "arbeitnow:security-compliance-architect-berlin-161489": {
+   "fields": {"seniority": [null], "remote_type": ["hybrid"], "employment_type": ["full_time"], "salary_min": [null], "salary_max": [null], "salary_currency": [null], "salary_period": [null]},
+   "core_skills": [["grc", "governance, risk", "governance risk"], ["cloud security"], ["iam", "identity and access"], ["aws", "amazon web services"], ["gcp", "google cloud"], ["iso 27001", "iso27001", "iso/iec 27001"], ["risk"], ["audit"]],
+   "canonical_required": ["aws", "gcp"], "canonical_any": ["security"],
+   "cut_off": ["salary EUR 77,000-96,300"]
+  }
+ }
+}

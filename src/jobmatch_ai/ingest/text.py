@@ -42,16 +42,31 @@ class _TextExtractor(HTMLParser):
             self.parts.append(data)
 
 
+# Real tags only, so text such as "a < b" or "List<String>" is left alone.
+_LEFTOVER_HTML = re.compile(
+    r"</?(?:p|div|br|li|ul|ol|h[1-6]|strong|b|em|i|u|span|a|table|tr|td)(?:\s[^<>]*)?/?>",
+    re.IGNORECASE,
+)
+
+
+def _strip_tags(html: str) -> str:
+    parser = _TextExtractor()
+    parser.feed(html)
+    parser.close()
+    return "".join(parser.parts)
+
+
 def html_to_text(html: str) -> str:
     # Some sources double-escape their HTML ("&lt;p&gt;"), so unescape first
     # when the input has no real tags.
     if "<" not in html and "&lt;" in html:
         html = unescape(html)
-    parser = _TextExtractor()
-    parser.feed(html)
-    parser.close()
-    text = "".join(parser.parts)
-    text = re.sub(r"[ \t\r\f\v]+", " ", text)  # collapse runs of spaces
+    text = _strip_tags(html)
+    if _LEFTOVER_HTML.search(text):
+        # Only part of the posting was double-escaped: the first pass turned that
+        # part into tags, so remove those too.
+        text = _strip_tags(text)
+    text = re.sub(r"[ \t\r\f\v\xa0]+", " ", text)  # collapse runs of spaces, including &nbsp;
     text = re.sub(r" *\n *", "\n", text)  # trim spaces around line breaks
     text = re.sub(r"\n{3,}", "\n\n", text)  # at most one blank line
     return text.strip()

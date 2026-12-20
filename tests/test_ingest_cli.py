@@ -63,3 +63,16 @@ def test_groq_client_sends_reasoning_effort_and_strict_schema() -> None:
     assert sent["reasoning_effort"] == "low"
     assert sent["response_format"]["json_schema"]["strict"] is True
     assert sent["temperature"] == 0
+
+
+def test_backfill_respects_source_and_token_budget(db: Session) -> None:
+    deps = SyncDeps(http=None, llm=None, embedder=FakeEmbedder())  # type: ignore[arg-type]
+    for name in ("one", "two"):
+        jobs = [make_raw(description_html=f"<p>{name} {i}</p>") for i in range(5)]
+        sync_source(db, FakeConnector(name, jobs), deps, SyncOptions(force=True))
+    llm = FakeLLM(default=extraction_json())  # 120 tokens per call
+
+    totals = backfill_extractions(db, llm, 10, sources=["two"], token_budget=240)
+
+    assert (totals.extracted, totals.input_tokens + totals.output_tokens) == (2, 240)
+    assert all('"two ' in call[1]["content"] for call in llm.calls)

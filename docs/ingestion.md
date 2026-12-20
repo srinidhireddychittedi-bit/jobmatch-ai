@@ -101,6 +101,50 @@ by name or alias ("Postgres" → `postgresql`). Unknown mentions are dropped
 rather than added. The LLM and source tags produce a lot of noise, and an
 uncurated vocabulary would ruin skill reports and matching.
 
+### First live check (2026-12-20)
+
+Five postings, the newest from Arbeitnow, through the real Groq API
+([report](../evals/results/llm_extraction_20261220_072743_c8dd92f-dirty.md), repeat with
+`uv run python experiments/live_llm_check.py extract`). The expected answers were written
+before the run **by an AI assistant and not reviewed by a human**, and five postings show
+only that the pipeline works, not how accurate it is.
+
+| | Result |
+|---|---|
+| Valid structured output | 5 of 5, none needed the validation retry |
+| Fields matching the expected answer | 33 of 35 (both misses are seniority) |
+| Expected key skills found | 23 of 25 |
+| Skills with no basis in the posting | 0 of 57, but 3 (`openai`, `anthropic`, `google`) were listed as required when the posting offers them as a perk |
+| Tokens per posting | 1,613 in, 229 out on average |
+| Time per call | 0.7 to 0.9 s. The fifth took 7.0 s because it waited out a rate limit (HTTP 429) |
+| Saved to the database | 5 of 5, and a second run was answered from the cache |
+
+The report's "skills not in the text" column is only a string comparison. It also lists
+translations of German phrases and spellings such as "iso27001", which are correct.
+
+Problems it showed, **not fixed yet**:
+
+- **Skills are lost when linked.** "hashicorp terraform", "aws outposts", "azure stack" and
+  "technical product management" match nothing in the vocabulary, so one posting kept 1 of
+  5 expected skills.
+- **The 6,000-character cut hides facts.** Two of the three English postings state their salary
+  after it. In the whole index it may hide the only salary mention in 43 postings. Cutting at 10,000
+  would leave 2 and add about 10% more text.
+- **"Manager" in a title means `lead`** (a rule from the original project). The model
+  correctly gave no seniority for a "Social Media Manager" training advert, and the rule then
+  stored `lead`. It decides 132 postings, 51 of which say senior or junior in the title.
+
+### API limits
+
+The response headers report **100 requests a day** and 8,000 tokens a minute for this account
+and model. [Groq's documentation](https://console.groq.com/docs/rate-limits) also lists 10
+requests a minute and 200,000 tokens a day for the free plan, which the headers don't show.
+Search query parsing uses the same quota.
+
+At about 1,840 tokens per posting, that is fewer than 100 postings a day. The sources published
+300 to 400 a day that week, so the free plan can't keep up with the feed. `sync`
+without `--no-llm` tries up to 200 extractions per source and would use up the day's quota.
+
 ## Deduplication
 
 The same company is required. Then either the normalised titles are equal
@@ -153,6 +197,11 @@ extraction ran.
 
 Replaying the same recorded responses gave 0 new, 0 updated, 1,213 unchanged
 and 0 embedded. A checksum of every job row was the same before and after.
+
+**Correction (2026-12-20).** 171 of the 900 Arbeitnow descriptions (19%) still
+contained HTML tags, because part of each posting was escaped twice. The cleaner
+now handles this. The stored jobs were cleaned again from their saved source
+records and re-embedded, so no new requests were made.
 
 ### Data quality limits
 

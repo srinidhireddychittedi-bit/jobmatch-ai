@@ -1,0 +1,708 @@
+{
+  "suite": "llm_extraction",
+  "generated_at": "2026-12-20T07:27:43+00:00",
+  "commit": "c8dd92f-dirty",
+  "model": "openai/gpt-oss-20b",
+  "prompt_version": "extract-v1",
+  "labels_by": "ai",
+  "human_reviewed": false,
+  "wall_seconds": 10.32,
+  "totals": {
+    "extracted": 5,
+    "failed": 0,
+    "cache_hits": 0,
+    "input_tokens": 8066,
+    "output_tokens": 1147,
+    "cost_usd": 0.0017841400000000002
+  },
+  "calls": [
+    {
+      "error": null,
+      "seconds": 0.902,
+      "input_tokens": 1230,
+      "output_tokens": 223,
+      "messages_hash": "12b6b9cbc709a29f768fe2ec662ff4acf2f069169963a50823fbed1e08f9bbaf"
+    },
+    {
+      "error": null,
+      "seconds": 0.773,
+      "input_tokens": 1377,
+      "output_tokens": 245,
+      "messages_hash": "d8b05ac38ca48044282b0de200190f468ef476169b3457a60598bc6a5e9a19ad"
+    },
+    {
+      "error": null,
+      "seconds": 0.798,
+      "input_tokens": 1863,
+      "output_tokens": 196,
+      "messages_hash": "0ec4e03a52a03ef3b440d2a9c021e8e168b03af45e78ddaf2b93d1ff5c8d8b70"
+    },
+    {
+      "error": null,
+      "seconds": 0.711,
+      "input_tokens": 1819,
+      "output_tokens": 248,
+      "messages_hash": "13037acfc8cdfe8fe82e6d7e8682b5ec052cdadab8bb8745a66f163099557e58"
+    },
+    {
+      "error": null,
+      "seconds": 7.03,
+      "input_tokens": 1777,
+      "output_tokens": 235,
+      "messages_hash": "9f8d7725225f454572fbe9491aa9d80893242c66628e5d5b90f902ba82489bf6"
+    }
+  ],
+  "http": [
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "99",
+      "x-ratelimit-remaining-tokens": "6634",
+      "x-ratelimit-reset-requests": "14m24s",
+      "x-ratelimit-reset-tokens": "10.245s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "98",
+      "x-ratelimit-remaining-tokens": "5137",
+      "x-ratelimit-reset-requests": "28m48s",
+      "x-ratelimit-reset-tokens": "21.472s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "97",
+      "x-ratelimit-remaining-tokens": "3134",
+      "x-ratelimit-reset-requests": "43m12s",
+      "x-ratelimit-reset-tokens": "36.495s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "96",
+      "x-ratelimit-remaining-tokens": "1227",
+      "x-ratelimit-reset-requests": "57m36s",
+      "x-ratelimit-reset-tokens": "50.797s"
+    },
+    {
+      "status": 429,
+      "retry-after": "6",
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "96",
+      "x-ratelimit-remaining-tokens": "1213",
+      "x-ratelimit-reset-requests": "57m36s",
+      "x-ratelimit-reset-tokens": "50.902s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "95",
+      "x-ratelimit-remaining-tokens": "123",
+      "x-ratelimit-reset-requests": "1h12m0s",
+      "x-ratelimit-reset-tokens": "59.077s"
+    }
+  ],
+  "jobs": {
+    "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067": {
+      "title": "Social Media Manager - Remote - Quereinsteiger",
+      "extracted": {
+        "seniority": null,
+        "salary_max": null,
+        "salary_min": null,
+        "remote_type": "remote",
+        "salary_period": null,
+        "employment_type": null,
+        "required_skills": [
+          "social media",
+          "content creation",
+          "digital marketing",
+          "marketing tools",
+          "ai tools"
+        ],
+        "salary_currency": null,
+        "nice_to_have_skills": [
+          "office organization",
+          "customer service"
+        ]
+      },
+      "fields": {
+        "seniority": {
+          "got": null,
+          "accepted": [
+            null,
+            "junior"
+          ],
+          "ok": true
+        },
+        "remote_type": {
+          "got": "remote",
+          "accepted": [
+            "remote"
+          ],
+          "ok": true
+        },
+        "employment_type": {
+          "got": null,
+          "accepted": [
+            null,
+            "full_time",
+            "part_time"
+          ],
+          "ok": true
+        },
+        "salary_min": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_max": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_currency": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_period": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        }
+      },
+      "core_skills_found": 3,
+      "core_skills_expected": 3,
+      "core_skills_missed": [],
+      "skills_not_in_text": [
+        "content creation",
+        "digital marketing",
+        "marketing tools",
+        "ai tools",
+        "office organization",
+        "customer service"
+      ],
+      "linked_required": [],
+      "linked_optional": [
+        "customer support"
+      ],
+      "canonical_missed": [],
+      "stored": {
+        "seniority": "lead",
+        "remote_type": "remote",
+        "employment_type": "temporary",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "cut_off": [],
+      "saved": true,
+      "second_run_from_cache": true,
+      "input_tokens": 1230,
+      "output_tokens": 223,
+      "attempts": [
+        {
+          "error": null,
+          "seconds": 0.902,
+          "input_tokens": 1230,
+          "output_tokens": 223,
+          "messages_hash": "12b6b9cbc709a29f768fe2ec662ff4acf2f069169963a50823fbed1e08f9bbaf"
+        }
+      ]
+    },
+    "arbeitnow:social-media-manager-berlin-201616": {
+      "title": "Social Media Manager m/w/d",
+      "extracted": {
+        "seniority": null,
+        "salary_max": null,
+        "salary_min": null,
+        "remote_type": "remote",
+        "salary_period": null,
+        "employment_type": null,
+        "required_skills": [
+          "social media",
+          "content creation",
+          "digital marketing",
+          "ai"
+        ],
+        "salary_currency": null,
+        "nice_to_have_skills": [
+          "social media experience",
+          "office organization",
+          "customer service"
+        ]
+      },
+      "fields": {
+        "seniority": {
+          "got": null,
+          "accepted": [
+            null,
+            "junior"
+          ],
+          "ok": true
+        },
+        "remote_type": {
+          "got": "remote",
+          "accepted": [
+            "remote"
+          ],
+          "ok": true
+        },
+        "employment_type": {
+          "got": null,
+          "accepted": [
+            null,
+            "full_time",
+            "part_time"
+          ],
+          "ok": true
+        },
+        "salary_min": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_max": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_currency": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_period": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        }
+      },
+      "core_skills_found": 3,
+      "core_skills_expected": 3,
+      "core_skills_missed": [],
+      "skills_not_in_text": [
+        "content creation",
+        "digital marketing",
+        "social media experience",
+        "office organization",
+        "customer service"
+      ],
+      "linked_required": [],
+      "linked_optional": [
+        "customer support"
+      ],
+      "canonical_missed": [],
+      "stored": {
+        "seniority": "lead",
+        "remote_type": "remote",
+        "employment_type": "temporary",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "cut_off": [],
+      "saved": true,
+      "second_run_from_cache": true,
+      "input_tokens": 1377,
+      "output_tokens": 245,
+      "attempts": [
+        {
+          "error": null,
+          "seconds": 0.773,
+          "input_tokens": 1377,
+          "output_tokens": 245,
+          "messages_hash": "d8b05ac38ca48044282b0de200190f468ef476169b3457a60598bc6a5e9a19ad"
+        }
+      ]
+    },
+    "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219": {
+      "title": "Staff AI Engineer, Grafana AI/ML | Germany | Remote",
+      "extracted": {
+        "seniority": "senior",
+        "salary_max": null,
+        "salary_min": null,
+        "remote_type": "remote",
+        "salary_period": null,
+        "employment_type": null,
+        "required_skills": [
+          "llm",
+          "prompt engineering",
+          "genai",
+          "openai",
+          "anthropic",
+          "google"
+        ],
+        "salary_currency": null,
+        "nice_to_have_skills": []
+      },
+      "fields": {
+        "seniority": {
+          "got": "senior",
+          "accepted": [
+            "lead",
+            "principal"
+          ],
+          "ok": false
+        },
+        "remote_type": {
+          "got": "remote",
+          "accepted": [
+            "remote"
+          ],
+          "ok": true
+        },
+        "employment_type": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_min": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_max": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_currency": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_period": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        }
+      },
+      "core_skills_found": 3,
+      "core_skills_expected": 3,
+      "core_skills_missed": [],
+      "skills_not_in_text": [],
+      "linked_required": [
+        "llm"
+      ],
+      "linked_optional": [],
+      "canonical_missed": [],
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "cut_off": [
+        "salary EUR 113,000-141,251",
+        "aws",
+        "gcp",
+        "azure",
+        "kubernetes",
+        "docker",
+        "terraform",
+        "agent frameworks"
+      ],
+      "saved": true,
+      "second_run_from_cache": true,
+      "input_tokens": 1863,
+      "output_tokens": 196,
+      "attempts": [
+        {
+          "error": null,
+          "seconds": 0.798,
+          "input_tokens": 1863,
+          "output_tokens": 196,
+          "messages_hash": "0ec4e03a52a03ef3b440d2a9c021e8e168b03af45e78ddaf2b93d1ff5c8d8b70"
+        }
+      ]
+    },
+    "arbeitnow:senior-product-manager-sovereign-hybrid-deployments-berlin-8379": {
+      "title": "Senior Product Manager, Sovereign & Hybrid Deployments",
+      "extracted": {
+        "seniority": "senior",
+        "salary_max": 96300,
+        "salary_min": 77000,
+        "remote_type": "hybrid",
+        "salary_period": "year",
+        "employment_type": "full_time",
+        "required_skills": [
+          "technical product management",
+          "enterprise platforms",
+          "hybrid cloud deployments",
+          "complex infrastructure products",
+          "cloud-native software platforms",
+          "enterprise vpcs",
+          "air-gapped data centers",
+          "aws outposts",
+          "azure stack",
+          "kubernetes",
+          "red hat openshift",
+          "hashicorp terraform",
+          "hashicorp vault"
+        ],
+        "salary_currency": "EUR",
+        "nice_to_have_skills": [
+          "european sovereign cloud frameworks",
+          "regional data residency mandates",
+          "eu defense/government compliance standards"
+        ]
+      },
+      "fields": {
+        "seniority": {
+          "got": "senior",
+          "accepted": [
+            "senior"
+          ],
+          "ok": true
+        },
+        "remote_type": {
+          "got": "hybrid",
+          "accepted": [
+            "hybrid"
+          ],
+          "ok": true
+        },
+        "employment_type": {
+          "got": "full_time",
+          "accepted": [
+            "full_time"
+          ],
+          "ok": true
+        },
+        "salary_min": {
+          "got": 77000,
+          "accepted": [
+            77000
+          ],
+          "ok": true
+        },
+        "salary_max": {
+          "got": 96300,
+          "accepted": [
+            96300
+          ],
+          "ok": true
+        },
+        "salary_currency": {
+          "got": "EUR",
+          "accepted": [
+            "EUR"
+          ],
+          "ok": true
+        },
+        "salary_period": {
+          "got": "year",
+          "accepted": [
+            "year",
+            null
+          ],
+          "ok": true
+        }
+      },
+      "core_skills_found": 8,
+      "core_skills_expected": 8,
+      "core_skills_missed": [],
+      "skills_not_in_text": [
+        "hashicorp vault"
+      ],
+      "linked_required": [
+        "kubernetes"
+      ],
+      "linked_optional": [],
+      "canonical_missed": [
+        "aws",
+        "azure",
+        "product management",
+        "terraform"
+      ],
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "hybrid",
+        "employment_type": "full_time",
+        "salary_min": 77000,
+        "salary_max": 96300,
+        "currency": "EUR"
+      },
+      "cut_off": [],
+      "saved": true,
+      "second_run_from_cache": true,
+      "input_tokens": 1819,
+      "output_tokens": 248,
+      "attempts": [
+        {
+          "error": null,
+          "seconds": 0.711,
+          "input_tokens": 1819,
+          "output_tokens": 248,
+          "messages_hash": "13037acfc8cdfe8fe82e6d7e8682b5ec052cdadab8bb8745a66f163099557e58"
+        }
+      ]
+    },
+    "arbeitnow:security-compliance-architect-berlin-161489": {
+      "title": "Security Compliance Architect",
+      "extracted": {
+        "seniority": "senior",
+        "salary_max": null,
+        "salary_min": null,
+        "remote_type": "hybrid",
+        "salary_period": null,
+        "employment_type": "full_time",
+        "required_skills": [
+          "security",
+          "governance",
+          "risk",
+          "compliance",
+          "cloud security",
+          "aws",
+          "gcp",
+          "iam",
+          "platform engineering",
+          "iso27001",
+          "bsi",
+          "security engineering",
+          "architecture",
+          "control testing",
+          "risk modeling"
+        ],
+        "salary_currency": null,
+        "nice_to_have_skills": [
+          "automated control validation rules",
+          "ai governance frameworks",
+          "space industry",
+          "sovereign cloud",
+          "german proficiency",
+          "dutch proficiency"
+        ]
+      },
+      "fields": {
+        "seniority": {
+          "got": "senior",
+          "accepted": [
+            null
+          ],
+          "ok": false
+        },
+        "remote_type": {
+          "got": "hybrid",
+          "accepted": [
+            "hybrid"
+          ],
+          "ok": true
+        },
+        "employment_type": {
+          "got": "full_time",
+          "accepted": [
+            "full_time"
+          ],
+          "ok": true
+        },
+        "salary_min": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_max": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_currency": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        },
+        "salary_period": {
+          "got": null,
+          "accepted": [
+            null
+          ],
+          "ok": true
+        }
+      },
+      "core_skills_found": 6,
+      "core_skills_expected": 8,
+      "core_skills_missed": [
+        "grc",
+        "audit"
+      ],
+      "skills_not_in_text": [
+        "iso27001",
+        "german proficiency",
+        "dutch proficiency"
+      ],
+      "linked_required": [
+        "aws",
+        "gcp",
+        "security"
+      ],
+      "linked_optional": [],
+      "canonical_missed": [],
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "hybrid",
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "cut_off": [
+        "salary EUR 77,000-96,300"
+      ],
+      "saved": true,
+      "second_run_from_cache": true,
+      "input_tokens": 1777,
+      "output_tokens": 235,
+      "attempts": [
+        {
+          "error": null,
+          "seconds": 7.03,
+          "input_tokens": 1777,
+          "output_tokens": 235,
+          "messages_hash": "9f8d7725225f454572fbe9491aa9d80893242c66628e5d5b90f902ba82489bf6"
+        }
+      ]
+    }
+  }
+}

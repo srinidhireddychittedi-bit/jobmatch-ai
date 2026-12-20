@@ -1,0 +1,325 @@
+{
+ "note": "Extra grades for experiments/multilingual_embeddings.py: results of multilingual-e5-small (vector or hybrid top 10) that search_labels.json does not cover. Same 0/1/2 scale and method: an AI assistant (Claude) graded them on 2026-12-20 from title and company, with a text check for queries that name a skill. NOT blind: every job here was found by the new model only, and the grader knew that. Not reviewed by a human. Each pair_en / pair_de pair shares one set of grades. Keep separate from search_labels.json, which defines the Phase 3 baseline.",
+ "labels_by": "ai",
+ "human_reviewed": false,
+ "blind": false,
+ "labels": {
+  "q01": {
+   "arbeitnow:quantum-engineer-delft-443424": 1,
+   "arbeitnow:senior-scientific-software-engineer-milton-park-368329": 1,
+   "arbeitnow:software-engineer-backend-devops-full-time-dubendorf-20955": 2
+  },
+  "q02": {
+   "arbeitnow:engineering-manager-business-technology-76136": 0,
+   "arbeitnow:manager-i-engineering-error-tracking-paris-5070": 0,
+   "arbeitnow:remote-junior-software-data-engineer-288655": 2,
+   "jobicy:155730": 2,
+   "jobicy:170001": 0
+  },
+  "q03": {
+   "arbeitnow:senior-ml-engineer-agents-berlin-392501": 2,
+   "arbeitnow:technical-support-engineer-emea-london-320095": 0,
+   "jobicy:163070": 0
+  },
+  "q04": {
+   "arbeitnow:data-engineerai-6-to-12-months-contract-veldhoven-371201": 0,
+   "arbeitnow:fabrication-engineer-delft-109422": 0,
+   "arbeitnow:fabrication-engineer-parametric-quantum-devices-and-quantum-processors-delft-462860": 0,
+   "arbeitnow:lead-software-engineer-ydb-team-419087": 0,
+   "arbeitnow:lead-software-engineer-ydb-team-amsterdam-488826": 0,
+   "arbeitnow:lead-software-engineer-ydb-team-berlin-455747": 0,
+   "arbeitnow:lead-software-engineer-ydb-team-london-201673": 0,
+   "arbeitnow:remote-kubernetes-administrator-private-cloud-engineer-karlsruhe-239044": 2,
+   "jobicy:155930": 0,
+   "jobicy:170010": 0,
+   "jobicy:170029": 0
+  },
+  "q05": {
+   "arbeitnow:ai-infrastructure-engineer-cambridge-431201": 0,
+   "jobicy:170043": 0
+  },
+  "q06": {
+   "arbeitnow:cybersecurity-specialist-therwil-6005": 2,
+   "arbeitnow:senior-technical-success-manager-berlin-94236": 0
+  },
+  "q07": {
+   "arbeitnow:lead-product-marketing-manager-berlin-27662": 1,
+   "arbeitnow:staff-product-manager-parisfrance-346829": 2
+  },
+  "q08": {
+   "jobicy:155788": 1
+  },
+  "q09": {
+   "jobicy:163062": 2
+  },
+  "q10": {
+   "arbeitnow:brand-designer-social-media-paris-449661": 1,
+   "arbeitnow:freelance-creative-designer-paris-118585": 1,
+   "arbeitnow:product-designer-paris-129513": 2,
+   "jobicy:155854": 0,
+   "jobicy:163073": 2,
+   "jobicy:163124": 0,
+   "jobicy:163264": 0
+  },
+  "q11": {
+   "arbeitnow:lead-data-scientist-london-340618": 0,
+   "arbeitnow:remote-bi-architect-analytics-solution-architect-france-324006": 1,
+   "arbeitnow:senior-data-scientist-london-250406": 0,
+   "jobicy:169987": 1
+  },
+  "q12": {
+   "arbeitnow:talent-acquisition-specialist-puteaux-142913": 2,
+   "arbeitnow:talent-people-strategy-internship-all-genders-munich-49549": 1
+  },
+  "q13": {
+   "arbeitnow:creative-technologist-london-443765": 0,
+   "arbeitnow:senior-devops-engineer-remote-full-time-berlin-59249": 0,
+   "arbeitnow:site-reliability-engineer-linux-systems-engineer-strasbourg-175835": 0,
+   "arbeitnow:site-reliability-engineer-london-154633": 0,
+   "jobicy:155730": 1,
+   "jobicy:163303": 2
+  },
+  "q14": {
+   "arbeitnow:bioengineer-protein-characterization-lausanne-228053": 0,
+   "arbeitnow:forward-deployed-engineer-audio-voice-ai-berlin-86437": 1,
+   "arbeitnow:lab-technician-lab-operations-lausanne-487101": 0,
+   "arbeitnow:lead-product-marketing-manager-berlin-27662": 0,
+   "arbeitnow:partner-enablement-manager-remote-emea-germany-491561": 0,
+   "arbeitnow:remote-data-scientist-france-324287": 1,
+   "arbeitnow:senior-product-manager-geneva-437790": 0,
+   "arbeitnow:senior-scientist-production-lausanne-136684": 0,
+   "jobicy:163223": 0
+  },
+  "q15": {
+   "arbeitnow:ai-infrastructure-engineer-cambridge-431201": 1,
+   "arbeitnow:head-of-infrastructure-gpu-fleet-berlin-10962": 1
+  },
+  "q16": {
+   "arbeitnow:growth-associate-london-106696": 0,
+   "arbeitnow:product-data-scientist-london-283936": 1,
+   "arbeitnow:python-backend-engineer-amsterdam-166235": 0,
+   "arbeitnow:senior-product-marketing-manager-amsterdam-428233": 0,
+   "arbeitnow:trade-marketing-data-intern-f-h-issy-les-moulineaux-170200": 1,
+   "jobicy:155870": 1
+  },
+  "q17": {
+   "arbeitnow:scale-customer-success-manager-london-136744": 2,
+   "arbeitnow:senior-data-scientist-ml-engineer-284166": 0,
+   "arbeitnow:senior-data-scientist-supply-amsterdam-321382": 0,
+   "jobicy:150890": 0,
+   "jobicy:155803": 0,
+   "jobicy:155913": 1,
+   "jobicy:163072": 1,
+   "jobicy:163230": 0,
+   "jobicy:169937": 1
+  },
+  "q18": {
+   "jobicy:163124": 0,
+   "jobicy:169945": 2
+  },
+  "q19": {
+   "arbeitnow:cybersecurity-specialist-therwil-6005": 2,
+   "arbeitnow:remote-sr-sales-engineer-428961": 0,
+   "arbeitnow:sales-development-representative-iberia-amsterdam-161458": 0,
+   "jobicy:169966": 2,
+   "jobicy:169978": 0,
+   "jobicy:169989": 0
+  },
+  "q20": {
+   "arbeitnow:senior-backend-engineer-marketing-automation-all-genders-berlin-berlin-408463": 0,
+   "jobicy:170035": 1
+  },
+  "q21": {
+   "arbeitnow:ait-mechanical-engineer-lunar-lander-bordeaux-491773": 0,
+   "arbeitnow:engineering-manager-ads-product-catalogs-276676": 2,
+   "arbeitnow:principal-software-engineer-london-england-38462": 0,
+   "arbeitnow:remote-sales-engineer-emea-439093": 0
+  },
+  "q22": {
+   "arbeitnow:graduate-asic-physical-design-engineer-amsterdam-467152": 2,
+   "jobicy:163255": 0,
+   "jobicy:169992": 0,
+   "remotive:2069746": 0,
+   "remotive:2091165": 0
+  },
+  "q23": {
+   "arbeitnow:sap-business-ai-platform-integration-development-consultant-baden-108108": 1,
+   "arbeitnow:software-engineer-net-f-c-graphql-client-reporting-zurich-452967": 2,
+   "arbeitnow:system-engineer-workplace-baden-456542": 0
+  },
+  "q24": {
+   "arbeitnow:staff-engineer-fullstack-js-ts-paris-259614": 2,
+   "jobicy:163077": 2,
+   "jobicy:163092": 1
+  },
+  "q25": {
+   "arbeitnow:data-engineerai-6-to-12-months-contract-veldhoven-371201": 0,
+   "arbeitnow:senior-backend-engineer-marketing-automation-all-genders-berlin-berlin-408463": 1,
+   "arbeitnow:site-reliability-engineer-london-154633": 0,
+   "jobicy:153501": 1
+  },
+  "q26": {
+   "arbeitnow:financial-data-sales-associate-emea-amsterdam-72174": 0,
+   "arbeitnow:junior-pension-fund-accountant-geneve-206101": 2,
+   "jobicy:155759": 1,
+   "jobicy:169970": 0
+  },
+  "q27": {
+   "arbeitnow:c005817-principal-technician-ict-systems-ns-thu-14-jan-the-hague-477636": 1,
+   "arbeitnow:c005823-principal-technician-ict-systems-cts-thu-14-jan-the-hague-169781": 1,
+   "arbeitnow:test-engineer-fur-automatisiertes-testing-digital-key-in-ingolstadt-gaimersheim-253638": 0,
+   "remotive:2091045": 2
+  },
+  "q28": {
+   "arbeitnow:cloud-platform-architect-6-months-contract-amsterdam-486336": 1,
+   "arbeitnow:senior-full-stack-engineer-bordeaux-337649": 0,
+   "jobicy:155655": 0,
+   "jobicy:163065": 0
+  },
+  "q29": {
+   "arbeitnow:quantum-engineer-delft-443424": 0,
+   "arbeitnow:research-engineer-content-understanding-zurich-361510": 0,
+   "arbeitnow:research-engineer-index-intelligence-zurich-256120": 0,
+   "arbeitnow:rf-ic-engineer-delft-497585": 0
+  },
+  "q30": {
+   "arbeitnow:contract-manager-munich-germany-or-bordeaux-france-215001": 0,
+   "arbeitnow:engineering-manager-clickpipes-platform-amsterdam-100859": 0,
+   "arbeitnow:remote-it-projektmanager-projektcontrolling-qualitatssicherung-bonn-169400": 0
+  },
+  "q31": {
+   "arbeitnow:forward-deployed-engineer-applied-ai-munich-47196": 2,
+   "arbeitnow:quantum-engineer-delft-443424": 1,
+   "arbeitnow:remote-machine-learning-engineer-ranking-personalization-263238": 1,
+   "arbeitnow:robotics-lab-technician-london-32579": 1,
+   "jobicy:163077": 2,
+   "jobicy:163149": 1,
+   "jobicy:163157": 2,
+   "jobicy:163303": 2
+  },
+  "q32": {
+   "arbeitnow:forward-deployed-engineer-applied-ai-munich-47196": 0,
+   "arbeitnow:robotics-lab-technician-london-32579": 0,
+   "arbeitnow:security-engineer-final-year-intern-paris-130727": 0,
+   "arbeitnow:staff-engineer-fullstack-js-ts-paris-259614": 0,
+   "jobicy:163157": 0
+  },
+  "q33": {
+   "arbeitnow:ai-engineer-agentic-software-development-paris-111674": 0,
+   "arbeitnow:digital-design-programme-director-london-36945": 0,
+   "arbeitnow:lead-qa-engineer-bereal-paris-264446": 0,
+   "arbeitnow:product-manager-loop-sort-paris-471089": 0,
+   "arbeitnow:senior-manager-document-control-london-10804": 0,
+   "arbeitnow:senior-software-engineer-developer-infrastructure-gilching-342071": 1,
+   "arbeitnow:services-architect-3-paris-london-487432": 0,
+   "arbeitnow:solutions-engineer-dach-united-kingdom-325528": 0,
+   "jobicy:155655": 0,
+   "jobicy:155828": 0,
+   "jobicy:163072": 1,
+   "jobicy:163073": 0
+  },
+  "q34": {
+   "arbeitnow:electrical-engineer-zurich-175035": 0,
+   "arbeitnow:head-of-product-security-a-zurich-276757": 0,
+   "arbeitnow:sales-development-representative-france-amsterdam-447956": 0,
+   "arbeitnow:sales-development-representative-iberia-amsterdam-161458": 0,
+   "arbeitnow:sales-development-representative-meta-amsterdam-63002": 0,
+   "arbeitnow:senior-site-reliability-engineer-code-security-geneva-459697": 1,
+   "arbeitnow:solutions-engineer-pre-sales-london-129544": 0,
+   "jobicy:163248": 0,
+   "jobicy:163275": 0
+  },
+  "q35": {
+   "arbeitnow:composites-manufacturing-engineer-filament-winding-germany-400119": 0,
+   "arbeitnow:instrumentation-development-embedded-engineer-munich-458897": 0,
+   "arbeitnow:junior-data-engineer-consultant-cologne-351592": 0,
+   "arbeitnow:partner-enablement-manager-remote-emea-germany-491561": 0,
+   "arbeitnow:senior-devops-engineer-271702": 0,
+   "arbeitnow:senior-marketing-manager-maternity-cover-frankfurt-am-main-391298": 0,
+   "jobicy:163118": 0,
+   "jobicy:163125": 0,
+   "jobicy:169966": 0,
+   "jobicy:170034": 0
+  },
+  "q36": {
+   "jobicy:163121": 0,
+   "jobicy:163237": 0
+  },
+  "q37": {
+   "arbeitnow:26031-senior-process-engineer-a-wetzikon-102607": 0,
+   "arbeitnow:implementation-manager-cheffe-de-projet-deploiement-technique-e-sante-paris-102324": 0,
+   "arbeitnow:leitender-planungsingenieurin-fernwarme-neustadt-am-rubenberge-494767": 0,
+   "arbeitnow:personalsachbearbeiter-munich-143183": 0,
+   "arbeitnow:projektplanerin-elektroplanung-80-100-thalheim-37350": 0,
+   "arbeitnow:trainee-planungsingenieurin-fernwarme-neustadt-am-rubenberge-232518": 0,
+   "arbeitnow:werkstudent-minijobber-technischer-planer-photovoltaik-kiel-204093": 0,
+   "jobicy:155828": 0,
+   "remotive:2091220": 0
+  },
+  "q38": {
+   "arbeitnow:26031-senior-process-engineer-a-wetzikon-102607": 0,
+   "arbeitnow:implementation-manager-cheffe-de-projet-deploiement-technique-e-sante-paris-102324": 0,
+   "arbeitnow:leitender-planungsingenieurin-fernwarme-neustadt-am-rubenberge-494767": 0,
+   "arbeitnow:personalsachbearbeiter-munich-143183": 0,
+   "arbeitnow:projektplanerin-elektroplanung-80-100-thalheim-37350": 0,
+   "arbeitnow:trainee-planungsingenieurin-fernwarme-neustadt-am-rubenberge-232518": 0,
+   "arbeitnow:werkstudent-minijobber-technischer-planer-photovoltaik-kiel-204093": 0,
+   "jobicy:155828": 0,
+   "remotive:2091220": 0
+  },
+  "q39": {
+   "arbeitnow:chef-dequipe-metreur-poseur-68-h-f-haut-rhin-396282": 0,
+   "arbeitnow:werkstudent-in-partner-operations-billing-prozesse-berlin-de-189586": 0,
+   "jobicy:163077": 0,
+   "jobicy:169983": 0
+  },
+  "q40": {
+   "arbeitnow:chef-dequipe-metreur-poseur-68-h-f-haut-rhin-396282": 0,
+   "arbeitnow:werkstudent-in-partner-operations-billing-prozesse-berlin-de-189586": 0,
+   "jobicy:163077": 0,
+   "jobicy:169983": 0
+  },
+  "q41": {
+   "arbeitnow:lead-product-marketing-manager-berlin-27662": 0,
+   "arbeitnow:outbound-lead-b2c-berlin-2701": 1,
+   "arbeitnow:remote-senior-sales-research-specialist-sdr-dach-koln-421200": 1,
+   "arbeitnow:sales-account-development-specialist-emea-munich-328058": 1,
+   "arbeitnow:senior-sales-renewals-specialist-german-speaker-london-82912": 1,
+   "arbeitnow:stellvertretende-filialleitung-gerne-quereinsteiger-osnabruck-158014": 0,
+   "arbeitnow:vorfuhrfahrer-elstra-241397": 1,
+   "jobicy:169980": 0,
+   "jobicy:170002": 1
+  },
+  "q42": {
+   "arbeitnow:lead-product-marketing-manager-berlin-27662": 0,
+   "arbeitnow:outbound-lead-b2c-berlin-2701": 1,
+   "arbeitnow:remote-senior-sales-research-specialist-sdr-dach-koln-421200": 1,
+   "arbeitnow:sales-account-development-specialist-emea-munich-328058": 1,
+   "arbeitnow:senior-sales-renewals-specialist-german-speaker-london-82912": 1,
+   "arbeitnow:stellvertretende-filialleitung-gerne-quereinsteiger-osnabruck-158014": 0,
+   "arbeitnow:vorfuhrfahrer-elstra-241397": 1,
+   "jobicy:169980": 0,
+   "jobicy:170002": 1
+  },
+  "q43": {
+   "arbeitnow:api-consultant-technical-sales-hamburg-or-berlin-185330": 0,
+   "arbeitnow:geschaftsfuhrung-berlin-336233": 0,
+   "arbeitnow:praktikum-private-equity-operations-berlin-472364": 0,
+   "arbeitnow:remote-pflichtpraktikum-als-grafikdesigner-gn-berlin-380347": 0,
+   "arbeitnow:sap-successfactors-berater-munich-12058": 0,
+   "arbeitnow:senior-vat-accountant-amsterdam-437128": 1,
+   "jobicy:170040": 0,
+   "remotive:2091168": 0
+  },
+  "q44": {
+   "arbeitnow:api-consultant-technical-sales-hamburg-or-berlin-185330": 0,
+   "arbeitnow:geschaftsfuhrung-berlin-336233": 0,
+   "arbeitnow:praktikum-private-equity-operations-berlin-472364": 0,
+   "arbeitnow:remote-pflichtpraktikum-als-grafikdesigner-gn-berlin-380347": 0,
+   "arbeitnow:sap-successfactors-berater-munich-12058": 0,
+   "arbeitnow:senior-vat-accountant-amsterdam-437128": 1,
+   "jobicy:170040": 0,
+   "remotive:2091168": 0
+  }
+ }
+}

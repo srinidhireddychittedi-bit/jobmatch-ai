@@ -82,13 +82,17 @@ crash loses at most one batch.
 
 ## Turn on LLM extraction (optional)
 
-Extraction has only been tested with fakes in this project. To run it for real,
+Extraction has been checked on five real postings so far. To run it yourself,
 create a Groq key, copy `.env.example` to `.env`, and set `JOBMATCH_GROQ_API_KEY`
 there. `.env` is ignored by Git. Then start small:
 
 ```bash
-uv run python -m jobmatch_ai.ingest extract --max-per-source 5
+uv run python -m jobmatch_ai.ingest extract --source arbeitnow --max-per-source 5
 ```
+
+The free Groq plan allowed 100 requests a day when this was tested. For a larger run, set
+`--max-per-source` below that, and a limit: `--token-budget 100000` stops once that many tokens
+are used. The remaining jobs stay queued, so you can repeat the command the next day.
 
 This sends job postings, but no data about you, to Groq. Check Groq's current
 prices and limits first.

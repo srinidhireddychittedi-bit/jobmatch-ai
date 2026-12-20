@@ -67,3 +67,15 @@ def test_seniority_from_title(title: str, expected: str | None) -> None:
 def test_content_hash_ignores_key_order_but_not_values() -> None:
     assert content_hash({"a": 1, "b": "x"}) == content_hash({"b": "x", "a": 1})
     assert content_hash({"a": 1}) != content_hash({"a": 2})
+
+
+def test_partly_double_escaped_html_is_cleaned() -> None:
+    html = "<p>About us</p>&lt;ul&gt;&lt;li&gt;Python&amp;nbsp;3&lt;/li&gt;&lt;/ul&gt;"
+
+    assert html_to_text(html) == "About us\n\n- Python 3"
+
+
+def test_code_like_text_is_not_mistaken_for_html() -> None:
+    assert html_to_text("<p>Use List&lt;String&gt; when a &lt; b</p>") == (
+        "Use List<String> when a < b"
+    )

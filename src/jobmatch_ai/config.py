@@ -58,6 +58,15 @@ class Settings(BaseSettings):
     # --- Embeddings ------------------------------------------------------------
     embedding_model: str = "BAAI/bge-small-en-v1.5"
 
+    # --- Search ----------------------------------------------------------------
+    # LLM for reading filters out of a typed query. Empty = extraction_model.
+    query_model: str = ""
+    # A person is waiting, so give up quickly and let the rule-based parser answer.
+    query_timeout_seconds: float = 5.0
+    # Cross-encoder for optional reranking (FastEmbed TextCrossEncoder name).
+    # Empty disables reranking: requests asking for it get the normal order.
+    rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+
     # --- Ingestion -------------------------------------------------------------
     # Jobs without an explicit expiry are expired this many days after posting.
     job_max_age_days: int = 60

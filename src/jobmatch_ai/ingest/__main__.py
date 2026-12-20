@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> int:
         "extract", help="run queued LLM extractions without fetching (catch-up / backfill)"
     )
     extract.add_argument("--max-per-source", type=int, default=50)
+    extract.add_argument("--source", action="append", help="only this source (repeatable)")
+    extract.add_argument("--token-budget", type=int, help="stop after using this many LLM tokens")
     args = parser.parse_args(argv)
 
     settings = get_settings()
@@ -62,7 +64,13 @@ def main(argv: list[str] | None = None) -> int:
             llm = make_llm(settings)
             if llm is None:
                 parser.error("no LLM configured (set JOBMATCH_GROQ_API_KEY)")
-            totals = backfill_extractions(session, llm, args.max_per_source)
+            totals = backfill_extractions(
+                session,
+                llm,
+                args.max_per_source,
+                sources=args.source,
+                token_budget=args.token_budget,
+            )
             logger.info(
                 "extraction backfill finished",
                 extra={

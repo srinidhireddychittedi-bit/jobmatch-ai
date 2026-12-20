@@ -88,6 +88,7 @@ class SyncOptions:
     force: bool = False  # ignore the per-source minimum interval
     max_extractions_per_source: int = 200  # cost cap per run
     max_age_days: int = 60
+    token_budget: int | None = None  # stop extraction once a run has used this many tokens
     # Skip "missing -> expired" if a complete fetch returned fewer than this
     # share of the jobs we currently hold as active for that source.
     expire_guard_ratio: float = 0.5
@@ -431,6 +432,11 @@ def extract_pending(
 
     outages = 0
     for job in pending:
+        if options.token_budget is not None:
+            used = run.input_tokens + run.output_tokens
+            if used >= options.token_budget:
+                logger.info("token budget reached", extra={"tokens": used})
+                break
         raw = payload_to_raw(job.source_payload)
         try:
             outcome = extract(session, llm, raw)
@@ -465,7 +471,14 @@ def extract_pending(
         session.commit()  # checkpoint: finished (and paid-for) work survives a crash
 
 
-def backfill_extractions(session: Session, llm: LLMClient, max_per_source: int) -> IngestRun:
+def backfill_extractions(
+    session: Session,
+    llm: LLMClient,
+    max_per_source: int,
+    *,
+    sources: Sequence[str] | None = None,
+    token_budget: int | None = None,
+) -> IngestRun:
     """Run queued LLM extractions for every source, without fetching anything.
 
     For catching up after rate limits, or after bumping PROMPT_VERSION. The
@@ -477,8 +490,11 @@ def backfill_extractions(session: Session, llm: LLMClient, max_per_source: int) 
         cost_usd=Decimal(0),
     )  # fmt: skip
     matcher = SkillMatcher(session)
-    options = SyncOptions(max_extractions_per_source=max_per_source)
-    for source in session.scalars(select(Source).order_by(Source.id)):
+    options = SyncOptions(max_extractions_per_source=max_per_source, token_budget=token_budget)
+    statement = select(Source).order_by(Source.id)
+    if sources:
+        statement = statement.where(Source.name.in_(sources))
+    for source in session.scalars(statement):
         extract_pending(session, source, llm, matcher, totals, options)
     return totals
 

@@ -2,8 +2,8 @@
 
 A job search and recommendation system built on PostgreSQL, pgvector and
 FastAPI. It is being built in phases. **So far it collects real job postings,
-removes duplicates, and stores a semantic embedding for each one. There is no
-search, recommendation or web interface yet.** It uses pretrained models only;
+removes duplicates, and searches them by keyword and by meaning. There are no
+recommendations and no web interface yet.** It uses pretrained models only;
 nothing has been trained.
 
 | Phase | Scope | Status |
@@ -11,14 +11,16 @@ nothing has been trained.
 | 0 | Project setup, configuration, logging, health check | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Done. Extraction is tested with fakes only, not yet with a real LLM |
-| 3 | Full-text, vector and hybrid search, reranking | Planned |
+| 2B | LLM extraction, skills, embeddings | Done. Extraction is checked live on 5 postings; the other 1,208 aren't extracted yet |
+| 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
 | 4 | Résumé parsing, profiles, recommendations | Planned |
 | 5 | Tool-using agent | Planned |
 | 6 | Authentication and web interface | Planned |
 | 7 | Evaluation | Planned |
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
+
+Open decisions and experiments are listed in [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md).
 
 ## Run it locally
 
@@ -56,6 +58,27 @@ See [docs/ingestion.md](docs/ingestion.md) for the sources' terms and the limits
 LLM extraction of skills and salaries needs a Groq key or a local Ollama model:
 see `.env.example`.
 
+## Search
+
+With the API running:
+
+```bash
+curl -s localhost:8000/search -H 'content-type: application/json' \
+  -d '{"query": "remote python backend jobs in Europe", "limit": 5}'
+```
+
+Measured on 1,213 jobs and 43 queries, with relevance graded by an AI assistant:
+
+| Method | NDCG@10 | Median time |
+|---|---|---|
+| Full-text | 0.509 | 12 ms |
+| Vector | 0.626 | 27 ms |
+| Hybrid (default) | 0.681 | 25 ms |
+| Hybrid + reranking | 0.665 | 3,908 ms |
+
+Hybrid is clearly better than full-text. Its lead over vector search is within the
+range of chance, and reranking showed no gain. See [docs/search.md](docs/search.md).
+
 ## Run the checks
 
 ```bash
@@ -83,8 +106,9 @@ src/jobmatch_ai/
     queries.py, sql/   hand-written SQL queries and their loader
     migrations/        Alembic migrations
   ingest/              source connectors, cleaning, extraction, sync job
+  search/              retrieval, fusion, filters, query parsing, reranking
   llm/                 LLM and embedding clients behind small interfaces
-  evals/               saves the numbers of real runs to evals/results/
+  evals/               measures search quality and saves the results of real runs
 experiments/           small educational scripts
 tests/                 unit tests, and database tests against real PostgreSQL
 docs/                  design documents, and a learning guide per phase
