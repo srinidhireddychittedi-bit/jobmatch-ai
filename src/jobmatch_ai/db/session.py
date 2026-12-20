@@ -26,6 +26,9 @@ def make_engine(database_url: str) -> Engine:
         # round trip, but avoids errors after the DB restarts or idles out
         # connections (common on serverless Postgres such as Neon).
         pool_pre_ping=True,
+        # Error messages would otherwise contain the values of the failed statement, and
+        # with them personal data from a profile.
+        hide_parameters=True,
     )
 
     # Teach psycopg to send/receive pgvector values as Python lists / numpy arrays.

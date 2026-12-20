@@ -11,8 +11,8 @@ Each phase starts only after it is approved.
 | 2A | Job collection, cleaning, deduplication | Done |
 | 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. The backfill (10 of 200) continues daily; human review is in phase 7 |
 | 3 | Full-text, vector and hybrid search, query parsing | Done |
-| 4A | Résumé parsing and profiles | Next, not started |
-| 4B | Recommendations | Pending |
+| 4A | Résumé parsing and profiles | Done: checked on invented résumés only |
+| 4B | Recommendations | Next, not started |
 | 5 | Tool-using agent | Pending |
 | 6A | Authentication and web interface | Pending |
 | 6B | Feedback, admin statistics, limits, friendly errors | Pending |
@@ -33,13 +33,13 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 
 | Area | Original | Here |
 |---|---|---|
-| Database schema | 17 tables | Done: the same tables. Those for users, profiles, interactions, agent sessions and feedback aren't used yet |
+| Database schema | 17 tables | Done: the same tables. plus `profile_embeddings`. Those for interactions, agent sessions and feedback aren't used yet |
 | Job collection, deduplication | Three sources | Done, plus reliability fixes (partial feeds, unsafe links, malformed postings, double-escaped HTML, a stricter duplicate rule) |
 | Extraction | 74 of 1,206 jobs extracted. Often filled in facts that the posting doesn't state | Values need a quote from the posting. 40 of 1,213 jobs extracted |
 | Search | Full-text, vector, hybrid, rerank | Done, plus checked filters and a total time limit for query parsing. `exclude_keywords` is missing (phase 5) |
-| Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Pending: 4A, 4B |
+| Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Résumé and profile done, with evidence checks and less personal data sent out ([comparison](docs/learning/phase-4a-profiles.md#what-the-original-did-and-what-changed)). Pending: 4B |
 | Agent | Built. 10 of 11 test scenarios passed | Pending: 5, 6C |
-| API | 21 endpoints, sign-in | `/search`, `/health`, `/ready` |
+| API | 21 endpoints, sign-in | `/search`, `/me/resume`, `/me/profile`, `/health`, `/ready` |
 | Web interface | Next.js app | Pending: 6A |
 | Evaluation | Four separate commands, all labels made by an AI assistant | Search and extraction suites, dataset versions, human review page for extraction |
 | CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | Pending: 7D, 8A, 8B |
@@ -90,6 +90,9 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 - **Accepted when:** invented test résumés (no real personal data) parse in both formats;
   malformed, oversized, encrypted and image-only files fail with a clear message; instructions
   inside a résumé change nothing; no résumé text appears in logs; every stored skill is in the résumé.
+- **Result:** met for the tested files, with two limits. Instructions are recognised by a list of
+  phrases, so an unusual wording can still reach the draft. Every *drafted* skill is in the résumé;
+  the user may add others while reviewing. Details: [docs/profiles.md](docs/profiles.md).
 
 ### 4B. Recommendations
 

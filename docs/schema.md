@@ -16,6 +16,7 @@ erDiagram
     jobs ||--o{ job_embeddings : "embedded as"
     users ||--o| user_profiles : has
     users ||--o{ user_skills : has
+    users ||--o{ profile_embeddings : "embedded as"
     skills ||--o{ user_skills : ""
     users ||--o{ interactions : makes
     jobs ||--o{ interactions : receives
@@ -112,8 +113,8 @@ a skill is renamed in one place, and the `required` flag has a home.
 ### `users`, `user_profiles`, `user_skills`
 - `users` holds identity only. Email uniqueness is enforced with a **unique
   index on `lower(email)`**, so `Ada@x.com` and `ada@x.com` can't both register.
-- `user_profiles` is 1:1 with users (its primary key *is* `user_id`). It stores the LLM-parsed
-  resume as `JSONB` (the full, nested, evolving structure, used for display
+- `user_profiles` is 1:1 with users (its primary key *is* `user_id`). It stores the reviewed
+  profile as `JSONB` (the full, nested, evolving structure, used for display
   and re-processing) **plus** the fields we filter and rank on as real
   columns: `target_titles`, `years_experience`, `locations`,
   `remote_preference`, `salary_floor`. **Why both?** Real columns get type checks,
@@ -168,6 +169,11 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
 - `ingest_runs`: one row per source per sync, with metrics as real columns
   (not JSON) so the dashboard can sum and chart them with plain SQL.
   Indexed on `(source_id, started_at DESC)`.
+
+### Added for profiles (Phase 4A, third migration)
+- `profile_embeddings (user_id, model_name)` primary key, `embedding vector(384)`, and the hash of the
+  embedded text. Deleted with the user. It has no vector index: we read one user's vector by key and
+  search `job_embeddings` with it, so the index belongs there. See [profiles.md](profiles.md).
 
 ## Indexes and the queries they serve
 

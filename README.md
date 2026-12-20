@@ -2,8 +2,8 @@
 
 A job search and recommendation system built on PostgreSQL, pgvector and
 FastAPI. It is being built in phases. **So far it collects real job postings,
-removes duplicates, and searches them by keyword and by meaning. There are no
-recommendations and no web interface yet.** It uses pretrained models only;
+removes duplicates, searches them by keyword and by meaning, and turns a résumé into a
+profile that the user reviews. There are no recommendations and no web interface yet.** It uses pretrained models only;
 nothing has been trained.
 
 | Phase | Scope | Status |
@@ -13,7 +13,8 @@ nothing has been trained.
 | 2A | Job collection, cleaning, deduplication | Done |
 | 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open, and only 50 of 1,213 postings are extracted so far |
 | 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
-| 4 | Résumé parsing, profiles, recommendations | Planned |
+| 4A | Résumé parsing, candidate profiles | Done. Checked on invented résumés only |
+| 4B | Recommendations | Planned |
 | 5 | Tool-using agent | Planned |
 | 6 | Authentication and web interface | Planned |
 | 7 | Evaluation | Planned |
@@ -86,6 +87,14 @@ Measured on 1,213 jobs and 43 queries, with relevance graded by an AI assistant:
 Hybrid is clearly better than full-text. Its lead over vector search is within the
 range of chance, and reranking showed no gain. See [docs/search.md](docs/search.md).
 
+## Candidate profile
+
+`POST /me/resume` reads a PDF or DOCX and returns a draft; `PUT /me/profile` saves it after the user
+has corrected it, and stores its embedding. Values that the résumé doesn't state are removed and
+listed. The résumé goes to an LLM only if the request says `use_ai=true`, and the file is never stored.
+There is no sign-in yet, so these endpoints belong to one local user and are switched off in
+production. See [docs/profiles.md](docs/profiles.md).
+
 ## Run the checks
 
 ```bash
@@ -114,6 +123,7 @@ src/jobmatch_ai/
     migrations/        Alembic migrations
   ingest/              source connectors, cleaning, extraction, sync job
   search/              retrieval, fusion, filters, query parsing, reranking
+  profile/             résumé files, extraction, reviewed profile, its embedding
   grounding.py         checks that extracted values are really in the text
   llm/                 LLM and embedding clients behind small interfaces
   evals/               measures search and extraction, saves results, human review page
@@ -130,6 +140,6 @@ Read [docs/schema.md](docs/schema.md) for the design decisions and
 
 This is a phase-by-phase reconstruction of my earlier project,
 [jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch). Much of the
-code is adapted from it, and the database schema is the same. Fixes to problems found in the
+code is adapted from it, and the database schema is nearly the same. Fixes to problems found in the
 original are covered by tests. Both
 projects were developed with substantial help from Claude, an AI coding assistant.

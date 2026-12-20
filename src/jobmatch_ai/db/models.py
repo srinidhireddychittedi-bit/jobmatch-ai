@@ -349,7 +349,7 @@ class User(Base):
 
 
 class UserProfile(Base):
-    """One per user. Raw parsed resume as JSONB, plus the fields we filter
+    """One per user. The reviewed profile as JSONB, plus the fields we filter
     and rank on pulled out into real columns."""
 
     __tablename__ = "user_profiles"
@@ -357,8 +357,8 @@ class UserProfile(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-    # Full LLM-parsed resume (validated CandidateProfile, Phase 4). Kept for
-    # display and re-processing; never queried by key in hot paths.
+    # The whole CandidateProfile (profile/models.py), to show and edit it. Never the
+    # résumé's own text.
     resume_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     target_titles: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     years_experience: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
@@ -387,6 +387,24 @@ class UserSkill(Base):
     years: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
 
     __table_args__ = (one_of("level", SKILL_LEVELS),)
+
+
+class ProfileEmbedding(Base):
+    """The vector of a profile's target titles and skills, in the same space as JobEmbedding.
+
+    No vector index: we look up one user's vector and compare it with jobs, never the other
+    way round.
+    """
+
+    __tablename__ = "profile_embeddings"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    model_name: Mapped[str] = mapped_column(Text, primary_key=True)
+    embedding: Mapped[list[float]] = mapped_column(VECTOR(EMBEDDING_DIM))
+    content_hash: Mapped[str] = mapped_column(String(64))  # of the embedded text
+    embedded_at: Mapped[datetime] = created_at_column()
 
 
 class Interaction(Base):

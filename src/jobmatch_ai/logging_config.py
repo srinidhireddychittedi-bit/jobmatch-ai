@@ -70,3 +70,7 @@ def configure_logging(level: str = "INFO") -> None:
         logging.getLogger(name).handlers = []
         logging.getLogger(name).propagate = True
     logging.getLogger("uvicorn.access").disabled = True
+
+    # At DEBUG these log request bodies, SQL rows or pieces of files: résumé text.
+    for name in ("groq", "sqlalchemy", "pypdf", "python_multipart"):
+        logging.getLogger(name).setLevel(logging.ERROR)
