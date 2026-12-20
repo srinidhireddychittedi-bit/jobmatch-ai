@@ -45,7 +45,12 @@ from jobmatch_ai.ingest.enrich import (
 from jobmatch_ai.ingest.extraction import cached_extraction, extract
 from jobmatch_ai.ingest.http import SourceFetchError
 from jobmatch_ai.ingest.skills import SkillMatcher
-from jobmatch_ai.ingest.text import normalize_company_name, normalize_location, normalize_title
+from jobmatch_ai.ingest.text import (
+    normalize_company_name,
+    normalize_location,
+    normalize_title,
+    title_overlap,
+)
 from jobmatch_ai.llm.base import LLMClient, LLMError, LLMUnavailableError
 from jobmatch_ai.llm.embeddings import Embedder
 from jobmatch_ai.llm.pricing import estimate_cost_usd
@@ -54,6 +59,11 @@ from jobmatch_ai.llm.structured import StructuredOutputError
 logger = logging.getLogger(__name__)
 
 EMBED_BATCH_SIZE = 64
+
+# Below this, two titles name different jobs however similar their descriptions are.
+# In the first real sync, every cross-source pair with similarity >= 0.95 but unlike
+# titles was a false match: one company's postings share most of their text.
+MIN_TITLE_OVERLAP = 0.5
 
 # Stop calling an LLM provider that is down, rate-limiting us or rejecting our key.
 MAX_CONSECUTIVE_LLM_OUTAGES = 3
@@ -526,8 +536,9 @@ def mark_duplicates(session: Session, job_ids: list[int], model_name: str, thres
     """Mark postings that are the same job as an active job on another source.
 
     Same company is required. Then either the normalised titles match, or the
-    embeddings are nearly identical. Location must match too, unless both are
-    remote (remote boards describe location too differently to compare).
+    embeddings are nearly identical and the titles share at least half their words.
+    Location must match too, unless both are remote (remote boards describe
+    location too differently to compare).
     The newer posting (higher id) points at the older one.
     """
     marked = 0
@@ -566,7 +577,11 @@ def mark_duplicates(session: Session, job_ids: list[int], model_name: str, thres
                 normalize_location(job.location) == normalize_location(candidate.location)
             )
             same_title = normalize_title(job.title) == normalize_title(candidate.title)
-            if same_place and (same_title or candidate.similarity >= threshold):
+            same_content = (
+                candidate.similarity >= threshold
+                and title_overlap(job.title, candidate.title) >= MIN_TITLE_OVERLAP
+            )
+            if same_place and (same_title or same_content):
                 original_id, duplicate_id = sorted((job.id, candidate.id))
                 session.execute(
                     update(Job).where(Job.id == duplicate_id).values(duplicate_of_id=original_id)

@@ -1,7 +1,7 @@
 """Remotive: remote jobs worldwide.
 
 API docs: https://github.com/remotive-com/remote-jobs-api
-Terms (from the API's own legal notice, checked 2026-12-05):
+Terms (from the API's own legal notice, checked 2026-12-20):
   - fetch at most ~4 times a day,
   - link back to the Remotive URL AND mention Remotive as the source,
   - don't pass the jobs on to other job sites,

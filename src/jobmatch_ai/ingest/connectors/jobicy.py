@@ -1,9 +1,9 @@
 """Jobicy: remote jobs, with structured salary and seniority for some postings.
 
 API docs: https://github.com/Jobicy/remote-jobs-api
-Terms (from the API's friendlyNotice and docs, checked 2026-12-05): credit
+Terms (from the API's friendlyNotice and docs, checked 2026-12-20): credit
 Jobicy with a direct link to the source; application buttons must go to
-the original job URL; sync at most hourly. No approval needed.
+the original job URL; sync at most hourly and not at minute 00. No approval needed.
 """
 
 import time

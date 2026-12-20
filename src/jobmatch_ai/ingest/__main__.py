@@ -96,8 +96,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             report = sync_all(session, connectors, deps, options)
 
-        # Read the run statuses while the session is still open. (The first
-        # real run crashed here: after the session closed, the committed
+        # Read the run statuses while the session is still open. (The original
+        # project's first real run crashed here: after the session closed, the committed
         # IngestRun objects could no longer load their attributes.)
         failed = [run for run in report.runs if run.status == "failed"]
     return 1 if failed else 0

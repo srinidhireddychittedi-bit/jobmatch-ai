@@ -2,13 +2,15 @@
 
 PostgreSQL 17 with the pgvector extension. The schema is defined in
 [`src/jobmatch_ai/db/models.py`](../src/jobmatch_ai/db/models.py) and created by the
-Alembic migration in `src/jobmatch_ai/db/migrations/versions/`. A test
+Alembic migrations in `src/jobmatch_ai/db/migrations/versions/`. A test
 (`test_migrations_match_models`) fails if the two ever disagree.
 
 ```mermaid
 erDiagram
     sources ||--o{ jobs : publishes
     companies |o--o{ jobs : posts
+    jobs |o--o{ jobs : "duplicate of"
+    sources ||--o{ ingest_runs : "synced by"
     jobs ||--o{ job_skills : requires
     skills ||--o{ job_skills : ""
     jobs ||--o{ job_embeddings : "embedded as"
@@ -151,6 +153,22 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
   agent message. `CHECK (num_nonnulls(job_id, message_id) = 1)` enforces
   *exactly one* target in the database, not just in application code.
 
+### Added for ingestion (Phase 2, second migration)
+- `jobs.source_payload JSONB`: the normalised source record. Final column
+  values are derived from it, so extraction can be re-run without re-fetching.
+- `jobs.extraction_hash`: the `content_hash` extraction was last applied to.
+  `extraction_hash <> content_hash` means "needs extraction": a work queue
+  that is just a query.
+- `jobs.duplicate_of_id` (self-referencing FK, `ON DELETE SET NULL`): marks a
+  posting as the same job as another. Search shows only rows where it is NULL.
+- `jobs.salary_text`: salary as written, for display and for the LLM.
+- `extraction_cache (input_hash, prompt_version)` primary key: LLM results
+  keyed by a hash of the exact input, not by job. The same text on another
+  source or after a re-sync costs nothing.
+- `ingest_runs`: one row per source per sync, with metrics as real columns
+  (not JSON) so the dashboard can sum and chart them with plain SQL.
+  Indexed on `(source_id, started_at DESC)`.
+
 ## Indexes and the queries they serve
 
 | Index | Serves |
@@ -167,6 +185,7 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
 | `ix_interactions_user_id_created_at`, `ix_interactions_job_id_type` | Personalisation, saved jobs, click-through |
 | `ix_agent_messages_session_id_id` | Loading a conversation in order |
 | `ix_query_log_created_at` | Time-range analytics |
+| `ix_ingest_runs_source_id_started_at` | Latest runs per source (added in Phase 2, not in the check below) |
 
 **Deliberately not indexed:** `remote_type`, `seniority`, `employment_type`
 on their own. With 3–6 values each, an index on one of them alone matches a
@@ -175,9 +194,9 @@ applied on top of a selective index (recency, full-text or vector) instead.
 If real query logs show a hot combination, a composite or partial index is a
 one-line migration.
 
-Every index in the table was checked with `EXPLAIN` in a throwaway database
+Every Phase 1 index in the table was checked with `EXPLAIN` in a throwaway database
 holding about 20,000 synthetic jobs, 5,000 random embeddings and matching
 users, skills and events. With default planner settings, Postgres chose each
 index for a small query of the kind listed. This shows the indexes are usable,
 not how fast they are: real data has different value distributions, so plans
-need checking again once Phase 2A loads real jobs.
+need checking again when Phase 3 writes the real search queries.

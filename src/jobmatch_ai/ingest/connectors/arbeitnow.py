@@ -1,7 +1,7 @@
 """Arbeitnow: jobs mostly in Germany and Europe, many remote.
 
 API docs: https://www.arbeitnow.com/blog/job-board-api
-Terms (from the API's meta.terms, checked 2026-12-05): free public API,
+Terms (from the API's meta.terms, checked 2026-12-20): free public API,
 "please do not abuse", link back to the site, commercial use needs an
 agreement. The feed is updated hourly; 300 jobs per page.
 """

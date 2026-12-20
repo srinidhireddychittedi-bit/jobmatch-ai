@@ -1,15 +1,17 @@
 # JobMatch AI
 
 A job search and recommendation system built on PostgreSQL, pgvector and
-FastAPI. It is being built in phases. **So far it has the application
-foundation and the database layer; there is no job data, search,
-recommendation or machine learning yet.**
+FastAPI. It is being built in phases. **So far it collects real job postings,
+removes duplicates, and stores a semantic embedding for each one. There is no
+search, recommendation or web interface yet.** It uses pretrained models only;
+nothing has been trained.
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Project setup, configuration, logging, health check | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
-| 2 | Job collection, cleaning, deduplication, skill extraction, embeddings | Planned |
+| 2A | Job collection, cleaning, deduplication | Done |
+| 2B | LLM extraction, skills, embeddings | Done. Extraction is tested with fakes only, not yet with a real LLM |
 | 3 | Full-text, vector and hybrid search, reranking | Planned |
 | 4 | Résumé parsing, profiles, recommendations | Planned |
 | 5 | Tool-using agent | Planned |
@@ -38,6 +40,22 @@ The defaults work without a `.env` file. To change them, copy `.env.example` to 
 
 `docker compose down` stops the database and keeps its data.
 
+## Collect jobs
+
+```bash
+uv run python -m jobmatch_ai.ingest seed-skills      # load the skill vocabulary, once
+uv run python -m jobmatch_ai.ingest sync --no-llm    # fetch, store, embed, deduplicate
+```
+
+The first sync takes about 4 minutes on a laptop, mostly embedding, and downloads
+the embedding model. The first real sync stored 1,213 postings from
+[Remotive](https://remotive.com), [Arbeitnow](https://www.arbeitnow.com) and
+[Jobicy](https://jobicy.com); repeating it with the same data changed nothing.
+See [docs/ingestion.md](docs/ingestion.md) for the sources' terms and the limits of the data.
+
+LLM extraction of skills and salaries needs a Groq key or a local Ollama model:
+see `.env.example`.
+
 ## Run the checks
 
 ```bash
@@ -45,7 +63,7 @@ export JOBMATCH_TEST_DATABASE_URL=postgresql+psycopg://jobmatch:jobmatch@localho
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
-uv run mypy src tests
+uv run mypy src tests experiments
 uv run alembic check             # fails if models and migrations differ
 ```
 
@@ -64,16 +82,22 @@ src/jobmatch_ai/
     session.py         engine and one session per request
     queries.py, sql/   hand-written SQL queries and their loader
     migrations/        Alembic migrations
+  ingest/              source connectors, cleaning, extraction, sync job
+  llm/                 LLM and embedding clients behind small interfaces
+  evals/               saves the numbers of real runs to evals/results/
+experiments/           small educational scripts
 tests/                 unit tests, and database tests against real PostgreSQL
-docs/                  schema design and SQL query explanations
+docs/                  design documents, and a learning guide per phase
 ```
 
 Read [docs/schema.md](docs/schema.md) for the design decisions and
-[docs/queries.md](docs/queries.md) for the SQL.
+[docs/queries.md](docs/queries.md) for the SQL. The guides in
+[docs/learning/](docs/learning/) explain the concepts behind each phase.
 
 ## Origin and AI assistance
 
 This is a phase-by-phase reconstruction of my earlier project,
 [jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch). Much of the
-code is adapted from it, and the Phase 1 database schema is the same. Both
+code is adapted from it, and the database schema is the same. Fixes to problems found in the
+original are covered by tests. Both
 projects were developed with substantial help from Claude, an AI coding assistant.

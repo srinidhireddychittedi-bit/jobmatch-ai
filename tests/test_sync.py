@@ -427,3 +427,16 @@ def test_postings_the_llm_rejects_do_not_block_the_queue(db: Session) -> None:
     run = sync_source(db, source, make_deps(llm), FORCE)
 
     assert (run.failed, run.extracted) == (4, 2)
+
+
+def test_shared_boilerplate_does_not_make_different_jobs_duplicates(db: Session) -> None:
+    # Found in the first real sync: one company's postings are mostly the same text.
+    embedder = FakeEmbedder(pinned={"Full-Stack": unit_vector(384, 0), "Dev": unit_vector(384, 0)})
+    deps = make_deps(embedder=embedder)
+    first = make_raw(external_id="1", title="Full-Stack Engineer, Payments", remote_type="remote")
+    second = make_raw(external_id="2", title="Developer Experience Engineer", remote_type="remote")
+    sync_source(db, FakeConnector("a", [first]), deps, FORCE)
+
+    run = sync_source(db, FakeConnector("b", [second]), deps, FORCE)
+
+    assert run.duplicates == 0

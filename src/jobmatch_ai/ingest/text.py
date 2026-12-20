@@ -94,6 +94,13 @@ def normalize_title(title: str) -> str:
     return " ".join(_TITLE_ABBREVIATIONS.get(w, w) for w in words)
 
 
+def title_overlap(a: str, b: str) -> float:
+    """Share of distinct words two titles have in common, 0 to 1 (Jaccard similarity)."""
+    words_a, words_b = set(normalize_title(a).split()), set(normalize_title(b).split())
+    union = words_a | words_b
+    return len(words_a & words_b) / len(union) if union else 0.0
+
+
 def normalize_location(location: str | None) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", (location or "").lower()).split())
 

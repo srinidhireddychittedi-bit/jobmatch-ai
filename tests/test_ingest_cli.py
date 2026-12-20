@@ -1,4 +1,4 @@
-"""Regression tests for problems found in the first real ingestion run (2026-12-05)."""
+"""Regression tests for problems found in the original project's first real ingestion run."""
 
 from types import SimpleNamespace
 from typing import Any
@@ -18,7 +18,7 @@ from tests.fakes import FakeConnector, FakeEmbedder, FakeLLM, extraction_json
 def test_sync_command_exit_code_after_session_closes(
     db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The real run crashed computing the exit code: it read IngestRun objects
+    # That run crashed computing the exit code: it read IngestRun objects
     # after the session had closed (DetachedInstanceError).
     monkeypatch.setattr(cli, "Session", lambda engine: db)  # main() closes it, like production
     monkeypatch.setattr(cli, "get_engine", lambda: None)
