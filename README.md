@@ -2,9 +2,9 @@
 
 A job search and recommendation system built on PostgreSQL, pgvector and
 FastAPI. It is being built in phases. **So far it collects real job postings,
-removes duplicates, searches them by keyword and by meaning, and turns a résumé into a
-profile that the user reviews. There are no recommendations and no web interface yet.** It uses pretrained models only;
-nothing has been trained.
+removes duplicates, searches them by keyword and by meaning, turns a résumé into a
+profile that the user reviews, and recommends jobs with reasons. There is no web interface yet.** It uses
+pretrained models only; nothing has been trained.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -14,7 +14,7 @@ nothing has been trained.
 | 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open, and only 50 of 1,213 postings are extracted so far |
 | 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
 | 4A | Résumé parsing, candidate profiles | Done. Checked on invented résumés only |
-| 4B | Recommendations | Planned |
+| 4B | Recommendations | Done. Evaluated on invented candidates with AI labels only |
 | 5 | Tool-using agent | Planned |
 | 6 | Authentication and web interface | Planned |
 | 7 | Evaluation | Planned |
@@ -95,6 +95,24 @@ listed. The résumé goes to an LLM only if the request says `use_ai=true`, and 
 There is no sign-in yet, so these endpoints belong to one local user and are switched off in
 production. See [docs/profiles.md](docs/profiles.md).
 
+## Recommendations
+
+`GET /me/recommendations` compares the saved profile with the jobs and returns a ranked list. Each job comes
+with its reasons, concerns, missing skills and what isn't known. Saved and dismissed jobs adjust
+the ranking. It is a weighted formula with hand-chosen weights, not a trained model.
+
+Preliminary results for 10 invented candidates, with relevance graded by an AI assistant and not
+checked by a person:
+
+| Ranking | NDCG@10, work + place + level | NDCG@10, kind of work only | Median time |
+|---|---|---|---|
+| Vector similarity | 0.332 | 0.781 | 24 ms |
+| Weighted (default) | 0.659 | 0.648 | 27 ms |
+
+The weighted ranking respects place and level better, and gives up some closeness of the work for it. The
+first column favours it, because it uses the same facts. Adjusting to saves and dismissals showed no
+measurable gain. Skills are known for only 48 of 1,213 jobs. See [docs/recommendations.md](docs/recommendations.md).
+
 ## Run the checks
 
 ```bash
@@ -124,9 +142,10 @@ src/jobmatch_ai/
   ingest/              source connectors, cleaning, extraction, sync job
   search/              retrieval, fusion, filters, query parsing, reranking
   profile/             résumé files, extraction, reviewed profile, its embedding
+  recommendations/     candidates, features, scoring, personalisation, explanations
   grounding.py         checks that extracted values are really in the text
   llm/                 LLM and embedding clients behind small interfaces
-  evals/               measures search and extraction, saves results, human review page
+  evals/               measures search, extraction and recommendations, saves results, human review page
 experiments/           one-off comparisons and small educational scripts
 tests/                 unit tests, and database tests against real PostgreSQL
 docs/                  design documents, and a learning guide per phase

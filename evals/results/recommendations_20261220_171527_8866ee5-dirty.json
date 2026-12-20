@@ -1,0 +1,3455 @@
+{
+  "suite": "recommendations",
+  "generated_at": "2026-12-20T17:15:27+00:00",
+  "commit": "8866ee5-dirty",
+  "dataset": "3d5e481a0432",
+  "vocabulary": "516a4788c756",
+  "model": "BAAI/bge-small-en-v1.5",
+  "weights": {
+    "semantic": 0.5,
+    "required_skills": 0.15,
+    "preferred_skills": 0.05,
+    "seniority": 0.1,
+    "location": 0.12,
+    "salary": 0.05,
+    "freshness": 0.03
+  },
+  "labelled_by": "AI assistant, not checked by a person",
+  "judged": 270,
+  "active_jobs": 1213,
+  "jobs_with_skills": 48,
+  "open": {
+    "vector": 0.7812561371652689,
+    "original formula": 0.7907466806149179,
+    "original, no cap": 0.797492205378173,
+    "original, wider band": 0.7765004343612393,
+    "original, no freshness": 0.7763181203400408,
+    "original, no seniority": 0.763561431029646,
+    "original, no skills": 0.7900747393223387,
+    "weighted": 0.7954403667767604
+  },
+  "biased": {
+    "vector": 0.6123064071953803,
+    "original formula": 0.5707088527237032
+  },
+  "cold": {
+    "vector": {
+      "ndcg_fit": 0.3323459392361352,
+      "ndcg_role": 0.7812561371652689,
+      "precision_fit": 0.15,
+      "recall_fit": 0.6197916666666666,
+      "unjudged": 0.0,
+      "coverage": 0.89,
+      "companies": 8.4,
+      "similarity_within": 0.7471651391843371
+    },
+    "vector, company cap": {
+      "ndcg_fit": 0.33352073449767994,
+      "ndcg_role": 0.770216089478632,
+      "precision_fit": 0.15,
+      "recall_fit": 0.6197916666666666,
+      "unjudged": 0.0,
+      "coverage": 0.88,
+      "companies": 8.8,
+      "similarity_within": 0.7437028768376189
+    },
+    "original formula": {
+      "ndcg_fit": 0.48287017546528527,
+      "ndcg_role": 0.6410974273507535,
+      "precision_fit": 0.16999999999999998,
+      "recall_fit": 0.6927083333333334,
+      "unjudged": 0.0,
+      "coverage": 0.79,
+      "companies": 9.1,
+      "similarity_within": 0.720046788956366
+    },
+    "original formula, no cap": {
+      "ndcg_fit": 0.4903782399347273,
+      "ndcg_role": 0.6642506178939305,
+      "precision_fit": 0.18,
+      "recall_fit": 0.7083333333333334,
+      "unjudged": 0.0,
+      "coverage": 0.79,
+      "companies": 8.5,
+      "similarity_within": 0.7273173144816376
+    },
+    "weighted": {
+      "ndcg_fit": 0.6593219329374118,
+      "ndcg_role": 0.6481063169433154,
+      "precision_fit": 0.19,
+      "recall_fit": 0.8489583333333334,
+      "unjudged": 0.0,
+      "coverage": 0.84,
+      "companies": 9.1,
+      "similarity_within": 0.7241801780559839
+    },
+    "weighted, no cap": {
+      "ndcg_fit": 0.6427909667051185,
+      "ndcg_role": 0.6686405813407937,
+      "precision_fit": 0.19,
+      "recall_fit": 0.8489583333333334,
+      "unjudged": 0.0,
+      "coverage": 0.85,
+      "companies": 8.8,
+      "similarity_within": 0.7276481760650603
+    },
+    "weighted, no skills": {
+      "ndcg_fit": 0.6151324797942543,
+      "ndcg_role": 0.6552654940345111,
+      "precision_fit": 0.2,
+      "recall_fit": 0.8697916666666666,
+      "unjudged": 0.0,
+      "coverage": 0.82,
+      "companies": 9.0,
+      "similarity_within": 0.7260445981100797
+    },
+    "weighted, no seniority": {
+      "ndcg_fit": 0.5491132966362892,
+      "ndcg_role": 0.656932144521859,
+      "precision_fit": 0.18,
+      "recall_fit": 0.828125,
+      "unjudged": 0.0,
+      "coverage": 0.82,
+      "companies": 9.0,
+      "similarity_within": 0.7256813749644795
+    },
+    "weighted, no location": {
+      "ndcg_fit": 0.38007517486911624,
+      "ndcg_role": 0.7954403667767604,
+      "precision_fit": 0.15,
+      "recall_fit": 0.6458333333333334,
+      "unjudged": 0.0,
+      "coverage": 0.86,
+      "companies": 8.8,
+      "similarity_within": 0.7420541162862226
+    },
+    "weighted, no salary": {
+      "ndcg_fit": 0.6580350312600939,
+      "ndcg_role": 0.6548121523913274,
+      "precision_fit": 0.19,
+      "recall_fit": 0.8489583333333334,
+      "unjudged": 0.0,
+      "coverage": 0.84,
+      "companies": 9.1,
+      "similarity_within": 0.7255132135741745
+    },
+    "weighted, no freshness": {
+      "ndcg_fit": 0.6664869537602698,
+      "ndcg_role": 0.6489401464208315,
+      "precision_fit": 0.19,
+      "recall_fit": 0.8489583333333334,
+      "unjudged": 0.0,
+      "coverage": 0.84,
+      "companies": 9.1,
+      "similarity_within": 0.7242731217404946
+    }
+  },
+  "after": {
+    "vector": {
+      "ndcg_fit": 0.18985228421989103,
+      "ndcg_role": 0.7634341836715202,
+      "precision_fit": 0.06,
+      "recall_fit": 0.5333333333333333,
+      "unjudged": 0.0,
+      "coverage": 0.85,
+      "companies": 8.9,
+      "similarity_within": 0.7302366849388483
+    },
+    "weighted": {
+      "ndcg_fit": 0.47146253700823565,
+      "ndcg_role": 0.5924983131425647,
+      "precision_fit": 0.05,
+      "recall_fit": 0.4666666666666666,
+      "unjudged": 0.0,
+      "coverage": 0.85,
+      "companies": 9.0,
+      "similarity_within": 0.7164007320166773
+    },
+    "personalised": {
+      "ndcg_fit": 0.4779241269407227,
+      "ndcg_role": 0.5522421453244812,
+      "precision_fit": 0.06,
+      "recall_fit": 0.6333333333333333,
+      "unjudged": 0.0,
+      "coverage": 0.85,
+      "companies": 9.0,
+      "similarity_within": 0.7234249623034857
+    }
+  },
+  "differences": [
+    {
+      "when": "cold",
+      "a": "vector, company cap",
+      "b": "vector",
+      "ndcg_fit": [
+        0.0011747952615446921,
+        -0.005726246078144648,
+        0.008011733657730247
+      ],
+      "ndcg_role": [
+        -0.011040047686636922,
+        -0.03337667624855101,
+        0.00848277175986023
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "original formula",
+      "b": "vector",
+      "ndcg_fit": [
+        0.15052423622915007,
+        0.04758430754546511,
+        0.2694459613778631
+      ],
+      "ndcg_role": [
+        -0.14015870981451534,
+        -0.2141106398311261,
+        -0.06315180605488081
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "original formula, no cap",
+      "b": "vector",
+      "ndcg_fit": [
+        0.1580323006985921,
+        0.05549424326417829,
+        0.2751027950070545
+      ],
+      "ndcg_role": [
+        -0.11700551927133848,
+        -0.1909540518893569,
+        -0.04156630971131037
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted",
+      "b": "vector",
+      "ndcg_fit": [
+        0.3269759937012765,
+        0.1860287042135246,
+        0.45945476214859005
+      ],
+      "ndcg_role": [
+        -0.13314982022195346,
+        -0.16917469390113388,
+        -0.09115025410848762
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no cap",
+      "b": "vector",
+      "ndcg_fit": [
+        0.3104450274689833,
+        0.17639199953967646,
+        0.434723216940258
+      ],
+      "ndcg_role": [
+        -0.11261555582447513,
+        -0.1465702912247943,
+        -0.07436055683246708
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no skills",
+      "b": "vector",
+      "ndcg_fit": [
+        0.2827865405581191,
+        0.15412787794561106,
+        0.41119285063772815
+      ],
+      "ndcg_role": [
+        -0.12599064313075786,
+        -0.1752207477344234,
+        -0.06639285494500327
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no seniority",
+      "b": "vector",
+      "ndcg_fit": [
+        0.21676735740015393,
+        0.08547847266987277,
+        0.3493530416068857
+      ],
+      "ndcg_role": [
+        -0.12432399264340992,
+        -0.16081137017606006,
+        -0.08718073247129558
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no location",
+      "b": "vector",
+      "ndcg_fit": [
+        0.04772923563298101,
+        -0.017076793573351633,
+        0.1272662548565179
+      ],
+      "ndcg_role": [
+        0.014184229611491572,
+        -0.03537793756539368,
+        0.07546353838093957
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no salary",
+      "b": "vector",
+      "ndcg_fit": [
+        0.3256890920239587,
+        0.185270441944947,
+        0.4573470958283
+      ],
+      "ndcg_role": [
+        -0.12644398477394153,
+        -0.16235863829199867,
+        -0.08604552713891815
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no freshness",
+      "b": "vector",
+      "ndcg_fit": [
+        0.3341410145241346,
+        0.19675275053342645,
+        0.46372328481032266
+      ],
+      "ndcg_role": [
+        -0.13231599074443734,
+        -0.16818374775555758,
+        -0.09094691435438132
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no cap",
+      "b": "weighted",
+      "ndcg_fit": [
+        -0.016530966232293286,
+        -0.04366136091878285,
+        0.0
+      ],
+      "ndcg_role": [
+        0.020534264397478318,
+        0.0,
+        0.0415691276372455
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no skills",
+      "b": "weighted",
+      "ndcg_fit": [
+        -0.04418945314315746,
+        -0.1219536147255043,
+        0.020039785803503296
+      ],
+      "ndcg_role": [
+        0.007159177091195595,
+        -0.017515449330711707,
+        0.041468624024544994
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no seniority",
+      "b": "weighted",
+      "ndcg_fit": [
+        -0.11020863630112257,
+        -0.20760340955832932,
+        -0.033204670373266555
+      ],
+      "ndcg_role": [
+        0.008825827578543537,
+        -0.03422042522300599,
+        0.045669354112741554
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no location",
+      "b": "weighted",
+      "ndcg_fit": [
+        -0.2792467580682955,
+        -0.37988428563777255,
+        -0.17092072586556828
+      ],
+      "ndcg_role": [
+        0.14733404983344503,
+        0.10269473121482257,
+        0.1918011882519866
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no salary",
+      "b": "weighted",
+      "ndcg_fit": [
+        -0.00128690167731782,
+        -0.0038607050319534597,
+        0.0
+      ],
+      "ndcg_role": [
+        0.006705835448011932,
+        0.0,
+        0.019605555438164758
+      ]
+    },
+    {
+      "when": "cold",
+      "a": "weighted, no freshness",
+      "b": "weighted",
+      "ndcg_fit": [
+        0.007165020822858059,
+        0.0,
+        0.018315274895926235
+      ],
+      "ndcg_role": [
+        0.0008338294775161237,
+        -0.0005500153233494621,
+        0.003051503755897833
+      ]
+    },
+    {
+      "when": "after",
+      "a": "personalised",
+      "b": "weighted",
+      "ndcg_fit": [
+        0.006461589932487034,
+        -0.08276550521026839,
+        0.09365554907929316
+      ],
+      "ndcg_role": [
+        -0.04025616781808346,
+        -0.12819567060086243,
+        0.03409980065543411
+      ]
+    },
+    {
+      "when": "after",
+      "a": "personalised",
+      "b": "vector",
+      "ndcg_fit": [
+        0.28807184272083164,
+        0.19178597916682139,
+        0.3847149414832286
+      ],
+      "ndcg_role": [
+        -0.21119203834703876,
+        -0.3407678906805329,
+        -0.09717021424931346
+      ]
+    },
+    {
+      "when": "after",
+      "a": "weighted",
+      "b": "vector",
+      "ndcg_fit": [
+        0.2816102527883446,
+        0.17040432918773488,
+        0.3845152711696751
+      ],
+      "ndcg_role": [
+        -0.17093587052895529,
+        -0.2311255257489826,
+        -0.10989212983812258
+      ]
+    },
+    {
+      "when": "biased",
+      "a": "original formula",
+      "b": "vector",
+      "ndcg_fit": [
+        -0.01839727670461661,
+        -0.04917016198126617,
+        0.0082198598612511
+      ],
+      "ndcg_role": [
+        -0.04159755447167713,
+        -0.09247286839383913,
+        0.007836646716868085
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original formula",
+      "b": "vector",
+      "ndcg_fit": [
+        0.058129540443352654,
+        -0.016021333299321438,
+        0.14332657010316835
+      ],
+      "ndcg_role": [
+        0.009490543449649036,
+        -0.04507135557811154,
+        0.07440910684183925
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no cap",
+      "b": "vector",
+      "ndcg_fit": [
+        0.057355114734391144,
+        -0.013644063410228585,
+        0.14048929233845564
+      ],
+      "ndcg_role": [
+        0.01623606821290412,
+        -0.04296226123028816,
+        0.08050920365981365
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, wider band",
+      "b": "vector",
+      "ndcg_fit": [
+        0.037969371519458825,
+        -0.03486045898782296,
+        0.12950069886928894
+      ],
+      "ndcg_role": [
+        -0.004755702804029605,
+        -0.06914328602456875,
+        0.06720810483868939
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no freshness",
+      "b": "vector",
+      "ndcg_fit": [
+        0.049863993805407944,
+        -0.01584103229157707,
+        0.13037749654281225
+      ],
+      "ndcg_role": [
+        -0.00493801682522807,
+        -0.06417731011566437,
+        0.06395447390907864
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no seniority",
+      "b": "vector",
+      "ndcg_fit": [
+        0.028124261759587217,
+        -0.03546293399064783,
+        0.10562337414768522
+      ],
+      "ndcg_role": [
+        -0.017694706135622917,
+        -0.04688655529349395,
+        0.012745885230300425
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no skills",
+      "b": "vector",
+      "ndcg_fit": [
+        0.022060635432041197,
+        -0.03173501192511135,
+        0.0821403653060036
+      ],
+      "ndcg_role": [
+        0.008818602157069866,
+        -0.049428955402753084,
+        0.07836242620881569
+      ]
+    },
+    {
+      "when": "open",
+      "a": "weighted",
+      "b": "vector",
+      "ndcg_fit": [
+        0.036268302301480246,
+        -0.02030543726279686,
+        0.11289168566512912
+      ],
+      "ndcg_role": [
+        0.014184229611491572,
+        -0.03537793756539368,
+        0.07546353838093957
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no cap",
+      "b": "original formula",
+      "ndcg_fit": [
+        -0.0007744257089615126,
+        -0.00703080959251704,
+        0.006126615630727805
+      ],
+      "ndcg_role": [
+        0.006745524763255084,
+        -0.010644842271664234,
+        0.025846605037358673
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, wider band",
+      "b": "original formula",
+      "ndcg_fit": [
+        -0.020160168923893836,
+        -0.04507701097470482,
+        0.003158698031414553
+      ],
+      "ndcg_role": [
+        -0.014246246253678641,
+        -0.03166807995876423,
+        -0.0007112372251748544
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no freshness",
+      "b": "original formula",
+      "ndcg_fit": [
+        -0.008265546637944718,
+        -0.03417770651850427,
+        0.008970879652674053
+      ],
+      "ndcg_role": [
+        -0.014428560274877105,
+        -0.031237998638594316,
+        0.0
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no seniority",
+      "b": "original formula",
+      "ndcg_fit": [
+        -0.03000527868376544,
+        -0.07522342452216839,
+        0.0078112597638301294
+      ],
+      "ndcg_role": [
+        -0.027185249585271954,
+        -0.07977603822923718,
+        0.016366558259497156
+      ]
+    },
+    {
+      "when": "open",
+      "a": "original, no skills",
+      "b": "original formula",
+      "ndcg_fit": [
+        -0.03606890501131146,
+        -0.13688979449905586,
+        0.024789256157350392
+      ],
+      "ndcg_role": [
+        -0.0006719412925791701,
+        -0.030506911512414192,
+        0.024249701754746566
+      ]
+    }
+  ],
+  "latency_ms": {
+    "vector": {
+      "median": 23.7282084999606,
+      "p95": 26.114042004337534
+    },
+    "weighted": {
+      "median": 27.348125004209578,
+      "p95": 30.115582994767465
+    },
+    "personalised": {
+      "median": 33.54649999528192,
+      "p95": 36.90712500247173
+    }
+  },
+  "clipped": {
+    "profile_original": 0.03,
+    "profile_now": 0.0,
+    "saved_original": 0.8416666666666667,
+    "saved_now": 0.0125
+  },
+  "masking": {
+    "jobs": 122,
+    "better": 28,
+    "worse": 68,
+    "same": 26,
+    "rows": [
+      {
+        "profile": "backend",
+        "job_id": 557,
+        "share": 0.1111111111111111,
+        "rank": 16,
+        "rank_if_unknown": 11
+      },
+      {
+        "profile": "backend",
+        "job_id": 214,
+        "share": 0.3333333333333333,
+        "rank": 46,
+        "rank_if_unknown": 61
+      },
+      {
+        "profile": "backend",
+        "job_id": 18,
+        "share": 0.16666666666666666,
+        "rank": 99,
+        "rank_if_unknown": 94
+      },
+      {
+        "profile": "backend",
+        "job_id": 16,
+        "share": 0.0,
+        "rank": 106,
+        "rank_if_unknown": 81
+      },
+      {
+        "profile": "backend",
+        "job_id": 177,
+        "share": 0.1,
+        "rank": 120,
+        "rank_if_unknown": 106
+      },
+      {
+        "profile": "backend",
+        "job_id": 161,
+        "share": 0.125,
+        "rank": 142,
+        "rank_if_unknown": 126
+      },
+      {
+        "profile": "backend",
+        "job_id": 19,
+        "share": 0.09090909090909091,
+        "rank": 165,
+        "rank_if_unknown": 140
+      },
+      {
+        "profile": "backend",
+        "job_id": 159,
+        "share": 1.0,
+        "rank": 169,
+        "rank_if_unknown": 208
+      },
+      {
+        "profile": "backend",
+        "job_id": 698,
+        "share": 0.42857142857142855,
+        "rank": 173,
+        "rank_if_unknown": 200
+      },
+      {
+        "profile": "backend",
+        "job_id": 180,
+        "share": 0.0,
+        "rank": 179,
+        "rank_if_unknown": 141
+      },
+      {
+        "profile": "backend",
+        "job_id": 1066,
+        "share": 0.16666666666666666,
+        "rank": 191,
+        "rank_if_unknown": 189
+      },
+      {
+        "profile": "backend",
+        "job_id": 489,
+        "share": 0.2222222222222222,
+        "rank": 203,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "backend",
+        "job_id": 124,
+        "share": 0.2,
+        "rank": 205,
+        "rank_if_unknown": 205
+      },
+      {
+        "profile": "backend",
+        "job_id": 930,
+        "share": 0.2,
+        "rank": 208,
+        "rank_if_unknown": 208
+      },
+      {
+        "profile": "backend",
+        "job_id": 772,
+        "share": 0.25,
+        "rank": 209,
+        "rank_if_unknown": 209
+      },
+      {
+        "profile": "backend",
+        "job_id": 891,
+        "share": 0.5,
+        "rank": 210,
+        "rank_if_unknown": 211
+      },
+      {
+        "profile": "backend",
+        "job_id": 1,
+        "share": 0.0,
+        "rank": 211,
+        "rank_if_unknown": 211
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 557,
+        "share": 0.1111111111111111,
+        "rank": 3,
+        "rank_if_unknown": 3
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 698,
+        "share": 0.42857142857142855,
+        "rank": 16,
+        "rank_if_unknown": 26
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 124,
+        "share": 0.6,
+        "rank": 25,
+        "rank_if_unknown": 57
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 16,
+        "share": 0.0,
+        "rank": 48,
+        "rank_if_unknown": 38
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 159,
+        "share": 1.0,
+        "rank": 80,
+        "rank_if_unknown": 196
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 161,
+        "share": 0.125,
+        "rank": 83,
+        "rank_if_unknown": 67
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 177,
+        "share": 0.0,
+        "rank": 190,
+        "rank_if_unknown": 158
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 214,
+        "share": 0.0,
+        "rank": 196,
+        "rank_if_unknown": 180
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 891,
+        "share": 0.5,
+        "rank": 203,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 489,
+        "share": 0.1111111111111111,
+        "rank": 204,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 772,
+        "share": 0.1875,
+        "rank": 205,
+        "rank_if_unknown": 205
+      },
+      {
+        "profile": "data_ml",
+        "job_id": 1,
+        "share": 0.0,
+        "rank": 206,
+        "rank_if_unknown": 206
+      },
+      {
+        "profile": "devops",
+        "job_id": 214,
+        "share": 0.3333333333333333,
+        "rank": 13,
+        "rank_if_unknown": 21
+      },
+      {
+        "profile": "devops",
+        "job_id": 1066,
+        "share": 0.16666666666666666,
+        "rank": 26,
+        "rank_if_unknown": 24
+      },
+      {
+        "profile": "devops",
+        "job_id": 557,
+        "share": 0.2222222222222222,
+        "rank": 67,
+        "rank_if_unknown": 67
+      },
+      {
+        "profile": "devops",
+        "job_id": 161,
+        "share": 0.375,
+        "rank": 70,
+        "rank_if_unknown": 91
+      },
+      {
+        "profile": "devops",
+        "job_id": 18,
+        "share": 0.3333333333333333,
+        "rank": 82,
+        "rank_if_unknown": 103
+      },
+      {
+        "profile": "devops",
+        "job_id": 16,
+        "share": 0.0,
+        "rank": 86,
+        "rank_if_unknown": 90
+      },
+      {
+        "profile": "devops",
+        "job_id": 159,
+        "share": 1.0,
+        "rank": 116,
+        "rank_if_unknown": 205
+      },
+      {
+        "profile": "devops",
+        "job_id": 698,
+        "share": 0.42857142857142855,
+        "rank": 152,
+        "rank_if_unknown": 190
+      },
+      {
+        "profile": "devops",
+        "job_id": 19,
+        "share": 0.09090909090909091,
+        "rank": 181,
+        "rank_if_unknown": 165
+      },
+      {
+        "profile": "devops",
+        "job_id": 447,
+        "share": 0.5,
+        "rank": 193,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "devops",
+        "job_id": 150,
+        "share": 0.0,
+        "rank": 204,
+        "rank_if_unknown": 201
+      },
+      {
+        "profile": "devops",
+        "job_id": 489,
+        "share": 0.1111111111111111,
+        "rank": 206,
+        "rank_if_unknown": 206
+      },
+      {
+        "profile": "devops",
+        "job_id": 930,
+        "share": 0.2,
+        "rank": 207,
+        "rank_if_unknown": 207
+      },
+      {
+        "profile": "devops",
+        "job_id": 124,
+        "share": 0.2,
+        "rank": 208,
+        "rank_if_unknown": 208
+      },
+      {
+        "profile": "devops",
+        "job_id": 772,
+        "share": 0.25,
+        "rank": 209,
+        "rank_if_unknown": 209
+      },
+      {
+        "profile": "devops",
+        "job_id": 891,
+        "share": 0.25,
+        "rank": 210,
+        "rank_if_unknown": 210
+      },
+      {
+        "profile": "frontend",
+        "job_id": 698,
+        "share": 0.2857142857142857,
+        "rank": 85,
+        "rank_if_unknown": 95
+      },
+      {
+        "profile": "frontend",
+        "job_id": 180,
+        "share": 0.0,
+        "rank": 114,
+        "rank_if_unknown": 77
+      },
+      {
+        "profile": "frontend",
+        "job_id": 214,
+        "share": 0.0,
+        "rank": 168,
+        "rank_if_unknown": 127
+      },
+      {
+        "profile": "frontend",
+        "job_id": 177,
+        "share": 0.0,
+        "rank": 180,
+        "rank_if_unknown": 135
+      },
+      {
+        "profile": "frontend",
+        "job_id": 489,
+        "share": 0.1111111111111111,
+        "rank": 202,
+        "rank_if_unknown": 201
+      },
+      {
+        "profile": "frontend",
+        "job_id": 930,
+        "share": 0.2,
+        "rank": 203,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "frontend",
+        "job_id": 772,
+        "share": 0.0625,
+        "rank": 204,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "product",
+        "job_id": 1056,
+        "share": 1.0,
+        "rank": 1,
+        "rank_if_unknown": 5
+      },
+      {
+        "profile": "product",
+        "job_id": 185,
+        "share": 0.0,
+        "rank": 21,
+        "rank_if_unknown": 10
+      },
+      {
+        "profile": "product",
+        "job_id": 948,
+        "share": 0.2,
+        "rank": 28,
+        "rank_if_unknown": 28
+      },
+      {
+        "profile": "product",
+        "job_id": 18,
+        "share": 0.16666666666666666,
+        "rank": 49,
+        "rank_if_unknown": 43
+      },
+      {
+        "profile": "product",
+        "job_id": 905,
+        "share": 0.0,
+        "rank": 82,
+        "rank_if_unknown": 57
+      },
+      {
+        "profile": "product",
+        "job_id": 30,
+        "share": 0.0,
+        "rank": 93,
+        "rank_if_unknown": 67
+      },
+      {
+        "profile": "product",
+        "job_id": 930,
+        "share": 0.0,
+        "rank": 94,
+        "rank_if_unknown": 72
+      },
+      {
+        "profile": "product",
+        "job_id": 698,
+        "share": 0.14285714285714285,
+        "rank": 199,
+        "rank_if_unknown": 198
+      },
+      {
+        "profile": "product",
+        "job_id": 14,
+        "share": 0.0,
+        "rank": 200,
+        "rank_if_unknown": 175
+      },
+      {
+        "profile": "product",
+        "job_id": 891,
+        "share": 0.25,
+        "rank": 201,
+        "rank_if_unknown": 202
+      },
+      {
+        "profile": "product",
+        "job_id": 13,
+        "share": 0.0,
+        "rank": 202,
+        "rank_if_unknown": 201
+      },
+      {
+        "profile": "product",
+        "job_id": 1,
+        "share": 0.0,
+        "rank": 203,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "product",
+        "job_id": 772,
+        "share": 0.0625,
+        "rank": 204,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 1091,
+        "share": 0.0,
+        "rank": 19,
+        "rank_if_unknown": 15
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 948,
+        "share": 0.0,
+        "rank": 48,
+        "rank_if_unknown": 32
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 1109,
+        "share": 0.0,
+        "rank": 50,
+        "rank_if_unknown": 34
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 150,
+        "share": 1.0,
+        "rank": 60,
+        "rank_if_unknown": 152
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 5,
+        "share": 0.0,
+        "rank": 61,
+        "rank_if_unknown": 40
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 991,
+        "share": 0.0,
+        "rank": 71,
+        "rank_if_unknown": 53
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 30,
+        "share": 0.0,
+        "rank": 89,
+        "rank_if_unknown": 74
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 930,
+        "share": 0.0,
+        "rank": 125,
+        "rank_if_unknown": 97
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 185,
+        "share": 0.0,
+        "rank": 142,
+        "rank_if_unknown": 104
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 905,
+        "share": 0.0,
+        "rank": 153,
+        "rank_if_unknown": 117
+      },
+      {
+        "profile": "customer_success",
+        "job_id": 1056,
+        "share": 0.0,
+        "rank": 177,
+        "rank_if_unknown": 139
+      },
+      {
+        "profile": "designer",
+        "job_id": 185,
+        "share": 0.0,
+        "rank": 11,
+        "rank_if_unknown": 5
+      },
+      {
+        "profile": "designer",
+        "job_id": 180,
+        "share": 0.0,
+        "rank": 30,
+        "rank_if_unknown": 21
+      },
+      {
+        "profile": "designer",
+        "job_id": 177,
+        "share": 0.0,
+        "rank": 31,
+        "rank_if_unknown": 22
+      },
+      {
+        "profile": "designer",
+        "job_id": 1056,
+        "share": 0.0,
+        "rank": 39,
+        "rank_if_unknown": 25
+      },
+      {
+        "profile": "designer",
+        "job_id": 772,
+        "share": 0.0,
+        "rank": 66,
+        "rank_if_unknown": 39
+      },
+      {
+        "profile": "designer",
+        "job_id": 930,
+        "share": 0.0,
+        "rank": 106,
+        "rank_if_unknown": 82
+      },
+      {
+        "profile": "designer",
+        "job_id": 18,
+        "share": 0.0,
+        "rank": 145,
+        "rank_if_unknown": 105
+      },
+      {
+        "profile": "designer",
+        "job_id": 948,
+        "share": 0.0,
+        "rank": 158,
+        "rank_if_unknown": 116
+      },
+      {
+        "profile": "designer",
+        "job_id": 1066,
+        "share": 0.0,
+        "rank": 171,
+        "rank_if_unknown": 135
+      },
+      {
+        "profile": "designer",
+        "job_id": 698,
+        "share": 0.0,
+        "rank": 182,
+        "rank_if_unknown": 154
+      },
+      {
+        "profile": "designer",
+        "job_id": 19,
+        "share": 0.0,
+        "rank": 197,
+        "rank_if_unknown": 186
+      },
+      {
+        "profile": "designer",
+        "job_id": 245,
+        "share": 0.0,
+        "rank": 200,
+        "rank_if_unknown": 200
+      },
+      {
+        "profile": "security",
+        "job_id": 159,
+        "share": 1.0,
+        "rank": 2,
+        "rank_if_unknown": 28
+      },
+      {
+        "profile": "security",
+        "job_id": 214,
+        "share": 0.6666666666666666,
+        "rank": 4,
+        "rank_if_unknown": 19
+      },
+      {
+        "profile": "security",
+        "job_id": 161,
+        "share": 0.125,
+        "rank": 90,
+        "rank_if_unknown": 73
+      },
+      {
+        "profile": "security",
+        "job_id": 19,
+        "share": 0.09090909090909091,
+        "rank": 98,
+        "rank_if_unknown": 75
+      },
+      {
+        "profile": "security",
+        "job_id": 1066,
+        "share": 0.16666666666666666,
+        "rank": 113,
+        "rank_if_unknown": 98
+      },
+      {
+        "profile": "security",
+        "job_id": 891,
+        "share": 0.25,
+        "rank": 187,
+        "rank_if_unknown": 188
+      },
+      {
+        "profile": "security",
+        "job_id": 698,
+        "share": 0.14285714285714285,
+        "rank": 202,
+        "rank_if_unknown": 202
+      },
+      {
+        "profile": "security",
+        "job_id": 124,
+        "share": 0.2,
+        "rank": 203,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "security",
+        "job_id": 489,
+        "share": 0.1111111111111111,
+        "rank": 204,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "security",
+        "job_id": 18,
+        "share": 0.16666666666666666,
+        "rank": 205,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "security",
+        "job_id": 557,
+        "share": 0.1111111111111111,
+        "rank": 206,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "security",
+        "job_id": 930,
+        "share": 0.1,
+        "rank": 207,
+        "rank_if_unknown": 204
+      },
+      {
+        "profile": "security",
+        "job_id": 772,
+        "share": 0.125,
+        "rank": 208,
+        "rank_if_unknown": 208
+      },
+      {
+        "profile": "accountant",
+        "job_id": 5,
+        "share": 0.0,
+        "rank": 10,
+        "rank_if_unknown": 8
+      },
+      {
+        "profile": "accountant",
+        "job_id": 948,
+        "share": 0.0,
+        "rank": 68,
+        "rank_if_unknown": 50
+      },
+      {
+        "profile": "accountant",
+        "job_id": 991,
+        "share": 0.2857142857142857,
+        "rank": 89,
+        "rank_if_unknown": 107
+      },
+      {
+        "profile": "accountant",
+        "job_id": 1091,
+        "share": 0.0,
+        "rank": 92,
+        "rank_if_unknown": 62
+      },
+      {
+        "profile": "accountant",
+        "job_id": 1,
+        "share": 0.6666666666666666,
+        "rank": 93,
+        "rank_if_unknown": 179
+      },
+      {
+        "profile": "accountant",
+        "job_id": 30,
+        "share": 0.0,
+        "rank": 147,
+        "rank_if_unknown": 100
+      },
+      {
+        "profile": "accountant",
+        "job_id": 930,
+        "share": 0.0,
+        "rank": 157,
+        "rank_if_unknown": 119
+      },
+      {
+        "profile": "accountant",
+        "job_id": 1210,
+        "share": 0.0,
+        "rank": 162,
+        "rank_if_unknown": 124
+      },
+      {
+        "profile": "accountant",
+        "job_id": 891,
+        "share": 0.25,
+        "rank": 198,
+        "rank_if_unknown": 198
+      },
+      {
+        "profile": "student",
+        "job_id": 698,
+        "share": 0.2857142857142857,
+        "rank": 9,
+        "rank_if_unknown": 12
+      },
+      {
+        "profile": "student",
+        "job_id": 124,
+        "share": 0.4,
+        "rank": 15,
+        "rank_if_unknown": 22
+      },
+      {
+        "profile": "student",
+        "job_id": 557,
+        "share": 0.05555555555555555,
+        "rank": 17,
+        "rank_if_unknown": 11
+      },
+      {
+        "profile": "student",
+        "job_id": 159,
+        "share": 1.0,
+        "rank": 57,
+        "rank_if_unknown": 186
+      },
+      {
+        "profile": "student",
+        "job_id": 16,
+        "share": 0.0,
+        "rank": 62,
+        "rank_if_unknown": 40
+      },
+      {
+        "profile": "student",
+        "job_id": 161,
+        "share": 0.125,
+        "rank": 103,
+        "rank_if_unknown": 86
+      },
+      {
+        "profile": "student",
+        "job_id": 150,
+        "share": 0.0,
+        "rank": 176,
+        "rank_if_unknown": 135
+      },
+      {
+        "profile": "student",
+        "job_id": 891,
+        "share": 0.5,
+        "rank": 178,
+        "rank_if_unknown": 201
+      },
+      {
+        "profile": "student",
+        "job_id": 772,
+        "share": 0.125,
+        "rank": 181,
+        "rank_if_unknown": 170
+      },
+      {
+        "profile": "student",
+        "job_id": 177,
+        "share": 0.0,
+        "rank": 202,
+        "rank_if_unknown": 196
+      },
+      {
+        "profile": "student",
+        "job_id": 1,
+        "share": 0.0,
+        "rank": 203,
+        "rank_if_unknown": 203
+      },
+      {
+        "profile": "student",
+        "job_id": 489,
+        "share": 0.1111111111111111,
+        "rank": 204,
+        "rank_if_unknown": 204
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "profile": "backend",
+      "good_jobs": 4,
+      "saved": 2,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.06526788426294018,
+          "ndcg_role": 0.7719324149158298,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8437289933844667,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8437289933844667,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8527809579781418,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.02990293217558018,
+          "ndcg_role": 0.7913443385687329,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.06526788426294018,
+          "ndcg_role": 0.8551595247651801,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8437289933844667,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.031140694832431724,
+          "ndcg_role": 0.8043890678175752,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.06526788426294018,
+          "ndcg_role": 0.7430580004525728,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.03263394213147009,
+          "ndcg_role": 0.6473574366416849,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.06526788426294018,
+          "ndcg_role": 0.7719324149158298,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.06526788426294018,
+          "ndcg_role": 0.8143462737151309,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.1629046446091198,
+          "ndcg_role": 0.838254763143331,
+          "precision_fit": 0.1,
+          "recall_fit": 0.25,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.1629046446091198,
+          "ndcg_role": 0.838254763143331,
+          "precision_fit": 0.1,
+          "recall_fit": 0.25,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.4760002950754324,
+          "ndcg_role": 0.6063132020324863,
+          "precision_fit": 0.2,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.4760002950754324,
+          "ndcg_role": 0.6063132020324863,
+          "precision_fit": 0.2,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.4760002950754324,
+          "ndcg_role": 0.6063132020324863,
+          "precision_fit": 0.2,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.4185025990789754,
+          "ndcg_role": 0.6404955143345281,
+          "precision_fit": 0.2,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.031140694832431724,
+          "ndcg_role": 0.8043890678175752,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.4760002950754324,
+          "ndcg_role": 0.6063132020324863,
+          "precision_fit": 0.2,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.49034291993584633,
+          "ndcg_role": 0.6164848812188124,
+          "precision_fit": 0.2,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.08394093093324921,
+          "ndcg_role": 0.8122282747268721,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.3642090218620436,
+          "ndcg_role": 0.4882831299297878,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.5775613744912541,
+          "ndcg_role": 0.31848421287505146,
+          "precision_fit": 0.1,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 0.9288356463346515,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.770794952435155,
+        "salary": 1.0,
+        "freshness": 0.9879319893305311
+      }
+    },
+    {
+      "profile": "data_ml",
+      "good_jobs": 8,
+      "saved": 3,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.7024224460615427,
+          "ndcg_role": 0.7958409043440299,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.6066707953750097,
+          "ndcg_role": 0.7516714220411038,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.6298879429856533,
+          "ndcg_role": 0.7516714220411038,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.6066707953750097,
+          "ndcg_role": 0.7490496219327154,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.6066707953750097,
+          "ndcg_role": 0.7516714220411038,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.6066707953750097,
+          "ndcg_role": 0.7767519739326381,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.6763222382069407,
+          "ndcg_role": 0.794085280840405,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.6066707953750097,
+          "ndcg_role": 0.794085280840405,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.3342791471741054,
+          "ndcg_role": 0.6279493925834143,
+          "precision_fit": 0.3,
+          "recall_fit": 0.375,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.24844945684058428,
+          "ndcg_role": 0.575683879930964,
+          "precision_fit": 0.2,
+          "recall_fit": 0.25,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.7024224460615427,
+          "ndcg_role": 0.7958409043440299,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.6792052984508989,
+          "ndcg_role": 0.7958409043440299,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.7357817589931386,
+          "ndcg_role": 0.7961351550555517,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.8334385218631647,
+          "ndcg_role": 0.8519147813733781,
+          "precision_fit": 0.6,
+          "recall_fit": 0.75,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.7395334209428076,
+          "ndcg_role": 0.6967090759004702,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.7395334209428076,
+          "ndcg_role": 0.6967090759004702,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.7395334209428076,
+          "ndcg_role": 0.6967090759004702,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.7395334209428076,
+          "ndcg_role": 0.7391229346997713,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.6066707953750097,
+          "ndcg_role": 0.794085280840405,
+          "precision_fit": 0.4,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.7395334209428076,
+          "ndcg_role": 0.6967090759004702,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.7395334209428076,
+          "ndcg_role": 0.6967090759004702,
+          "precision_fit": 0.5,
+          "recall_fit": 0.625,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.5516315831589401,
+          "ndcg_role": 0.7670586416704339,
+          "precision_fit": 0.3,
+          "recall_fit": 0.6,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.5374124114466001,
+          "ndcg_role": 0.47742509267366556,
+          "precision_fit": 0.2,
+          "recall_fit": 0.4,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.5837957986553208,
+          "ndcg_role": 0.5591990624476861,
+          "precision_fit": 0.2,
+          "recall_fit": 0.4,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.1334821673455548,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.6487212707001282,
+        "salary": 1.0,
+        "freshness": 0.9948792504808404
+      }
+    },
+    {
+      "profile": "devops",
+      "good_jobs": 1,
+      "saved": 1,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.21922102252603518,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.41493919716010286,
+          "ndcg_role": 0.8698739994728926,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.41493919716010286,
+          "ndcg_role": 0.8176084868204424,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.3288315337890528,
+          "ndcg_role": 0.8485585501205013,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.41493919716010286,
+          "ndcg_role": 0.8376318198599176,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.21922102252603518,
+          "ndcg_role": 0.901447006056365,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.41493919716010286,
+          "ndcg_role": 0.8698739994728926,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.2832400663165278,
+          "ndcg_role": 0.9048032373092418,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8039369346935542,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6057416296740351,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.21922102252603518,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.21922102252603518,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.7210321543798236,
+          "ndcg_role": 0.597782564736095,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.7210321543798236,
+          "ndcg_role": 0.597782564736095,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.7998932746134677,
+          "ndcg_role": 0.7402508883796167,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.7928117038985886,
+          "ndcg_role": 0.8103670991788406,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.7998932746134677,
+          "ndcg_role": 0.7402508883796167,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.34660915311824597,
+          "ndcg_role": 0.7194150017033147,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.2832400663165278,
+          "ndcg_role": 0.9048032373092418,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.7870242578402895,
+          "ndcg_role": 0.7428106429089719,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.7998932746134677,
+          "ndcg_role": 0.7402508883796167,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.9008240627729516,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.3235866969737877,
+          "ndcg_role": 0.7230912582893686,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.4716276524567204,
+          "ndcg_role": 0.6492987909040908,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.0553001546176028,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.4636779048023558,
+        "salary": 1.0,
+        "freshness": 0.9891639802368595
+      }
+    },
+    {
+      "profile": "frontend",
+      "good_jobs": 2,
+      "saved": 2,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.7144471267060176,
+          "ndcg_role": 0.9361229018082606,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.7144471267060176,
+          "ndcg_role": 0.9361229018082606,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8408318826227882,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.325027967813913,
+          "ndcg_role": 0.6469464651460665,
+          "precision_fit": 0.1,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.325027967813913,
+          "ndcg_role": 0.6469464651460665,
+          "precision_fit": 0.1,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.7144471267060176,
+          "ndcg_role": 0.9361229018082606,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.7536166505634277,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.7144471267060176,
+          "ndcg_role": 0.853325708089373,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.7419522930883902,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.7144471267060176,
+          "ndcg_role": 0.8190200554130108,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.7419522930883902,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.7468996369424413,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.8667502567639678,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.7370232448816235,
+          "ndcg_role": 0.7419522930883902,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.788715828822409,
+          "ndcg_role": 0.7419522930883902,
+          "precision_fit": 0.2,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.848297614390891,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.36181498356361597,
+          "ndcg_role": 0.6963532797915718,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.19342640361727081,
+          "ndcg_role": 0.6745801415743412,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.1197127515213505,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.2628023432938014,
+        "salary": 1.0,
+        "freshness": 1.0132604306249486
+      }
+    },
+    {
+      "profile": "product",
+      "good_jobs": 0,
+      "saved": 0,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.2769189462922768,
+          "ndcg_role": 0.7951846680075069,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.6257049680303419,
+          "ndcg_role": 0.779742566392766,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.617319681505689,
+          "ndcg_role": 0.8300906816334741,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.6713860725233041,
+          "ndcg_role": 0.7927116362723958,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.6257049680303419,
+          "ndcg_role": 0.779742566392766,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.6105456988825855,
+          "ndcg_role": 0.7535653268796438,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.15642624200758548,
+          "ndcg_role": 0.6639149084182849,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.6257049680303419,
+          "ndcg_role": 0.779742566392766,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.3044671974905181,
+          "ndcg_role": 0.6187816291215045,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.18154179253735267,
+          "ndcg_role": 0.6450863872633578,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.2769189462922768,
+          "ndcg_role": 0.7951846680075069,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.2893079283427616,
+          "ndcg_role": 0.7117429773861293,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.7039180890341347,
+          "ndcg_role": 0.5103325073167295,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.7039180890341347,
+          "ndcg_role": 0.5860292067871903,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.9010126104210695,
+          "ndcg_role": 0.6873233624310939,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.7653606369886217,
+          "ndcg_role": 0.7454820332820326,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.6713860725233041,
+          "ndcg_role": 0.6289385313287216,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.8278123145308894,
+          "ndcg_role": 0.7855304060197039,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.6257049680303419,
+          "ndcg_role": 0.779742566392766,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.9010126104210695,
+          "ndcg_role": 0.6873233624310939,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.9066276098484507,
+          "ndcg_role": 0.6854899780199291,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.3235866969737877,
+          "ndcg_role": 0.6186609874243943,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.9134015924715543,
+          "ndcg_role": 0.6361248296362453,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.7653606369886217,
+          "ndcg_role": 0.6531082426330687,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 0.8463963966035083,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.0737541386407812,
+        "salary": 1.0,
+        "freshness": 0.986851892344079
+      }
+    },
+    {
+      "profile": "customer_success",
+      "good_jobs": 3,
+      "saved": 3,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.3175948970955492,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.48411567172656456,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.48411567172656456,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.4322042304105569,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.3695063384115569,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.4322042304105569,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.48411567172656456,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.3695063384115569,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.266306656640827,
+          "ndcg_role": 0.7775500257642894,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.273391198604563,
+          "ndcg_role": 0.7233971441479391,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.3175948970955492,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.3175948970955492,
+          "ndcg_role": 0.9432379215722527,
+          "precision_fit": 0.2,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.6124927473205514,
+          "ndcg_role": 0.7485367737101725,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.6124927473205514,
+          "ndcg_role": 0.7485367737101725,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.886569913745506,
+          "ndcg_role": 0.7716805143557649,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.886569913745506,
+          "ndcg_role": 0.7716805143557649,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.886569913745506,
+          "ndcg_role": 0.7716805143557649,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.807172895704322,
+          "ndcg_role": 0.7716805143557649,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.48411567172656456,
+          "ndcg_role": 0.9368077570869662,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.886569913745506,
+          "ndcg_role": 0.836179114306529,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.886569913745506,
+          "ndcg_role": 0.7716805143557649,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.14126697285982898,
+          "ndcg_role": 0.9004346920986709,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.48580027541592796,
+          "ndcg_role": 0.82799706780841,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.3171937659698004,
+          "ndcg_role": 0.9021773766457661,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.104935932348164,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.2840254166877414,
+        "salary": 1.0,
+        "freshness": 1.0319107514269488
+      }
+    },
+    {
+      "profile": "designer",
+      "good_jobs": 1,
+      "saved": 1,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6521061524292457,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7937577969872572,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7937577969872572,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7859794303527006,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7937577969872572,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6484423402033013,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7937577969872572,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7937577969872572,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.46469156568332987,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.5720359348309655,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6521061524292457,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6521061524292457,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.4389235648406871,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.437911245368016,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.3562071871080222,
+          "ndcg_role": 0.5064040831169958,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.3562071871080222,
+          "ndcg_role": 0.5064040831169958,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.3333333333333333,
+          "ndcg_role": 0.4913081828353492,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.38685280723454163,
+          "ndcg_role": 0.5255598344621124,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7937577969872572,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.3562071871080222,
+          "ndcg_role": 0.5064040831169958,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.3562071871080222,
+          "ndcg_role": 0.5064040831169958,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": null,
+          "ndcg_role": 0.7382427515383316,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": null,
+          "ndcg_role": 0.47313209579902576,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": null,
+          "ndcg_role": 0.11498782537154076,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.0206697723695435,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.770794952435155,
+        "salary": 1.0,
+        "freshness": 1.011884429618727
+      }
+    },
+    {
+      "profile": "security",
+      "good_jobs": 6,
+      "saved": 3,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.6450863322697458,
+          "ndcg_role": 0.7137964361849581,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.6538001824739915,
+          "ndcg_role": 0.6392062079841202,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.6538001824739915,
+          "ndcg_role": 0.6392062079841202,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.6239125681381021,
+          "ndcg_role": 0.55888807344529,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.6558511172339718,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.5512683964712287,
+          "ndcg_role": 0.6052043457617715,
+          "precision_fit": 0.3,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.6927384155517023,
+          "ndcg_role": 0.7059005942335084,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.6503555703814183,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.4121867741974747,
+          "ndcg_role": 0.6651565414169998,
+          "precision_fit": 0.3,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.4625185026057292,
+          "ndcg_role": 0.5442746804118864,
+          "precision_fit": 0.3,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.6450863322697458,
+          "ndcg_role": 0.7137964361849581,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.6450863322697458,
+          "ndcg_role": 0.7137964361849581,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.6538001824739915,
+          "ndcg_role": 0.6392062079841202,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.6538001824739915,
+          "ndcg_role": 0.6392062079841202,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.6503555703814183,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.6503555703814183,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.7619914262862792,
+          "ndcg_role": 0.7870725828943719,
+          "precision_fit": 0.5,
+          "recall_fit": 0.8333333333333334,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.5540161698975055,
+          "ndcg_role": 0.6052043457617715,
+          "precision_fit": 0.3,
+          "recall_fit": 0.5,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.6503555703814183,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.6503555703814183,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.6503555703814183,
+          "ndcg_role": 0.6447177637788111,
+          "precision_fit": 0.4,
+          "recall_fit": 0.6666666666666666,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.6082443740532134,
+          "ndcg_role": 0.8225712141701311,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.6513971768162816,
+          "ndcg_role": 0.6505133467916483,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.7841377988416417,
+          "ndcg_role": 0.7741074545908677,
+          "precision_fit": 0.3,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.1107241099666065,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.1535649948951077,
+        "location": 1.0,
+        "salary": 1.0,
+        "freshness": 0.9896576117652837
+      }
+    },
+    {
+      "profile": "accountant",
+      "good_jobs": 1,
+      "saved": 1,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.6234422788659498,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.5637328721589331,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.5637328721589331,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.3031246624382913,
+          "ndcg_role": 0.5372014999241879,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.49856254804417993,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.6234422788659498,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.5637328721589331,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.5704336428028909,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.32765197613652924,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.30425084462369445,
+          "precision_fit": 0.0,
+          "recall_fit": 0.0,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.6234422788659498,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.6234422788659498,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.5017489329604697,
+          "ndcg_role": 0.575177904685826,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.5017489329604697,
+          "ndcg_role": 0.575177904685826,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.7455938165407889,
+          "ndcg_role": 0.4390638169090247,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.7455938165407889,
+          "ndcg_role": 0.4390638169090247,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.7455938165407889,
+          "ndcg_role": 0.4390638169090247,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.6736103609739806,
+          "ndcg_role": 0.5278051834987534,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.38250073714724464,
+          "ndcg_role": 0.5704336428028909,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.7455938165407889,
+          "ndcg_role": 0.4390638169090247,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.7455938165407889,
+          "ndcg_role": 0.4390638169090247,
+          "precision_fit": 0.1,
+          "recall_fit": 1.0,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.49575487289262826,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.29007579773858083,
+          "ndcg_role": 0.33552523900961173,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.3071837157818931,
+          "ndcg_role": 0.2566619186171052,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 1.0733936718565673,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0,
+        "location": 1.4636779048023558,
+        "salary": 1.0,
+        "freshness": 1.0149357907200238
+      }
+    },
+    {
+      "profile": "student",
+      "good_jobs": 0,
+      "saved": 0,
+      "dismissed": 3,
+      "open": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6376597719524025,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8621949338767056,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8621949338767056,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, wider band": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8621949338767056,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no freshness": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8621949338767056,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no seniority": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6616133354953896,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original, no skills": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8621949338767056,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8589162979877234,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "biased": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.44734154095554285,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.44231412456643837,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "cold": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6376597719524025,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "vector, company cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6376597719524025,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.5130081814715949,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "original formula, no cap": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.5143670230618019,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.3010299956639812,
+          "ndcg_role": 0.6466481694405005,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no cap": {
+          "ndcg_fit": 0.3010299956639812,
+          "ndcg_role": 0.6466481694405005,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no skills": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.6493658526209146,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no seniority": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.507608073440428,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no location": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.8589162979877234,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no salary": {
+          "ndcg_fit": 0.3010299956639812,
+          "ndcg_role": 0.6466481694405005,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted, no freshness": {
+          "ndcg_fit": 0.3010299956639812,
+          "ndcg_role": 0.6466481694405005,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "after": {
+        "vector": {
+          "ndcg_fit": 0.0,
+          "ndcg_role": 0.7302687250298959,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "weighted": {
+          "ndcg_fit": 0.31546487678572877,
+          "ndcg_role": 0.616537791696313,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        },
+        "personalised": {
+          "ndcg_fit": 0.3010299956639812,
+          "ndcg_role": 0.6198164275852951,
+          "precision_fit": 0.0,
+          "recall_fit": null,
+          "unjudged": 0
+        }
+      },
+      "factors": {
+        "semantic": 0.8856271914732377,
+        "required_skills": 1.0,
+        "preferred_skills": 1.0,
+        "seniority": 1.0197427015891545,
+        "location": 0.9244139426973809,
+        "salary": 1.0,
+        "freshness": 0.9879650183076538
+      }
+    }
+  ]
+}

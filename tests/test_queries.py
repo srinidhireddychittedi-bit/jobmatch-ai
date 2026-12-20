@@ -118,10 +118,12 @@ def test_user_skill_gap(db: Session) -> None:
             JobSkill(job_id=saved_1.id, skill_id=docker.id),
             JobSkill(job_id=saved_2.id, skill_id=docker.id),
             JobSkill(job_id=saved_2.id, skill_id=k8s.id),
-            JobSkill(job_id=saved_2.id, skill_id=go.id, required=False),  # optional: ignored
+            JobSkill(job_id=saved_2.id, skill_id=go.id, required=False),  # a plus
             JobSkill(job_id=dismissed.id, skill_id=go.id),  # job not liked: ignored
             Interaction(user_id=user.id, job_id=saved_1.id, type="save"),
             Interaction(user_id=user.id, job_id=saved_2.id, type="apply"),
+            # Saved first, dismissed later: the latest decision counts.
+            Interaction(user_id=user.id, job_id=dismissed.id, type="save"),
             Interaction(user_id=user.id, job_id=dismissed.id, type="dismiss"),
         ]
     )
@@ -129,7 +131,7 @@ def test_user_skill_gap(db: Session) -> None:
 
     rows = run_query(db, "user_skill_gap", user_id=user.id, limit=10)
 
-    assert [tuple(r) for r in rows] == [("docker", 2), ("kubernetes", 1)]
+    assert [tuple(r) for r in rows] == [("docker", 2, 0), ("kubernetes", 1, 0), ("go", 0, 1)]
 
 
 def test_cross_source_duplicates(db: Session) -> None:

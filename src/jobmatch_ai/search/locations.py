@@ -104,3 +104,61 @@ def location_regex(terms: list[str]) -> str:
     words += ANYWHERE_WORDS
     unique = sorted(set(words), key=len, reverse=True)  # longest first: "new york" before "york"
     return r"\m(" + "|".join(re.escape(word) for word in unique) + r")\M"
+
+
+# --- Comparing one candidate with one job (recommendations) -----------------------------
+
+# Two spellings of one city. Without them, a job in "München" would look wrong for "Munich".
+CITY_SPELLINGS = [
+    {"munich", "münchen"}, {"cologne", "köln"}, {"the hague", "den haag"}, {"zurich", "zürich"},
+    {"lisbon", "lisboa"}, {"milan", "milano"}, {"rome", "roma"}, {"vienna", "wien"},
+    {"kraków", "krakow"}, {"wrocław", "wroclaw"}, {"bangalore", "bengaluru"},
+    {"são paulo", "sao paulo"},
+]  # fmt: skip
+
+
+def _mentions(text: str, words: set[str]) -> bool:
+    pattern = "|".join(re.escape(word) for word in words)
+    return bool(words) and bool(re.search(rf"(?<!\w)(?:{pattern})(?!\w)", text, re.IGNORECASE))
+
+
+def _is_in(words: set[str], country: str) -> bool:
+    return bool(words & set(_country_words(country)))
+
+
+_COUNTRY_WORDS = {word for country in COUNTRIES for word in _country_words(country)}
+_REGION_WORDS = {word for region, (names, _) in REGIONS.items() for word in (region, *names)}
+
+
+_NO_PLACE = re.compile(
+    r"remote|job|home ?office|work from home|poste|à distance|fully|100 ?%|[\W_]", re.IGNORECASE
+)
+
+
+def names_a_place(job_location: str | None) -> bool:
+    """False for an empty location and for words like "Remote" or "Homeoffice"."""
+    return bool(_NO_PLACE.sub("", job_location or ""))
+
+
+def place_matches(job_location: str | None, wanted: list[str], *, remote: bool) -> bool | None:
+    """Is the job in (or, if remote, open to) one of the wanted places? None = can't tell.
+
+    None covers an empty location, plain "Remote", and places that this small gazetteer
+    doesn't know: "Delft" is in the Netherlands, but we can't see that.
+    """
+    if not job_location or not wanted:
+        return None
+    for place in wanted:
+        # "Berlin, Germany" means Berlin; what follows the comma only says where that is.
+        words = set(expand_location(place.split(",")[0]))
+        words |= {w for spellings in CITY_SPELLINGS if words & spellings for w in spellings}
+        if remote:
+            # Someone in Berlin can take a remote job that is open to Germany or Europe.
+            countries = [country for country in COUNTRIES if _is_in(words, country)]
+            words |= {name for c in countries for name in (c, *COUNTRIES[c][0])}
+            for region, (names, members) in REGIONS.items():
+                if any(country in members for country in countries):
+                    words |= {region, *names}
+        if _mentions(job_location, words | (set(ANYWHERE_WORDS) if remote else set())):
+            return True
+    return False if _mentions(job_location, _COUNTRY_WORDS | _REGION_WORDS) else None

@@ -10,8 +10,10 @@ depends on a file that might be left lying around.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from jobmatch_ai.recommendations.weights import DEFAULT_WEIGHTS
 
 
 class Settings(BaseSettings):
@@ -66,6 +68,22 @@ class Settings(BaseSettings):
     # Cross-encoder for optional reranking (FastEmbed TextCrossEncoder name).
     # Empty disables reranking: requests asking for it get the normal order.
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+
+    # --- Recommendations ---------------------------------------------------------
+    # "weighted": several features. "vector": only the similarity to the profile.
+    recommendation_ranking: Literal["vector", "weighted"] = "weighted"
+    # JSON, e.g. {"semantic": 0.8, "location": 0.2}. Left out = 0; scaled to add up to 1.
+    recommendation_weights: dict[str, float] = DEFAULT_WEIGHTS
+
+    @field_validator("recommendation_weights")
+    @classmethod
+    def check_weights(cls, weights: dict[str, float]) -> dict[str, float]:
+        if unknown := set(weights) - set(DEFAULT_WEIGHTS):
+            raise ValueError(f"unknown features: {sorted(unknown)}")
+        total = sum(weights.values())
+        if min(weights.values(), default=0) < 0 or not 0 < total < float("inf"):
+            raise ValueError("weights must not be negative, and one must be above 0")
+        return {name: weights.get(name, 0.0) / total for name in DEFAULT_WEIGHTS}
 
     # --- Ingestion -------------------------------------------------------------
     # Jobs without an explicit expiry are expired this many days after posting.

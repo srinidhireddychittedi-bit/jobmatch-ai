@@ -354,13 +354,26 @@ def _unique(values: list[str]) -> list[str]:
 def rules_profile(text: str, matcher: SkillMatcher) -> Draft:
     """Known skills and a stated number of years. Rules can't reliably tell a job title from
     other lines, so the user fills in the rest."""
+    profile = CandidateProfile(
+        skills=[SkillEntry(name=name) for name in sorted(find_skills(text, matcher))[:100]],
+        years_experience=stated_years(text),
+    )
+    return Draft(
+        profile,
+        "rules",
+        notes=["Only known skills and stated years were read. Please fill in the rest."],
+    )
+
+
+def find_skills(text: str, matcher: SkillMatcher) -> set[str]:
+    """The vocabulary skills that the text names."""
     names = {
         " ".join(grounding.tokens(str(name))): str(entry["name"])
         for entry in load_vocabulary()
         for name in (entry["name"], *entry["aliases"])
     }
     words = f" {' '.join(grounding.tokens(text))} "
-    found: list[str] = []
+    found: set[str] = set()
     # Longest first, and each match is taken out: "react native" isn't also "react".
     for phrase in sorted(names, key=len, reverse=True):
         if phrase in _CASE_MATTERS:
@@ -369,16 +382,8 @@ def rules_profile(text: str, matcher: SkillMatcher) -> Draft:
             is_there = bool(phrase) and f" {phrase} " in words
             words = words.replace(f" {phrase} ", " | ") if is_there else words
         if is_there:
-            found.extend(matcher.names[i] for i in matcher.match(names[phrase]))
-    profile = CandidateProfile(
-        skills=[SkillEntry(name=name) for name in sorted(set(found))[:100]],
-        years_experience=stated_years(text),
-    )
-    return Draft(
-        profile,
-        "rules",
-        notes=["Only known skills and stated years were read. Please fill in the rest."],
-    )
+            found |= {matcher.names[i] for i in matcher.match(names[phrase])}
+    return found
 
 
 def _in_a_list(word: str, text: str) -> bool:

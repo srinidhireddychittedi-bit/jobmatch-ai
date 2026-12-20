@@ -20,6 +20,8 @@ erDiagram
     skills ||--o{ user_skills : ""
     users ||--o{ interactions : makes
     jobs ||--o{ interactions : receives
+    users ||--o{ recommendation_impressions : "was shown"
+    jobs ||--o{ recommendation_impressions : "shown in"
     users ||--o{ agent_sessions : chats
     agent_sessions ||--o{ agent_messages : contains
     users ||--o{ agent_memories : remembers
@@ -175,6 +177,11 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
   embedded text. Deleted with the user. It has no vector index: we read one user's vector by key and
   search `job_embeddings` with it, so the index belongs there. See [profiles.md](profiles.md).
 
+### Added for recommendations (Phase 4B, fourth migration)
+- `recommendation_impressions`: one row per recommended job shown to a user, with its `position`, the
+  `ranking` (`vector` or `weighted`) and whether it was `personalised`. Joined with `interactions`, it gives
+  click rates per position. Append-only, and deleted with the user or the job. See [recommendations.md](recommendations.md).
+
 ## Indexes and the queries they serve
 
 | Index | Serves |
@@ -189,6 +196,7 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
 | `ix_job_skills_skill_id` | "Jobs needing skill X", skill-demand reports (the primary key covers the other direction) |
 | `uq_users_email_lower` (unique, expression) | Login lookup and case-insensitive uniqueness |
 | `ix_interactions_user_id_created_at`, `ix_interactions_job_id_type` | Personalisation, saved jobs, click-through |
+| `ix_recommendation_impressions_user_id_shown_at` | What one user was shown, newest first (added in Phase 4B, not in the check below) |
 | `ix_agent_messages_session_id_id` | Loading a conversation in order |
 | `ix_query_log_created_at` | Time-range analytics |
 | `ix_ingest_runs_source_id_started_at` | Latest runs per source (added in Phase 2, not in the check below) |

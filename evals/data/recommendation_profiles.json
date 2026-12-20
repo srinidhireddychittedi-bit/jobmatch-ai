@@ -1,0 +1,290 @@
+{
+ "note": "Invented candidates. The first eight have the titles and skills of the original project's profiles; places, pay and the last two were added on 2026-12-20. 'security' states no preference on purpose, and 'accountant' no level.",
+ "profiles": {
+  "backend": {
+   "target_titles": [
+    "Backend Engineer",
+    "Software Engineer"
+   ],
+   "seniority": "senior",
+   "years_experience": 6,
+   "skills": [
+    {
+     "name": "python"
+    },
+    {
+     "name": "postgresql"
+    },
+    {
+     "name": "sql"
+    },
+    {
+     "name": "docker"
+    },
+    {
+     "name": "aws"
+    },
+    {
+     "name": "rest api"
+    },
+    {
+     "name": "fastapi"
+    }
+   ],
+   "locations": [
+    "Berlin"
+   ],
+   "salary_floor": 65000,
+   "salary_currency": "EUR"
+  },
+  "data_ml": {
+   "target_titles": [
+    "Machine Learning Engineer",
+    "Data Scientist"
+   ],
+   "seniority": "mid",
+   "years_experience": 4,
+   "skills": [
+    {
+     "name": "python"
+    },
+    {
+     "name": "pytorch"
+    },
+    {
+     "name": "machine learning"
+    },
+    {
+     "name": "sql"
+    },
+    {
+     "name": "nlp"
+    },
+    {
+     "name": "docker"
+    }
+   ],
+   "locations": [
+    "Germany"
+   ],
+   "remote_preference": "remote"
+  },
+  "devops": {
+   "target_titles": [
+    "DevOps Engineer",
+    "Platform Engineer",
+    "Site Reliability Engineer"
+   ],
+   "seniority": "senior",
+   "years_experience": 5,
+   "skills": [
+    {
+     "name": "kubernetes"
+    },
+    {
+     "name": "terraform"
+    },
+    {
+     "name": "aws"
+    },
+    {
+     "name": "docker"
+    },
+    {
+     "name": "linux"
+    },
+    {
+     "name": "python"
+    },
+    {
+     "name": "ci/cd"
+    }
+   ],
+   "locations": [
+    "United States"
+   ],
+   "remote_preference": "remote",
+   "salary_floor": 130000,
+   "salary_currency": "USD"
+  },
+  "frontend": {
+   "target_titles": [
+    "Frontend Engineer",
+    "Frontend Developer"
+   ],
+   "seniority": "mid",
+   "years_experience": 3,
+   "skills": [
+    {
+     "name": "react"
+    },
+    {
+     "name": "typescript"
+    },
+    {
+     "name": "javascript"
+    },
+    {
+     "name": "css"
+    },
+    {
+     "name": "html"
+    }
+   ],
+   "locations": [
+    "London"
+   ],
+   "remote_preference": "hybrid"
+  },
+  "product": {
+   "target_titles": [
+    "Product Manager"
+   ],
+   "seniority": "senior",
+   "years_experience": 5,
+   "skills": [
+    {
+     "name": "product management"
+    },
+    {
+     "name": "roadmapping"
+    },
+    {
+     "name": "sql"
+    },
+    {
+     "name": "user research"
+    }
+   ],
+   "locations": [
+    "Netherlands"
+   ]
+  },
+  "customer_success": {
+   "target_titles": [
+    "Customer Success Manager"
+   ],
+   "seniority": "mid",
+   "years_experience": 4,
+   "skills": [
+    {
+     "name": "customer success"
+    },
+    {
+     "name": "onboarding"
+    },
+    {
+     "name": "salesforce"
+    },
+    {
+     "name": "account management"
+    }
+   ],
+   "locations": [
+    "United States"
+   ],
+   "remote_preference": "remote",
+   "salary_floor": 70000,
+   "salary_currency": "USD"
+  },
+  "designer": {
+   "target_titles": [
+    "Product Designer",
+    "UX Designer"
+   ],
+   "seniority": "senior",
+   "years_experience": 5,
+   "skills": [
+    {
+     "name": "figma"
+    },
+    {
+     "name": "user research"
+    },
+    {
+     "name": "ux design"
+    },
+    {
+     "name": "prototyping"
+    }
+   ],
+   "locations": [
+    "Paris"
+   ]
+  },
+  "security": {
+   "target_titles": [
+    "Security Engineer",
+    "Application Security Engineer"
+   ],
+   "seniority": "mid",
+   "years_experience": 4,
+   "skills": [
+    {
+     "name": "application security"
+    },
+    {
+     "name": "penetration testing"
+    },
+    {
+     "name": "python"
+    },
+    {
+     "name": "aws"
+    },
+    {
+     "name": "incident response"
+    }
+   ]
+  },
+  "accountant": {
+   "target_titles": [
+    "Accountant",
+    "Financial Controller"
+   ],
+   "years_experience": 8,
+   "skills": [
+    {
+     "name": "accounting"
+    },
+    {
+     "name": "sap"
+    },
+    {
+     "name": "excel"
+    },
+    {
+     "name": "financial reporting"
+    }
+   ],
+   "locations": [
+    "Switzerland"
+   ]
+  },
+  "student": {
+   "target_titles": [
+    "Machine Learning Intern",
+    "Data Science Intern"
+   ],
+   "seniority": "intern",
+   "skills": [
+    {
+     "name": "python"
+    },
+    {
+     "name": "pandas"
+    },
+    {
+     "name": "scikit-learn"
+    },
+    {
+     "name": "sql"
+    }
+   ],
+   "locations": [
+    "Hyderabad",
+    "Germany"
+   ]
+  }
+ }
+}

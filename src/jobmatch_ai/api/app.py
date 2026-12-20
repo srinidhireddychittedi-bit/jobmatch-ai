@@ -20,6 +20,7 @@ from jobmatch_ai import __version__
 from jobmatch_ai.api.deps import DbSession
 from jobmatch_ai.api.middleware import request_id_middleware
 from jobmatch_ai.api.profile import router as profile_router
+from jobmatch_ai.api.recommendations import router as recommendations_router
 from jobmatch_ai.api.search import router as search_router
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.logging_config import configure_logging
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(search_router)
     if settings.environment != "production":  # until there is sign-in (phase 6A)
         app.include_router(profile_router)
+        app.include_router(recommendations_router)
 
     @app.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:

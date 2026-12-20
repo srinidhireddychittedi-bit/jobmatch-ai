@@ -1,0 +1,1375 @@
+{
+ "note": "Judgements for evals/data/recommendation_profiles.json: [role 0-2, place, level], defined in evals/recommendation_eval.py. Made by Claude (an AI assistant) on 2026-12-20 from title, company, location and short passages of the posting, in shuffled order and without knowing which system found a job. NOT checked by a person. Only jobs that a compared system put in its top 10 are judged; all others count as 0.",
+ "labels": {
+  "backend": {
+   "arbeitnow:senior-devops-engineer-remote-full-time-berlin-59249": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-ai-engineer-python-rag-azure-llmops-zurich-23188": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163175": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:163303": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:169979": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-system-engineer-storage-virtualization-team-berlin-196630": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-kubernetes-administrator-private-cloud-engineer-karlsruhe-239044": [
+    1,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:software-engineer-backend-devops-full-time-dubendorf-20955": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:163162": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-backend-engineer-amsterdam-288702": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163249": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163370": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155730": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-qa-automation-engineer-backend-330912": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:170027": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:software-engineer-net-f-c-graphql-client-reporting-zurich-452967": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-backend-engineer-marketing-automation-all-genders-berlin-berlin-408463": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-fullstack-engineer-java-angular-genai-zurich-407560": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163065": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:python-backend-engineer-amsterdam-166235": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:170001": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:senior-python-engineer-new-agentic-product-amsterdam-netherlands-228149": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-counsel-senior-compliance-specialist-411952": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-software-engineer-ai-ml-7227": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:freelance-senior-backend-engineer-kotlin-berlin-290564": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-ml-engineer-agents-berlin-392501": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163259": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-data-scientist-ml-engineer-284166": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-devsecops-engineer-nurnberg-mittelfranken-343016": [
+    1,
+    "bad",
+    "ok"
+   ]
+  },
+  "data_ml": {
+   "jobicy:163249": [
+    1,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:analytics-engineer-amsterdam-243526": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:156953": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155936": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:ai-engineer-traineeship-united-kingdom-227144": [
+    1,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:remote-qa-automation-engineer-backend-330912": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:155730": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-machine-learning-engineer-switzerland-459829": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "jobicy:155746": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-data-engineer-english-and-french-france-193717": [
+    1,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:data-engineerai-6-to-12-months-contract-veldhoven-371201": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-data-scientist-ml-engineer-284166": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "jobicy:169979": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-ml-engineer-ai-architect-english-and-french-france-265061": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:python-backend-engineer-amsterdam-166235": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:remote-mlops-engineer-english-and-french-france-212715": [
+    1,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:senior-data-scientist-london-250406": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-data-analytics-engineer-bonn-479589": [
+    1,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:remote-data-scientist-ai-ml-english-and-french-france-491861": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:senior-python-engineer-new-agentic-product-amsterdam-netherlands-228149": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-machine-learning-engineer-ranking-personalization-263238": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-data-scientist-france-324287": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "jobicy:169992": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-software-engineer-ai-ml-7227": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:remote-full-stack-engineer-backend-leaning-platform-engineering-493255": [
+    1,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:senior-ai-engineer-python-rag-azure-llmops-zurich-23188": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:software-engineering-manager-core-technology-london-401144": [
+    0,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:lead-data-scientist-london-340618": [
+    2,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:rd-software-engineer-delft-293957": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:intern-in-data-and-ai-products-80-100-zurich-223585": [
+    1,
+    "bad",
+    "off"
+   ],
+   "jobicy:170001": [
+    0,
+    "ok",
+    "ok"
+   ]
+  },
+  "devops": {
+   "jobicy:170021": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:site-reliability-engineer-karlsruhe-123095": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-cloud-devops-engineer-zurich-135938": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163065": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:remote-qa-automation-engineer-backend-330912": [
+    0,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:senior-devsecops-engineer-nurnberg-mittelfranken-343016": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-cloud-devsecops-engineer-software-supply-chain-security-bonn-410904": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-system-engineer-storage-virtualization-team-amsterdam-402469": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:169937": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:site-reliability-engineer-fleet-health-delivery-paris-79689": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:163175": [
+    2,
+    "ok",
+    "unknown"
+   ],
+   "jobicy:163277": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163286": [
+    0,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:remote-kubernetes-administrator-private-cloud-engineer-karlsruhe-239044": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-devops-engineer-remote-full-time-berlin-59249": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:165218": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163249": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:software-engineer-backend-devops-full-time-dubendorf-20955": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-system-engineer-storage-virtualization-team-london-466195": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163064": [
+    1,
+    "unknown",
+    "ok"
+   ],
+   "jobicy:163149": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:cloud-and-platform-engineer-zurich-261365": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:site-reliability-engineer-kubernetes-villars-sur-glane-fribourg-120333": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:site-reliability-engineer-fleet-health-delivery-paris-443742": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:163072": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:remote-senior-design-engineer-aec-data-centers-273843": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:data-platform-engineer-210583": [
+    1,
+    "unknown",
+    "unknown"
+   ],
+   "arbeitnow:senior-site-reliability-engineer-code-security-geneva-459697": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-system-engineer-storage-virtualization-team-berlin-196630": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155802": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:senior-full-stack-engineer-bordeaux-337649": [
+    0,
+    "bad",
+    "ok"
+   ]
+  },
+  "frontend": {
+   "jobicy:163303": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:staff-forward-deployed-engineer-london-458408": [
+    1,
+    "ok",
+    "off"
+   ],
+   "jobicy:155661": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-fullstack-engineer-java-angular-genai-zurich-407560": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-qa-automation-engineer-backend-330912": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-java-fullstack-developer-hamburg-322009": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-solutions-sales-engineer-london-284266": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:155840": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:170012": [
+    2,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:software-engineer-backend-devops-full-time-dubendorf-20955": [
+    0,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:153490": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "jobicy:163157": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:technical-support-engineer-emea-london-320095": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-java-fullstack-developer-hamburg-187246": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-java-angular-engineer-zurich-373222": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155665": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-frontend-developer-data-visualisation-english-and-french-france-95032": [
+    2,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:analista-programador-a-full-stack-java-angular-switzerland-285088": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-backend-engineer-amsterdam-288702": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155655": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "remotive:2091165": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-backend-engineer-marketing-automation-all-genders-berlin-berlin-408463": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-frontend-entwicklerin-ux-ui-zurich-306450": [
+    2,
+    "bad",
+    "ok"
+   ]
+  },
+  "product": {
+   "arbeitnow:product-manager-identity-and-access-management-berlin-437956": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-product-marketing-manager-amsterdam-428233": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:product-manager-artificial-intelligence-227461": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:product-manager-london-173592": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:169945": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:engineering-manager-ads-product-catalogs-276676": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-qa-automation-engineer-backend-330912": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:155662": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:169997": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163219": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-product-manager-zurich-152623": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:lead-product-marketing-manager-berlin-27662": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:product-specialist-the-hague-310112": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-product-designer-amsterdam-496503": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:170007": [
+    2,
+    "ok",
+    "off"
+   ],
+   "jobicy:170029": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:product-manager-artificial-intelligence-172304": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:170032": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:product-manager-artificial-intelligence-329758": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-product-manager-software-delivery-london-47119": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-ai-solutions-manager-enterprise-paris-419338": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:remote-senior-account-executive-commercial-accounts-49623": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:product-designer-berlin-183061": [
+    0,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-product-manager-vertical-search-london-396335": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:sr-manager-field-engineering-customerlake-paris-130391": [
+    0,
+    "bad",
+    "ok"
+   ]
+  },
+  "customer_success": {
+   "arbeitnow:remote-senior-account-executive-commercial-accounts-49623": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155788": [
+    2,
+    "ok",
+    "unknown"
+   ],
+   "jobicy:163271": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163090": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:169997": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:junior-customer-success-manager-munich-445276": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163350": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:sales-development-representative-french-speaking-london-492430": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155706": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:customer-success-partnerships-manager-germany-285389": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155703": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-senior-customer-success-manager-dach-401891": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:scale-customer-success-manager-london-136744": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:head-of-customer-success-loyalty-and-partner-platforms-b2b-zug-235341": [
+    2,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:senior-customer-education-manager-live-programs-london-425773": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155767": [
+    1,
+    "ok",
+    "unknown"
+   ],
+   "jobicy:163084": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:solutions-architect-london-398200": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:chief-of-staff-customer-success-zurich-363254": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:163219": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:client-success-manager-100-remote-hanover-101960": [
+    2,
+    "bad",
+    "unknown"
+   ]
+  },
+  "designer": {
+   "arbeitnow:senior-product-designer-amsterdam-496503": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155840": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163171": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:freelance-brand-designer-ai-training-468142": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:product-manager-london-173592": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:156953": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163064": [
+    0,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:founding-ui-ux-artist-unannounced-game-london-332023": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-sales-engineer-emea-439093": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163073": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:product-designer-paris-129513": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:product-designer-berlin-183061": [
+    2,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:155661": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-ai-solutions-manager-enterprise-paris-419338": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:ui-ux-software-engineer-munich-86585": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "jobicy:155936": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "jobicy:155665": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163370": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:digital-united-ecommerce-sr-analytics-engineer-paris-paris-96483": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:creative-technologist-london-443765": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:software-engineer-9th-arrondissement-of-paris-75009-paris-109233": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "jobicy:169945": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-ui-ux-designer-geneva-444031": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:staff-product-designer-b2c-zurich-469808": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-full-stack-engineer-backend-leaning-platform-engineering-493255": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:applied-scientist-chip-design-semiconductor-paris-205790": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:engineering-manager-paris-461741": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-machine-learning-engineer-ranking-personalization-263238": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:cad-design-engineer-munich-314704": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:solutions-architect-digital-natives-and-startups-berlin-munich-478988": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-talent-partner-design-london-470888": [
+    0,
+    "bad",
+    "ok"
+   ]
+  },
+  "security": {
+   "jobicy:163118": [
+    1,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:solutions-engineer-dach-united-kingdom-325528": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:software-engineering-manager-core-technology-london-401144": [
+    0,
+    "ok",
+    "off"
+   ],
+   "jobicy:170010": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-security-engineer-secops-paris-492922": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-site-reliability-engineer-code-security-geneva-459697": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:165218": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:founding-engineer-england-473940": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:manager-i-engineering-runtime-security-sensor-paris-165428": [
+    1,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:security-engineer-final-year-intern-paris-130727": [
+    2,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:security-engineer-cloud-security-vulnerability-management-hq-berlin-bergmannstr-214bergmannstr-91581": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:security-engineer-detection-response-hq-berlin-bergmannstr-214bergmannstr-14003": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163157": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163162": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:staff-cybersecurity-specialist-incident-response-remote-from-netherlands-or-germany-amsterdam-260065": [
+    2,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:senior-software-engineer-developer-infrastructure-gilching-342071": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:155669": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:senior-application-security-engineer-london-254438": [
+    2,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-senior-developer-machine-identity-97817": [
+    1,
+    "ok",
+    "ok"
+   ]
+  },
+  "accountant": {
+   "arbeitnow:enterprise-account-executive-london-389687": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-group-internal-auditor-private-banking-zurich-8841": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163363": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155787": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-sap-business-consultant-logistics-ai-baden-142149": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:remote-senior-account-executive-commercial-accounts-49623": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:155857": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:group-financial-controller-paris-66926": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-senior-sap-fi-co-abap-application-developer-produktentwicklung-berlin-26375": [
+    0,
+    "unknown",
+    "ok"
+   ],
+   "arbeitnow:remote-enterprise-account-executive-dach-427046": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:accounts-payable-accountant-the-hague-220637": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-vat-accountant-amsterdam-437128": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155786": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:163074": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "remotive:2086540": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:junior-pension-fund-accountant-geneve-206101": [
+    2,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:lead-group-internal-auditor-banking-zurich-101812": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "jobicy:170040": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:sap-s-4hana-solution-architect-logistics-zurich-483177": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163281": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-customer-education-manager-live-programs-london-425773": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:mid-market-account-executive-london-186072": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-key-account-executive-csp-utilities-datacenter-leiden-435873": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-sap-functional-consultant-fi-mm-zurich-22817": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:senior-sap-s-4hana-consultant-logistics-mm-sd-zurich-119756": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:sap-business-ai-platform-integration-development-consultant-baden-108108": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:155841": [
+    2,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:account-executive-switzerland-469468": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:account-executive-enterprise-swiss-romande-zurich-114728": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163125": [
+    0,
+    "ok",
+    "ok"
+   ],
+   "jobicy:163352": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:169968": [
+    0,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155759": [
+    1,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-application-security-engineer-london-254438": [
+    0,
+    "bad",
+    "ok"
+   ]
+  },
+  "student": {
+   "arbeitnow:senior-oracle-data-warehouse-bi-developer-karlsruhe-216446": [
+    0,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:python-backend-engineer-amsterdam-166235": [
+    0,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:ai-engineer-traineeship-united-kingdom-227144": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:senior-data-scientist-london-250406": [
+    1,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:remote-machine-learning-engineer-switzerland-459829": [
+    1,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:lead-data-scientist-london-340618": [
+    1,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:remote-data-analytics-engineer-bonn-479589": [
+    1,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:senior-data-scientist-ml-engineer-284166": [
+    1,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:intern-in-data-and-ai-products-80-100-zurich-223585": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "arbeitnow:remote-machine-learning-engineer-ranking-personalization-263238": [
+    1,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:machine-learning-engineer-intern-paris-417923": [
+    2,
+    "bad",
+    "ok"
+   ],
+   "jobicy:155746": [
+    1,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:remote-data-scientist-france-324287": [
+    1,
+    "unknown",
+    "off"
+   ],
+   "jobicy:163134": [
+    1,
+    "bad",
+    "off"
+   ],
+   "arbeitnow:remote-data-engineer-english-and-french-france-193717": [
+    1,
+    "unknown",
+    "off"
+   ],
+   "arbeitnow:remote-data-scientist-ai-ml-english-and-french-france-491861": [
+    1,
+    "unknown",
+    "off"
+   ],
+   "arbeitnow:remote-qa-automation-engineer-backend-330912": [
+    0,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:product-designer-berlin-183061": [
+    0,
+    "ok",
+    "unknown"
+   ],
+   "arbeitnow:data-engineerai-6-to-12-months-contract-veldhoven-371201": [
+    0,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:solutions-architect-digital-natives-and-startups-berlin-munich-478988": [
+    0,
+    "ok",
+    "off"
+   ],
+   "arbeitnow:junior-data-engineer-consultant-cologne-351592": [
+    1,
+    "ok",
+    "ok"
+   ],
+   "arbeitnow:software-engineering-manager-core-technology-london-401144": [
+    0,
+    "bad",
+    "off"
+   ],
+   "jobicy:169939": [
+    1,
+    "bad",
+    "unknown"
+   ],
+   "arbeitnow:senior-python-engineer-new-agentic-product-amsterdam-netherlands-228149": [
+    0,
+    "bad",
+    "off"
+   ]
+  }
+ }
+}

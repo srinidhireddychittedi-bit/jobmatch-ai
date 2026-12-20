@@ -12,8 +12,8 @@ Each phase starts only after it is approved.
 | 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. The backfill (10 of 200) continues daily; human review is in phase 7 |
 | 3 | Full-text, vector and hybrid search, query parsing | Done |
 | 4A | Résumé parsing and profiles | Done: checked on invented résumés only |
-| 4B | Recommendations | Next, not started |
-| 5 | Tool-using agent | Pending |
+| 4B | Recommendations | Done: preliminary evaluation with invented candidates and AI labels |
+| 5 | Tool-using agent | Next, not started |
 | 6A | Authentication and web interface | Pending |
 | 6B | Feedback, admin statistics, limits, friendly errors | Pending |
 | 6C | Agent and extraction hardening | Partial: the extraction part is done |
@@ -33,22 +33,22 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 
 | Area | Original | Here |
 |---|---|---|
-| Database schema | 17 tables | Done: the same tables. plus `profile_embeddings`. Those for interactions, agent sessions and feedback aren't used yet |
+| Database schema | 17 tables | Done: the same tables, plus `profile_embeddings` and `recommendation_impressions`. Those for agent sessions and feedback aren't used yet |
 | Job collection, deduplication | Three sources | Done, plus reliability fixes (partial feeds, unsafe links, malformed postings, double-escaped HTML, a stricter duplicate rule) |
 | Extraction | 74 of 1,206 jobs extracted. Often filled in facts that the posting doesn't state | Values need a quote from the posting. 40 of 1,213 jobs extracted |
 | Search | Full-text, vector, hybrid, rerank | Done, plus checked filters and a total time limit for query parsing. `exclude_keywords` is missing (phase 5) |
-| Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Résumé and profile done, with evidence checks and less personal data sent out ([comparison](docs/learning/phase-4a-profiles.md#what-the-original-did-and-what-changed)). Pending: 4B |
+| Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Résumé and profile done, with evidence checks and less personal data sent out ([comparison](docs/learning/phase-4a-profiles.md#what-the-original-did-and-what-changed)). Recommendations done: ahead of plain similarity if place and level count (0.659 against 0.332), behind on the kind of work alone (0.648 against 0.781) ([why the original lost](docs/recommendations.md#why-did-the-original-lose-to-plain-similarity)) |
 | Agent | Built. 10 of 11 test scenarios passed | Pending: 5, 6C |
-| API | 21 endpoints, sign-in | `/search`, `/me/resume`, `/me/profile`, `/health`, `/ready` |
+| API | 21 endpoints, sign-in | `/search`, `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions`, `/me/saved`, `/me/skill-gaps`, `/health`, `/ready` |
 | Web interface | Next.js app | Pending: 6A |
-| Evaluation | Four separate commands, all labels made by an AI assistant | Search and extraction suites, dataset versions, human review page for extraction |
+| Evaluation | Four separate commands, all labels made by an AI assistant | Search, extraction and recommendation suites, dataset versions, human review page for extraction |
 | CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | Pending: 7D, 8A, 8B |
 
 **Gaps that the original itself lists, and where they are handled:**
 
 | Gap | Phase |
 |---|---|
-| Recommendation impressions aren't recorded, so click rates can't be computed | 4B |
+| Recommendation impressions aren't recorded, so click rates can't be computed | Recorded since 4B. Click rates need real users: 8B |
 | No rate limit on sign-in, no sign-out on the server, no password reset or email check, token in `sessionStorage` | 6A, 6B |
 | The `feedback` table is never written; no admin dashboard | 6B, 8B |
 | Résumé upload in a browser, mobile layout and accessibility never tested | 6A |
@@ -103,6 +103,10 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
   compared with it, interval included, and is the default only if it isn't worse; saved jobs are
   treated the same in results and ideal ranking; unknown facts earn no bonus. The scorer is
   described as rule-based, not as machine learning.
+- **Result:** met, with limits. Weighted − vector in NDCG@10: +0.327 [+0.186, +0.459] if place and level count, −0.133
+  [−0.169, −0.091] on the kind of work alone. Nearly all of the gain is location matching. Personalisation
+  showed no measurable gain (+0.006 [−0.083, +0.094]). An unknown fact counts as a typical value: less than a known fit,
+  more than a known mismatch. Ten invented candidates, AI labels. Details: [docs/recommendations.md](docs/recommendations.md).
 
 ### 5. Tool-using agent
 

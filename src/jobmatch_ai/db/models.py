@@ -51,6 +51,7 @@ REMOTE_TYPES = ("onsite", "hybrid", "remote")
 EMPLOYMENT_TYPES = ("full_time", "part_time", "contract", "internship", "temporary")
 SENIORITIES = ("intern", "junior", "mid", "senior", "lead", "principal")
 INTERACTION_TYPES = ("view", "save", "apply", "dismiss")
+RANKINGS = ("vector", "weighted")
 MEMORY_KINDS = ("preference", "fact")
 MESSAGE_ROLES = ("system", "user", "assistant", "tool")
 SKILL_LEVELS = ("beginner", "intermediate", "advanced", "expert")
@@ -428,6 +429,30 @@ class Interaction(Base):
         Index("ix_interactions_user_id_created_at", "user_id", text("created_at DESC")),
         # Per-job counts (popularity, click-through rate).
         Index("ix_interactions_job_id_type", "job_id", "type"),
+    )
+
+
+class RecommendationImpression(Base):
+    """A job that was shown to a user as a recommendation, and where in the list.
+
+    Without it a click rate can't be calculated: we would know the clicks but not how often
+    the job was shown. The position matters because the top of a list is clicked more anyway.
+    """
+
+    __tablename__ = "recommendation_impressions"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(SmallInteger)  # 1 = first
+    ranking: Mapped[str] = mapped_column(Text)
+    personalised: Mapped[bool] = mapped_column(Boolean)
+    shown_at: Mapped[datetime] = created_at_column()
+
+    __table_args__ = (
+        one_of("ranking", RANKINGS),
+        CheckConstraint("position >= 1", name="position_positive"),
+        Index("ix_recommendation_impressions_user_id_shown_at", "user_id", "shown_at"),
     )
 
 

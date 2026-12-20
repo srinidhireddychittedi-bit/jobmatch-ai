@@ -72,7 +72,7 @@ def save_profile(
         for s in merge_skills(canonical)
     )
     session.flush()
-    _embed(session, user_id, profile, embedder)
+    embed_profile(session, user_id, profile, embedder)
 
 
 def load_profile(session: Session, user_id: int, model_name: str) -> StoredProfile | None:
@@ -110,8 +110,11 @@ def profile_text(profile: CandidateProfile) -> str:
     return "\n".join(filter(None, lines))
 
 
-def _embed(session: Session, user_id: int, profile: CandidateProfile, embedder: Embedder) -> None:
-    """Store the vector, unless the text is unchanged. A failure doesn't lose the profile."""
+def embed_profile(
+    session: Session, user_id: int, profile: CandidateProfile, embedder: Embedder
+) -> None:
+    """Store the vector, unless the text is unchanged. A failure doesn't lose the profile, and
+    the next recommendation tries again."""
     text = profile_text(profile)
     text_hash = content_hash({"text": text})
     stored = session.get(ProfileEmbedding, (user_id, embedder.model_name), populate_existing=True)
