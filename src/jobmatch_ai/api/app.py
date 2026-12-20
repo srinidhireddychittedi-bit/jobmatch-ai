@@ -1,0 +1,82 @@
+"""FastAPI application factory.
+
+Run locally with:  uv run uvicorn jobmatch_ai.api.app:app --reload
+
+`create_app()` builds a fresh app; tests call it directly so each test gets
+a clean instance. The module-level `app` is what uvicorn imports.
+"""
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from jobmatch_ai import __version__
+from jobmatch_ai.api.deps import DbSession
+from jobmatch_ai.api.middleware import request_id_middleware
+from jobmatch_ai.config import get_settings
+from jobmatch_ai.logging_config import configure_logging
+
+logger = logging.getLogger("jobmatch")
+
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    environment: str
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Startup and shutdown hooks.
+
+    Docs: https://fastapi.tiangolo.com/advanced/events/ (lifespan replaces the
+    deprecated @app.on_event). Code before `yield` runs at startup; code after
+    it runs at shutdown. Database pools etc. will be opened here in later phases.
+    """
+    settings = get_settings()
+    logger.info("app starting", extra={"environment": settings.environment})
+    yield
+    logger.info("app stopping")
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.log_level)
+
+    app = FastAPI(title="jobmatch", version=__version__, lifespan=lifespan)
+    app.middleware("http")(request_id_middleware)
+
+    @app.get("/health", response_model=HealthResponse, tags=["ops"])
+    def health() -> HealthResponse:
+        """Liveness check: the process is up and serving requests.
+
+        Deliberately does not touch the database. A load balancer restarts
+        the app when this fails, and restarting won't fix a database outage.
+        The database is checked by /ready instead.
+        """
+        return HealthResponse(status="ok", version=__version__, environment=settings.environment)
+
+    @app.get("/ready", tags=["ops"])
+    def ready(db: DbSession) -> JSONResponse:
+        """Readiness check: can this instance serve real traffic right now?
+
+        Returns 503 if the database is unreachable, so a deploy platform keeps
+        traffic away from this instance (or holds a rollout) until it recovers.
+        """
+        try:
+            db.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            logger.exception("readiness check failed: database unreachable")
+            return JSONResponse({"status": "unavailable", "database": "down"}, status_code=503)
+        return JSONResponse({"status": "ready", "database": "up"})
+
+    return app
+
+
+app = create_app()
