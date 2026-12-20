@@ -1,0 +1,108 @@
+{
+  "suite": "extraction_backfill",
+  "generated_at": "2026-12-20T12:11:05+00:00",
+  "commit": "d849825-dirty",
+  "model": "openai/gpt-oss-20b",
+  "stopped_because": "batch finished",
+  "totals": {
+    "extracted": 10,
+    "failed": 0,
+    "from_cache": 0,
+    "tokens": 24655,
+    "requests": 10,
+    "requests_left_today": 52,
+    "postings_left_in_plan": 190
+  },
+  "postings": [
+    {
+      "key": "arbeitnow:sovereign-ai-lead-europe-uk-london-423874",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2468,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:155692",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1989,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-software-engineer-reporting-ia-f-h-lyon-307514",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2991,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:afstudeerstage-systems-control-slimme-wisselverwarming-utrecht-407694",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2295,
+      "dropped": [
+        "remote_type: onsite (no quote from the posting)",
+        "salary_period: month (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "remotive:2091177",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2113,
+      "dropped": []
+    },
+    {
+      "key": "jobicy:170007",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2867,
+      "dropped": [
+        "seniority: senior (the quote names several levels)"
+      ]
+    },
+    {
+      "key": "arbeitnow:graduate-trading-investigations-analyst-amsterdam-27256",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1972,
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)",
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:chief-of-staff-to-the-cco-zaltbommel-43796",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3319,
+      "dropped": [
+        "required_skills: budgeting (not in the posting)",
+        "required_skills: communication (not in the posting)",
+        "required_skills: presentation (not in the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-mobile-engineer-monetization-bereal-paris-178318",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2097,
+      "dropped": [
+        "remote_type: hybrid (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:169988",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2544,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    }
+  ]
+}

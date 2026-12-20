@@ -120,23 +120,50 @@ def normalize_location(location: str | None) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", (location or "").lower()).split())
 
 
-# --- Cheap rule-based fallbacks (used when the LLM is off or unsure) -------------
+# --- Seniority stated in the title ------------------------------------------------
 
-_SENIORITY_PATTERNS = [
-    ("intern", re.compile(r"\b(intern|internship|praktikum|werkstudent|working student)\b")),
-    ("principal", re.compile(r"\b(principal|distinguished)\b")),
-    ("lead", re.compile(r"\b(lead|staff|head of|director|manager)\b")),
-    ("senior", re.compile(r"\b(senior|sr)\b")),
-    ("junior", re.compile(r"\b(junior|jr|entry level|entry-level|graduate)\b")),
+# `lead` means leading people or setting technical direction. "Manager" alone is an
+# occupation (Product Manager, Account Manager) and says nothing about the level.
+_TITLE_LEVELS = {
+    "intern": re.compile(
+        r"\bintern(?:s|ships?)?\b|praktik(?:um|ant)|\bwerkstudent|\bworking student\b"
+        r"|\bstagiair|\balternan(?:ce|t)\b"
+        # French and Dutch for internship; not "early-stage" or "stage manager".
+        r"|(?<!early[ -])(?<!late[ -])\b(?:afstudeer)?stage\b(?! manager)"
+    ),
+    "junior": re.compile(r"\b(?:junior|jr|entry[- ]level|graduate)\b"),
+    # Not "mid-market" or "mid-Atlantic".
+    "mid": re.compile(r"\b(?:mid[- ](?:level|senior)|medior|intermediate)\b"),
+    "senior": re.compile(r"\b(?:senior|sr)\b"),
+    "lead": re.compile(
+        r"\blead\b(?![- ]gen)|(?<!chief of )\bstaff\b(?! (?:accountant|nurse))|\bhead of\b"
+        r"|(?<!account )(?<!art )(?<!creative )\bdirector\b|\bvp\b|\bvice president\b"
+        r"|\bteamleit|\bleiter\b|\bleitung\b|\bleitende"
+        r"|\bengineering manager\b|\bmanager(?: i+)?, engineering\b"
+    ),
+    "principal": re.compile(r"\b(?:principal|distinguished)\b"),
+}
+# "(Senior) Consultant" is open to two levels, not one.
+_OPTIONAL_LEVELS = [
+    ({"mid", "senior"}, re.compile(r"\((?:senior|sr\.?)\)")),
+    ({"junior", "mid"}, re.compile(r"\((?:junior|jr\.?)\)")),
 ]
+_LEVEL_WORD = r"(?:junior|jr|mid|senior|sr|lead|staff|principal|head of)"
+_ALTERNATIVES = re.compile(rf"\b{_LEVEL_WORD}\.?\s*(?:/|-|–|\bor\b|\boder\b)\s*{_LEVEL_WORD}\b")
 
 
-def seniority_from_title(title: str) -> str | None:
+def title_levels(title: str) -> set[str]:
+    """The levels a title names: empty = it says nothing, several = it is ambiguous."""
     lowered = title.lower()
-    for level, pattern in _SENIORITY_PATTERNS:
+    for levels, pattern in _OPTIONAL_LEVELS:
         if pattern.search(lowered):
-            return level
-    return None
+            return set(levels)
+    levels = {level for level, pattern in _TITLE_LEVELS.items() if pattern.search(lowered)}
+    if "intern" in levels:
+        return {"intern"}  # "Praktikum Leitung ...": the topic, not the level
+    if len(levels) > 1 and not _ALTERNATIVES.search(lowered):
+        levels.discard("senior")  # "Senior Staff Engineer" is one level: the higher one
+    return levels
 
 
 # --- Change detection -----------------------------------------------------------

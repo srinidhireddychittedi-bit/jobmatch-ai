@@ -1,0 +1,471 @@
+{
+ "note": "What 20 pilot postings state, written by an AI assistant (Claude) from the text the model receives, before the extract-v2 run. NOT human-verified. null means the posting doesn't state it; `skip` lists fields left out of scoring because the posting is ambiguous. Skills are short names; only those in the project's vocabulary are scored. Tools named in the duties count as required unless the posting calls them a plus. Three of these 20 postings were already seen in the earlier extract-v1 check, so for them the labels aren't blind.",
+ "labels_by": "ai",
+ "human_reviewed": false,
+ "written": "2026-12-20",
+ "labels": {
+  "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "social media",
+    "content-erstellung",
+    "digitales marketing"
+   ],
+   "nice_to_have_skills": [
+    "kundenservice",
+    "büroorganisation"
+   ],
+   "skip": [],
+   "notes": "Full time or part time, so no single employment type."
+  },
+  "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219": {
+   "seniority": "lead",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 113000,
+   "salary_max": 141251,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "llm",
+    "prompt engineering",
+    "genai",
+    "aws",
+    "gcp",
+    "azure",
+    "observability"
+   ],
+   "nice_to_have_skills": [
+    "agent frameworks",
+    "kubernetes",
+    "docker",
+    "terraform"
+   ],
+   "skip": [],
+   "notes": "Staff counts as lead. The pay period isn't stated."
+  },
+  "arbeitnow:security-compliance-architect-berlin-161489": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "salary_min": 77000,
+   "salary_max": 96300,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "grc",
+    "security",
+    "cloud security",
+    "aws",
+    "gcp",
+    "iam",
+    "iso 27001",
+    "it-grundschutz",
+    "risk management",
+    "audit"
+   ],
+   "nice_to_have_skills": [
+    "ai governance"
+   ],
+   "skip": [],
+   "notes": "Salary starts after the old 6,000-character limit."
+  },
+  "jobicy:169968": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "salary_min": 100000,
+   "salary_max": 150000,
+   "salary_currency": "USD",
+   "salary_period": null,
+   "required_skills": [
+    "enterprise sales",
+    "consultative selling",
+    "negotiation"
+   ],
+   "nice_to_have_skills": [
+    "meddpicc"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "'(Senior)' in brackets: hired with or without the level. Base salary only; the variable part has the same range."
+  },
+  "arbeitnow:product-manager-payments-amsterdam-364923": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "product management",
+    "payments"
+   ],
+   "nice_to_have_skills": [
+    "fraud prevention",
+    "payment regulation"
+   ],
+   "skip": [],
+   "notes": "EUR 3,000 is a training budget and 15% a bonus, not the salary."
+  },
+  "jobicy:155732": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "tax compliance",
+    "transfer pricing",
+    "vat",
+    "corporate income tax",
+    "withholding tax",
+    "indirect tax"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "Home or office, the candidate chooses. USD 1,500 and 3,000 are perks."
+  },
+  "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "product marketing",
+    "product positioning",
+    "go-to-market"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-business-development-manager-munich-8684": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "business development",
+    "project management",
+    "looker",
+    "ai tools"
+   ],
+   "nice_to_have_skills": [
+    "account management",
+    "customer success",
+    "crm",
+    "automation"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "'(Senior)' in brackets. EUR 1,500 is a training budget."
+  },
+  "arbeitnow:senior-data-scientist-ml-engineer-284166": {
+   "seniority": "senior",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "data science",
+    "machine learning",
+    "statistics",
+    "experimental design",
+    "mlops",
+    "ci/cd",
+    "aws",
+    "python",
+    "kubernetes",
+    "mlflow",
+    "sagemaker",
+    "spark",
+    "athena",
+    "airflow",
+    "dbt",
+    "time series",
+    "causal inference",
+    "system design"
+   ],
+   "nice_to_have_skills": [
+    "github actions",
+    "jenkins",
+    "data quality monitoring"
+   ],
+   "skip": [],
+   "notes": "'we also use C#' is information about the team, not a requirement."
+  },
+  "arbeitnow:milchtechnologin-lebensmitteltechnologin-gelatoproduktion-60-bern-317636": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "lebensmitteltechnologie",
+    "milchtechnologie",
+    "lebensmittelproduktion"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "Title says 60%, text says 70 to 100%."
+  },
+  "arbeitnow:field-sales-engineer-automotive-oem-tier1-munich-364857": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "hud",
+    "hmi",
+    "embedded software",
+    "ecu",
+    "pre-sales"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "'Mid- oder Senior-Level' names two levels."
+  },
+  "arbeitnow:junior-implementation-associate-phone-assistant-berlin-29925": {
+   "seniority": "junior",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "it-support",
+    "technischer support",
+    "ki-tools"
+   ],
+   "nice_to_have_skills": [
+    "netzwerke",
+    "voip",
+    "sip",
+    "telekommunikation"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:specialiste-assurance-qualite-si-data-integrity-h-f-orleans-157006": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "assurance qualité",
+    "data integrity",
+    "gmp",
+    "analyse de risques",
+    "audit trail",
+    "validation"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "'niveau senior' is in the requirements, not the title."
+  },
+  "arbeitnow:stage-operations-events-amsterdam-light-festival-amsterdam-mbo-hbo-wo-11929": {
+   "seniority": "intern",
+   "remote_type": null,
+   "employment_type": "internship",
+   "salary_min": 500,
+   "salary_max": 500,
+   "salary_currency": "EUR",
+   "salary_period": "month",
+   "required_skills": [],
+   "nice_to_have_skills": [
+    "excel"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "Place of work is the office and the quay; whether that states 'onsite' is debatable."
+  },
+  "arbeitnow:stage-software-engineer-paris-9th-arrondissement-of-paris-75009-paris-116926": {
+   "seniority": "intern",
+   "remote_type": null,
+   "employment_type": "internship",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "python",
+    "java",
+    "javascript",
+    "node.js",
+    "go",
+    "scala",
+    "oop",
+    "functional programming",
+    "sql",
+    "nosql",
+    "git",
+    "ci/cd",
+    "terraform",
+    "dbt"
+   ],
+   "nice_to_have_skills": [
+    "gcp",
+    "aws",
+    "azure",
+    "docker",
+    "kubernetes"
+   ],
+   "skip": [],
+   "notes": "Languages are alternatives ('un ou plusieurs'). CI/CD, Terraform and dbt come from the duties."
+  },
+  "arbeitnow:senior-back-end-engineer-paris-208983": {
+   "seniority": "senior",
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "java",
+    "kotlin",
+    "scala",
+    "c#",
+    ".net",
+    "go",
+    "rust",
+    "api design",
+    "ai coding tools"
+   ],
+   "nice_to_have_skills": [
+    "graphql",
+    "openapi"
+   ],
+   "skip": [],
+   "notes": "Languages are alternatives. 'Our Stack' describes the company and isn't counted as a requirement."
+  },
+  "arbeitnow:valuations-data-analyst-amsterdam-332563": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": 5082,
+   "salary_max": 6776,
+   "salary_currency": "EUR",
+   "salary_period": "month",
+   "required_skills": [
+    "data analysis",
+    "data quality",
+    "data governance"
+   ],
+   "nice_to_have_skills": [
+    "databricks",
+    "simcorp dimension",
+    "blackrock aladdin",
+    "bloomberg",
+    "s&p capital iq pro",
+    "pitchbook",
+    "emir"
+   ],
+   "skip": [],
+   "notes": "Amounts have cents (5.082,02 and 6.776,03). Tools named in the duties are called an advantage in the requirements."
+  },
+  "arbeitnow:ai-infrastructure-engineer-cambridge-431201": {
+   "seniority": null,
+   "remote_type": "onsite",
+   "employment_type": null,
+   "salary_min": 115000,
+   "salary_max": 135000,
+   "salary_currency": "GBP",
+   "salary_period": "year",
+   "required_skills": [
+    "python",
+    "bash",
+    "kubernetes",
+    "slurm",
+    "linux",
+    "containers",
+    "infiniband",
+    "distributed systems",
+    "observability",
+    "tinkerbell",
+    "canonical maas"
+   ],
+   "nice_to_have_skills": [
+    "prometheus",
+    "grafana",
+    "opentelemetry",
+    "inference serving"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "remotive:2086540": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": "contract",
+   "salary_min": 25000,
+   "salary_max": 35000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "required_skills": [
+    "sales",
+    "slack",
+    "crm",
+    "google sheets"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "The pay is expected commission (OTE), not a guaranteed salary."
+  },
+  "jobicy:163135": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "care management",
+    "motivational interviewing",
+    "crm",
+    "emr",
+    "google workspace",
+    "ms office"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "seniority",
+    "remote_type"
+   ],
+   "notes": "'Lead Care Manager' is a job name rather than a level. Remote duties, but also field visits."
+  }
+ }
+}

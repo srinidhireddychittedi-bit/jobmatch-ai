@@ -5,11 +5,17 @@ A result run on uncommitted code is marked "-dirty" in the commit field,
 because its number can't be reproduced from that commit alone.
 """
 
+import hashlib
 import json
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from jobmatch_ai.db.models import Job, Source
 
 RESULTS_DIR = Path("evals/results")
 
@@ -24,6 +30,21 @@ def git_commit() -> str:
     # Ignore evals/ itself: saving results must not mark the run as dirty.
     dirty = _git("status", "--porcelain", "--", "src", "pyproject.toml", "uv.lock")
     return f"{commit}-dirty" if dirty else commit
+
+
+def dataset_version(session: Session) -> str:
+    """Short hash of every active job's key and content. Two runs with the same value
+    searched exactly the same postings."""
+    rows = session.execute(
+        select(Source.name, Job.external_id, Job.description)
+        .join(Source, Source.id == Job.source_id)
+        .where(Job.status == "active")
+        .order_by(Source.name, Job.external_id)
+    )
+    digest = hashlib.sha256()
+    for row in rows:
+        digest.update("\x1f".join(row).encode())
+    return digest.hexdigest()[:12]
 
 
 def stamp(suite: str, **fields: Any) -> dict[str, Any]:

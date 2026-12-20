@@ -1,0 +1,488 @@
+name,class,proposed_skill,times_in_pilot,times_in_backfill
+ai agents,missing skill,ai agents,1,0
+ai coding tools,missing skill,ai coding tools,1,0
+ai tools,missing skill,ai tools,1,0
+openapi,missing skill,api development,1,0
+athena,missing skill,athena,1,0
+audit,missing skill,audit,0,1
+blackrock aladdin,missing skill,blackrock aladdin,1,0
+bloomberg,missing skill,bloomberg,1,0
+cash management,missing skill,cash management,1,0
+cloud security,missing skill,cloud security,1,0
+containers,missing skill,containers,1,0
+controlling,missing skill,controlling,1,0
+crm,missing skill,crm,1,0
+customer experience,missing skill,customer experience,1,0
+databricks,missing skill,databricks,1,0
+devops,missing skill,devops,1,0
+encryption,missing skill,encryption,1,0
+erp,missing skill,erp,1,0
+experimental design,missing skill,experimental design,1,0
+financial modeling,missing skill,financial modeling,1,0
+financial reporting,missing skill,financial reporting,1,0
+forecasting,missing skill,forecasting,0,1
+fp&a,missing skill,fp&a,1,0
+fraud prevention,missing skill,fraud prevention,1,0
+genai,missing skill,generative ai,1,0
+go-to-market,missing skill,go-to-market,1,0
+google workspace,missing skill,google workspace,1,0
+hgb,missing skill,hgb,1,0
+hmi,missing skill,hmi,1,0
+iam,missing skill,iam,1,0
+inference serving,missing skill,inference serving,1,0
+infiniband,missing skill,infiniband,1,0
+internal controls,missing skill,internal controls,1,0
+iso 27001,missing skill,iso 27001,1,0
+jetpack compose,missing skill,jetpack compose,0,1
+evals,missing skill,llm evaluation,1,0
+m&a,missing skill,m&a,1,0
+mlflow,missing skill,mlflow,1,0
+motivational interviewing,missing skill,motivational interviewing,1,0
+negotiation,missing skill,negotiation,1,0
+nist,missing skill,nist,1,0
+okr,missing skill,okr,1,0
+opentelemetry,missing skill,opentelemetry,1,0
+partner management,missing skill,partner management,1,0
+payments,missing skill,payments,1,0
+pitchbook,missing skill,pitchbook,1,0
+platform engineering,missing skill,platform engineering,1,0
+plc,missing skill,plc,1,0
+program management,missing skill,program management,0,1
+prompt engineering,missing skill,prompt engineering,1,0
+sage intacct,missing skill,sage intacct,1,0
+sagemaker,missing skill,sagemaker,1,0
+schematics,missing skill,schematics,1,0
+simcorp dimension,missing skill,simcorp dimension,1,0
+slack,missing skill,slack,1,0
+slurm,missing skill,slurm,1,0
+soc 2,missing skill,soc 2,1,0
+social media,missing skill,social media,2,0
+software engineering,missing skill,software engineering,1,0
+swiftui,missing skill,swiftui,0,1
+technical support,missing skill,technical support,1,0
+sip,missing skill,telephony,1,0
+voip,missing skill,telephony,1,0
+transfer pricing,missing skill,transfer pricing,1,0
+trauma-informed care,missing skill,trauma-informed care,1,0
+uikit,missing skill,uikit,0,1
+3–5 years of sdr or bdr experience,not a skill,,1,0
+active use of gmail and other forms of social media and experience in the use of web browsers to navigate and interact with a variety of content,not a skill,,0,1
+ad-based/subscription,not a skill,,1,0
+ads products,not a skill,,0,1
+advanced degree in a quantitative field,not a skill,,1,0
+advisory frameworks,not a skill,,1,0
+ai curiosity,not a skill,,1,0
+ai infrastructure software vendor,not a skill,,1,0
+ai lab,not a skill,,1,0
+ai/ml teams,not a skill,,1,0
+analytical,not a skill,,1,0
+analytical capabilities,not a skill,,1,0
+ausbildung,not a skill,,1,0
+background selling to engineering,not a skill,,1,0
+bedrijfskunde,not a skill,,1,0
+bilingual (english/spanish),not a skill,,1,0
+bilingual in spanish,not a skill,,1,0
+büroorganisation,not a skill,,2,0
+care manager,not a skill,,1,0
+care navigator,not a skill,,1,0
+central bank,not a skill,,0,1
+"comfort working in a fast-moving, early-stage environment",not a skill,,1,0
+communication,not a skill,,2,1
+communications technology,not a skill,,1,0
+community health worker,not a skill,,1,0
+complex infrastructure products,not a skill,,1,0
+complex multi-stakeholder sales cycles,not a skill,,1,0
+core platform roadmap,not a skill,,1,0
+cpg commercial role,not a skill,,2,0
+credibility influence,not a skill,,1,0
+cross-functional collaboration,not a skill,,1,0
+cross-functional influence,not a skill,,1,0
+cross-functional leadership,not a skill,,0,1
+csat,not a skill,,1,0
+customers,not a skill,,0,2
+"deep local cultural awareness and familiarity with regional news, current events, and contemporary culture",not a skill,,0,1
+deutsch,not a skill,,1,0
+digital fit,not a skill,,1,0
+dutch,not a skill,,2,1
+early-stage,not a skill,,1,0
+early-stage operating experience,not a skill,,0,1
+embedded engineer,not a skill,,1,0
+emerging technologies,not a skill,,1,0
+englisch,not a skill,,1,0
+english,not a skill,,2,0
+enterprise platforms,not a skill,,1,0
+erste erfahrungen im bereich social media,not a skill,,2,0
+"established relationships with leading tsd organizations such as telarus, intelisys, avant or other technology services distributors",not a skill,,1,0
+european government,not a skill,,0,1
+events,not a skill,,1,0
+expansion,not a skill,,0,1
+experience at an open-source company with a plg motion,not a skill,,1,0
+"experience developing and executing tsd programs, partner enablement initiatives and strategic industry events",not a skill,,1,0
+"experience supporting or selling customer experience, contact center or ai-powered customer engagement solutions",not a skill,,1,0
+experience training technicians,not a skill,,0,1
+experience using ai tools to accelerate prospecting and personalization at scale,not a skill,,1,0
+experience with sales engagement tools,not a skill,,1,0
+"familiarity with salesforce, business intelligence platforms and ai-enabled reporting or analytics tools",not a skill,,1,0
+familiarity with voice ai,not a skill,,1,0
+fast-growing saas,not a skill,,1,0
+fintech experience,not a skill,,1,0
+follow-the-sun,not a skill,,1,0
+forward deployed,not a skill,,1,0
+founder,not a skill,,0,1
+führung,not a skill,,1,0
+genuine curiosity about technology,not a skill,,1,0
+german,not a skill,,2,1
+government and community resources,not a skill,,1,0
+gpu cloud provider,not a skill,,1,0
+gute kenntnisse der englischen sprache (schriftlich und mündlich),not a skill,,0,1
+hardware background,not a skill,,1,0
+hardware-enabled saas,not a skill,,1,0
+hygiene,not a skill,,1,0
+hyperscale,not a skill,,1,0
+hyperscaler,not a skill,,1,0
+inference capacity,not a skill,,0,1
+internet,not a skill,,1,0
+internship in compliance,not a skill,,0,1
+interpersonal skills,not a skill,,1,0
+koordination,not a skill,,1,0
+kundenkontakt,not a skill,,1,0
+lebensmitteltechnolog:in,not a skill,,1,0
+"linguists, cross-cultural researchers, domain specialists, and detail-driven professionals with strong research methodology (preferred)",not a skill,,0,1
+management consulting background,not a skill,,1,0
+manufacturing operations,not a skill,,1,0
+master werktuigbouwkunde,not a skill,,0,1
+"master’s or phd in computer science, mathematics, or a related field",not a skill,,1,0
+mexico experience,not a skill,,1,0
+milchtechnolog:in,not a skill,,1,0
+mobile trading environments,not a skill,,0,1
+monetization features,not a skill,,0,1
+native german,not a skill,,1,0
+neocloud,not a skill,,1,0
+networking vendor,not a skill,,1,0
+numbers,not a skill,,0,1
+on-call rotation,not a skill,,1,0
+options,not a skill,,0,1
+partner growth initiatives,not a skill,,1,0
+partners,not a skill,,0,2
+payment processors experience,not a skill,,1,0
+pm,not a skill,,1,0
+praktikum,not a skill,,1,0
+pre-launch,not a skill,,1,0
+presentation,not a skill,,1,0
+previous experience managing national tsd partnerships,not a skill,,1,0
+proactive entrepreneurial,not a skill,,1,0
+proactive support,not a skill,,1,0
+problem-solving,not a skill,,0,1
+product manager,not a skill,,1,0
+production experience as a data scientist,not a skill,,1,0
+professional fluency in english,not a skill,,1,1
+professional fluency in french,not a skill,,1,0
+public company experience,not a skill,,1,0
+public-sector markets,not a skill,,0,1
+qualität,not a skill,,1,0
+quantitative role,not a skill,,0,1
+recruitment strategies,not a skill,,1,0
+regulator,not a skill,,0,1
+relationship-building,not a skill,,1,0
+relevant research experience,not a skill,,1,0
+remote,not a skill,,1,0
+residency in the united states for the last 3 consecutive years,not a skill,,0,1
+revenue targets,not a skill,,1,0
+sehr gute deutschkenntnisse,not a skill,,0,1
+selling cpg technology,not a skill,,1,0
+shift-based,not a skill,,1,0
+smart goals,not a skill,,1,0
+space industry,not a skill,,1,0
+strategic mindset,not a skill,,1,0
+strategic problem-solving,not a skill,,1,0
+strong conversational english,not a skill,,1,0
+strong fact-checking and critical thinking abilities,not a skill,,0,1
+strong written communication,not a skill,,1,0
+tackling challenging problems,not a skill,,1,0
+teamwork,not a skill,,1,0
+technical certification,not a skill,,0,2
+technical mind,not a skill,,1,0
+technical quantitative engineering economics finance mathematics background,not a skill,,0,1
+technischer bereich,not a skill,,1,0
+technology environment,not a skill,,1,0
+toerisme,not a skill,,1,0
+track record of consistently meeting or exceeding quota,not a skill,,1,0
+trade education,not a skill,,0,2
+training technicians,not a skill,,0,1
+transaction-heavy product,not a skill,,1,0
+travel,not a skill,,1,0
+tsd ecosystem,not a skill,,1,0
+uk security clearance,not a skill,,0,1
+verbal communication,not a skill,,1,0
+vernetzten fahrzeugen,not a skill,,1,0
+vertrautheit mit der nutzung von online-suchmaschinen,not a skill,,0,1
+vertrautheit mit moderner populärer kultur,not a skill,,0,1
+werkstudententätigkeit,not a skill,,1,0
+writing code efficiently,not a skill,,1,0
+writing production quality code,not a skill,,1,0
+written communication,not a skill,,1,0
+zuverlässiges computersystem und internetverbindung,not a skill,,0,1
+account balancing,other name,accounting,1,0
+bank reconciliations,other name,accounting,1,0
+general ledger accounting,other name,accounting,1,0
+journal entries,other name,accounting,1,0
+month-end close,other name,accounting,1,0
+transaction-level reconciliations,other name,accounting,1,0
+u.s. gaap accounting,other name,accounting,1,0
+agent architecture,other name,ai agents,1,0
+agent frameworks,other name,ai agents,1,0
+multi‑agent workflows,other name,ai agents,1,0
+ai coding agents,other name,ai coding tools,1,0
+claude code,other name,ai coding tools,1,0
+codex,other name,ai coding tools,1,0
+copilot,other name,ai coding tools,1,0
+cursor,other name,ai coding tools,1,0
+ai-enabled tools,other name,ai tools,1,0
+chatgpt,other name,ai tools,1,0
+claude,other name,ai tools,2,0
+gemini,other name,ai tools,1,0
+apis,other name,api development,1,0
+audits,other name,audit,1,0
+lambda,other name,aws,1,0
+s&p capital iq pro,other name,capital iq,1,0
+cloud,other name,cloud computing,2,0
+cloud-native environments,other name,cloud computing,1,0
+distributed cloud services,other name,cloud computing,1,0
+code reviews,other name,code review,1,0
+systems & control,other name,control engineering,0,1
+client relationship management (crm),other name,crm,1,0
+crm software,other name,crm,1,0
+data pipelines,other name,data engineering,1,0
+modern data engineering,other name,data engineering,1,0
+data quality monitoring,other name,data quality,1,0
+data quality monitoring tools and frameworks,other name,data quality,1,0
+dashboard experience,other name,data visualization,1,0
+dashboards,other name,data visualization,0,1
+electronic medical record (emr),other name,electronic medical records,1,0
+bare-metal embedded architectures,other name,embedded systems,1,0
+embedded software,other name,embedded systems,1,0
+three-statement forecasts,other name,financial modeling,1,0
+geospatial,other name,geospatial analysis,0,1
+go-to-market strategies,other name,go-to-market,1,0
+gtm,other name,go-to-market,1,0
+google sheets,other name,google workspace,1,0
+gpu clusters,other name,gpu computing,0,1
+gpu/xpu clusters,other name,gpu computing,1,0
+security governance,other name,grc,1,0
+identity and access management,other name,iam,1,0
+incident reviews,other name,incident management,1,0
+bsi it-grundschutz,other name,it-grundschutz,1,0
+market analysis,other name,market research,0,1
+qualitative research,other name,market research,0,1
+quantitative research,other name,market research,0,1
+structured sales methodologies meddpicc,other name,meddpicc,1,0
+ms office,other name,microsoft office,2,1
+mlops best practices,other name,mlops,1,0
+okrs,other name,okr,0,1
+red hat openshift,other name,openshift,1,0
+channel partner relationships,other name,partner management,1,0
+strategic partnerships,other name,partner management,1,0
+card payments,other name,payments,1,0
+electronic payments,other name,payments,1,0
+payment operations,other name,payments,1,0
+pci,other name,pci dss,1,0
+automating workflows,other name,process automation,1,0
+automation,other name,process automation,1,0
+product positioning,other name,product marketing,1,0
+enterprise risk management,other name,risk management,1,0
+risk controls,other name,risk management,0,1
+risk modeling,other name,risk management,1,0
+root-cause analysis,other name,root cause analysis,1,0
+"rtos internals (zephyr, freertos, threadx)",other name,rtos,1,0
+channel sales,other name,sales,1,0
+consultative selling,other name,sales,1,0
+enterprise sales,other name,sales,1,0
+indirect sales,other name,sales,1,0
+wiring diagrams,other name,schematics,0,1
+cybersecurity expertise,other name,security,1,0
+security engineering,other name,security,1,0
+basic sql,other name,sql,0,1
+indirect taxes,other name,tax,1,0
+international taxation,other name,tax,1,0
+helpdesk,other name,technical support,1,0
+tests,other name,testing,1,0
+hashicorp vault,other name,vault,1,0
+automotive electronics,other name,vehicle electronics,0,1
+vehicle electrical systems,other name,vehicle electronics,0,1
+webrtc concepts,other name,webrtc,1,0
+accounting platforms,too general,,1,0
+ai,too general,,4,1
+analytics solutions,too general,,1,0
+b2b,too general,,1,0
+b2b saas,too general,,1,0
+backlog,too general,,1,0
+buchhaltungssystemen,too general,,1,0
+business plans,too general,,1,0
+commercial reporting,too general,,0,1
+consulting,too general,,1,0
+data,too general,,3,1
+data-intensive,too general,,0,1
+design,too general,,1,1
+desktop,too general,,0,1
+diagnostics,too general,,1,0
+discovery,too general,,2,0
+documentation,too general,,1,1
+engineering,too general,,1,1
+fintech,too general,,1,0
+high-performance,too general,,0,1
+hospitality,too general,,1,0
+iso,too general,,1,0
+it,too general,,1,0
+kalkulationen,too general,,1,0
+kpi,too general,,2,0
+metrics,too general,,2,0
+operations,too general,,1,0
+pipeline,too general,,0,1
+planning,too general,,0,1
+priorisation,too general,,1,0
+process ownership,too general,,1,0
+professional services,too general,,1,0
+real-time,too general,,0,1
+relationship management,too general,,1,0
+renewals,too general,,0,1
+reporting,too general,,2,0
+reporting tools,too general,,1,0
+risk,too general,,0,1
+roadmap,too general,,1,0
+saas,too general,,1,1
+simulation,too general,,1,0
+sla,too general,,1,0
+software quality,too general,,1,0
+sop writing,too general,,1,0
+strategy,too general,,0,1
+technology,too general,,1,0
+telekommunikation,too general,,1,0
+validation,too general,,1,0
+web,too general,,0,1
+writing,too general,,0,1
+ai governance frameworks,too specific,,1,0
+air-gapped data centers,too specific,,1,0
+algorithmic execution,too specific,,0,1
+allen bradley,too specific,,2,0
+apollo,too specific,,1,0
+ase,too specific,,0,2
+audi-toolkette,too specific,,1,0
+automated reconciliation tools,too specific,,1,0
+beckhoff,too specific,,1,0
+ble,too specific,,1,0
+broker and exchange integrations,too specific,,0,1
+calibration,too specific,,1,0
+canonical maas,too specific,,1,0
+cellular (lte-m/nb-iot) integration,too specific,,1,0
+cex,too specific,,0,1
+charting,too specific,,0,1
+clean architecture,too specific,,0,1
+clean code,too specific,,1,0
+cloud-native software platforms,too specific,,1,0
+cloud/app endpoints,too specific,,1,0
+cognex visionpro,too specific,,1,0
+commercial finance,too specific,,0,1
+complex firmware state machines,too specific,,1,0
+complex installations,too specific,,0,1
+control testing,too specific,,1,0
+corporate finance,too specific,,1,0
+crypto spot,too specific,,0,1
+deployment strategies,too specific,,1,0
+dex,too specific,,0,1
+digital key,too specific,,1,0
+disaggregated serving,too specific,,1,0
+ecu / compute,too specific,,1,0
+emir,too specific,,1,0
+enablement programs,too specific,,1,0
+enterprise hybrid patterns,too specific,,1,0
+enterprise vpcs,too specific,,1,0
+ethernet,too specific,,1,0
+european payment regulation,too specific,,1,0
+exchange apis,too specific,,0,1
+exchange connectivity,too specific,,0,1
+experiment tracking,too specific,,1,0
+fahrzeugintegration,too specific,,1,0
+fcc/ce compliance testing,too specific,,1,0
+flash storage management,too specific,,1,0
+gnss,too specific,,1,0
+gpio,too specific,,1,0
+gpu utilization analysis,too specific,,1,0
+halcon,too specific,,1,0
+hardware/software watchdog implementations,too specific,,1,0
+harm reduction,too specific,,1,0
+hitrust,too specific,,1,0
+hud / displays,too specific,,1,0
+hybrid cloud deployments,too specific,,1,0
+infrastructure automation frameworks,too specific,,1,0
+infrastructure management platforms,too specific,,1,0
+iot devices,too specific,,0,1
+iot sensors,too specific,,1,0
+i²c,too specific,,1,0
+job scheduling,too specific,,1,0
+key provisioning,too specific,,1,0
+keyence,too specific,,1,0
+kubernetes-based enterprise distribution platforms,too specific,,1,0
+kv-cache behavior,too specific,,1,0
+localized data residency requirements,too specific,,1,0
+logic analyzers,too specific,,1,0
+logs,too specific,,1,0
+low-level rf control,too specific,,1,0
+mandates,too specific,,1,0
+manufacturing test line bring-up,too specific,,1,0
+mecp,too specific,,0,2
+model versioning,too specific,,1,0
+nvlink,too specific,,1,0
+on-chain trading products,too specific,,0,1
+open-weight models,too specific,,0,1
+order execution,too specific,,0,1
+oscilloscopes,too specific,,1,0
+partner economics,too specific,,1,0
+payment providers,too specific,,1,0
+performance optimization,too specific,,1,0
+perpetual futures,too specific,,0,1
+position management,too specific,,0,1
+power management profiling,too specific,,1,0
+power trees,too specific,,1,0
+pre-authorisations,too specific,,1,0
+quota allocation,too specific,,0,1
+real-time communications,too specific,,1,0
+real-time market-data infrastructure,too specific,,0,1
+rgm/pricing advisory,too specific,,1,0
+roce,too specific,,1,0
+sales finance,too specific,,1,0
+search and retrieval infrastructure,too specific,,0,1
+secure boot,too specific,,1,0
+siemens,too specific,,2,0
+sovereign cloud infrastructure,too specific,,1,0
+spi,too specific,,1,0
+strategic finance,too specific,,1,0
+supervised,too specific,,1,0
+telematics,too specific,,0,1
+territory design,too specific,,0,1
+tinkerbell,too specific,,1,0
+traces,too specific,,1,0
+trading automation,too specific,,0,1
+training/inference workloads,too specific,,1,0
+uart,too specific,,1,0
+unsupervised,too specific,,1,0
+wi-fi,too specific,,1,0
+ki-tools,translation,ai tools,2,0
+kampagnen,translation,campaign management,1,0
+content-erstellung,translation,content creation,2,0
+content-strategien,translation,content strategy,1,0
+regeltechniek,translation,control engineering,0,1
+data-analyse,translation,data analysis,0,1
+digitalem marketing,translation,digital marketing,2,0
+programmation fonctionnelle,translation,functional programming,1,0
+hil-testsystemen,translation,hardware-in-the-loop,1,0
+bases de données nosql,translation,nosql,1,0
+programmation orientée objet,translation,object-oriented programming,1,0
+automates,translation,plc,1,0
+robots industriels,translation,robotics,1,0
+programmeren,translation,software engineering,0,1
+bases de données sql,translation,sql,1,0
+steuerrecht,translation,tax,1,0
+it-support,translation,technical support,1,0
+telefonie,translation,telephony,1,0
+automatisiertes testing,translation,testing,1,0
+fahrzeugelektronik,translation,vehicle electronics,1,0

@@ -28,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import httpx
-from sqlalchemy import and_, or_, select, text, update
+from sqlalchemy import and_, literal, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -42,7 +42,7 @@ from jobmatch_ai.ingest.enrich import (
     payload_to_raw,
     raw_content_hash,
 )
-from jobmatch_ai.ingest.extraction import cached_extraction, extract
+from jobmatch_ai.ingest.extraction import ExtractionOutcome, cached_extraction, extract
 from jobmatch_ai.ingest.http import SourceFetchError
 from jobmatch_ai.ingest.skills import SkillMatcher
 from jobmatch_ai.ingest.text import (
@@ -89,6 +89,8 @@ class SyncOptions:
     max_extractions_per_source: int = 200  # cost cap per run
     max_age_days: int = 60
     token_budget: int | None = None  # stop extraction once a run has used this many tokens
+    # "source:external_id" of postings never to extract (the reserved final test set).
+    do_not_extract: frozenset[str] = frozenset()
     # Skip "missing -> expired" if a complete fetch returned fewer than this
     # share of the jobs we currently hold as active for that source.
     expire_guard_ratio: float = 0.5
@@ -366,10 +368,9 @@ def replace_job_skills(
 ) -> None:
     skills: dict[int, bool] = {}  # skill_id -> required
     for name in values.required_skills:
-        if (skill_id := matcher.match(name)) is not None:
-            skills[skill_id] = True
+        skills.update(dict.fromkeys(matcher.match(name), True))
     for name in values.optional_skills:
-        if (skill_id := matcher.match(name)) is not None:
+        for skill_id in matcher.match(name):
             skills.setdefault(skill_id, False)  # never downgrade a required skill
 
     session.query(JobSkill).filter(JobSkill.job_id == job_id).delete()
@@ -409,6 +410,20 @@ def release_duplicates_of_expired(session: Session) -> None:
     )
 
 
+def extract_job(
+    session: Session, job: Job, llm: LLMClient, matcher: SkillMatcher
+) -> ExtractionOutcome:
+    """Extract one stored job and update its row and skills. The caller commits."""
+    raw = payload_to_raw(job.source_payload)
+    outcome = extract(session, llm, raw)
+    values = build_job_values(raw, outcome.extraction)
+    for column, value in values.columns.items():
+        setattr(job, column, value)
+    job.extraction_hash = job.content_hash
+    replace_job_skills(session, job.id, values, matcher)
+    return outcome
+
+
 def extract_pending(
     session: Session,
     source: Source,
@@ -424,6 +439,7 @@ def extract_pending(
         .where(
             Job.source_id == source.id,
             Job.status == "active",
+            (literal(f"{source.name}:") + Job.external_id).not_in(options.do_not_extract),
             or_(Job.extraction_hash.is_(None), Job.extraction_hash != Job.content_hash),
         )
         .order_by(Job.posted_at.desc().nulls_last())  # newest first, if the cap cuts in
@@ -437,9 +453,8 @@ def extract_pending(
             if used >= options.token_budget:
                 logger.info("token budget reached", extra={"tokens": used})
                 break
-        raw = payload_to_raw(job.source_payload)
         try:
-            outcome = extract(session, llm, raw)
+            outcome = extract_job(session, job, llm, matcher)
         except (LLMError, StructuredOutputError) as exc:
             run.failed += 1
             if isinstance(exc, StructuredOutputError):  # tokens were still spent
@@ -454,12 +469,6 @@ def extract_pending(
                 break
             continue
         outages = 0
-
-        values = build_job_values(raw, outcome.extraction)
-        for column, value in values.columns.items():
-            setattr(job, column, value)
-        job.extraction_hash = job.content_hash
-        replace_job_skills(session, job.id, values, matcher)
 
         if outcome.cache_hit:
             run.extraction_cache_hits += 1
@@ -478,6 +487,7 @@ def backfill_extractions(
     *,
     sources: Sequence[str] | None = None,
     token_budget: int | None = None,
+    do_not_extract: frozenset[str] = frozenset(),
 ) -> IngestRun:
     """Run queued LLM extractions for every source, without fetching anything.
 
@@ -490,13 +500,37 @@ def backfill_extractions(
         cost_usd=Decimal(0),
     )  # fmt: skip
     matcher = SkillMatcher(session)
-    options = SyncOptions(max_extractions_per_source=max_per_source, token_budget=token_budget)
+    options = SyncOptions(
+        max_extractions_per_source=max_per_source,
+        token_budget=token_budget,
+        do_not_extract=do_not_extract,
+    )
     statement = select(Source).order_by(Source.id)
     if sources:
         statement = statement.where(Source.name.in_(sources))
     for source in session.scalars(statement):
         extract_pending(session, source, llm, matcher, totals, options)
     return totals
+
+
+def rebuild_jobs(session: Session) -> int:
+    """Recompute every job's derived columns and skills from its stored source record and
+    cached extraction. For after a rule changed: no network, no LLM. Returns the jobs changed.
+    """
+    matcher = SkillMatcher(session)
+    changed = 0
+    for job in session.scalars(select(Job).order_by(Job.id)):
+        raw = payload_to_raw(job.source_payload)
+        extraction = cached_extraction(session, raw)
+        values = build_job_values(raw, extraction)
+        values.columns["extraction_hash"] = job.content_hash if extraction else None
+        differences = {k: v for k, v in values.columns.items() if getattr(job, k) != v}
+        for column, value in differences.items():
+            setattr(job, column, value)
+        replace_job_skills(session, job.id, values, matcher)
+        changed += bool(differences)
+    session.commit()
+    return changed
 
 
 def embed_pending(

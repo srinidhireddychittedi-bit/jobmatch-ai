@@ -52,8 +52,9 @@ What to notice:
 | Chosen for | Small and fast on a CPU, made for retrieval | Can be held to a strict JSON Schema, low price |
 | Limits | English only, at most 512 tokens | Rate limits, can be wrong, postings leave your computer |
 
-Both choices come from the original project. They have not been compared with
-alternatives on this project's data.
+Both choices come from the original project. BGE was compared with one multilingual model
+([result](../search.md#multilingual-embedding-experiment-2026-12-20)) and kept, because no gain was
+shown. That isn't proof that it is the best. The LLM hasn't been compared with others.
 
 BGE expects a short instruction before *queries* but not documents, so
 `embed_query()` adds it and `embed_documents()` doesn't. Vectors from different
@@ -69,30 +70,78 @@ models can't be compared, so `model_name` is part of the embedding table's key.
 2. The provider gets a JSON Schema generated from the `JobExtraction` class.
 3. Pydantic validates the reply. If it is invalid, the model gets one retry with the error.
 4. The result is cached by a hash of the exact input and the prompt version.
-5. [skills.py](../../src/jobmatch_ai/ingest/skills.py) maps "Postgres" and "psql"
+5. `ground()` drops every value that the posting doesn't support (next section).
+6. [skills.py](../../src/jobmatch_ai/ingest/skills.py) maps "Postgres" and "psql"
    to one skill. Unknown names are dropped.
-6. [enrich.py](../../src/jobmatch_ai/ingest/enrich.py) merges the values: the
-   source's own data wins, then the LLM, then rules such as "Senior" in the title.
+7. [enrich.py](../../src/jobmatch_ai/ingest/enrich.py) merges the values: the
+   source's own data wins, then a level in the title such as "Senior", then the LLM.
 
 Providers sit behind two small interfaces, `LLMClient` and `Embedder`. Tests pass
 in fakes with the same methods, so they need no key, network or money.
+
+## Valid is not the same as true
+
+A schema guarantees the *shape* of the answer: `remote_type` is one of three words. It can't
+guarantee that the posting says so. In the pilot, the model gave `onsite` for a job because the posting
+names a city. This is called a **hallucination**, or an unsupported value.
+
+**Grounding** means tying each value to evidence. The model must copy the words that state the value,
+and plain code then checks two things:
+
+| Model's answer | Quote | Quote in the posting? | Quote says it? | Kept |
+|---|---|---|---|---|
+| `hybrid` | "hybrid, 3 days per week" | yes | yes | yes |
+| `onsite` | "Bern" | yes | no, only a city | no |
+| `senior` | "6+ years" | yes | no, years aren't a level | no |
+
+On 20 postings this removed all 9 unsupported values and lost 3 correct ones. That is a
+trade-off: we prefer "unknown" to "wrong", because a wrong value hides a job from the right person.
+
+**Precision and recall** describe the same trade-off for skills:
+
+- Precision = right / everything found. 49 right and 2 wrong: 49 / 51 = 0.96.
+- Recall = right / everything that should be found. 49 right and 13 missed: 49 / 62 = 0.79.
+
+## Three sets of data, three purposes
+
+| Set | Size | Purpose |
+|---|---|---|
+| Pilot | 40 | Find problems and improve the rules |
+| Backfill | 200 | Useful data for the next phases |
+| Reserved (*holdout*) | 60 | One final, honest test |
+
+After we changed rules because of the pilot, a good score on the pilot partly measures our own corrections. It is
+like practising with the exam paper. The holdout is the real exam: nobody looks at it until the
+rules are finished, and it is used once.
+
+**Why label without seeing the model's answer?** People tend to agree with an answer they are shown. This is
+*anchoring*. The review page therefore leaves the factual fields empty. **Annotator agreement** is the share of cases
+where two labellers decide the same. If you and the AI assistant often disagree on a field, its rule is
+unclear, and scores for that field mean little.
+
+## A bug that tests didn't catch
+
+German "unbefristet" means permanent, and "befristet" means temporary. The rule looked for the
+letters "befristet" and so marked about 100 permanent jobs as temporary. The test only used
+"Befristeter Vertrag" and passed. Reading real output next to the postings found it.
 
 **Batching:** jobs are embedded 64 at a time and committed after each batch, so a
 crash loses at most one batch.
 
 ## Turn on LLM extraction (optional)
 
-Extraction has been checked on five real postings so far. To run it yourself,
+Extraction has been piloted on [40 real postings](../ingestion.md#pilot-on-40-postings-2026-12-20). To run it yourself,
 create a Groq key, copy `.env.example` to `.env`, and set `JOBMATCH_GROQ_API_KEY`
 there. `.env` is ignored by Git. Then start small:
 
 ```bash
-uv run python -m jobmatch_ai.ingest extract --source arbeitnow --max-per-source 5
+uv run python -m jobmatch_ai.evals.backfill status
+uv run python -m jobmatch_ai.evals.backfill run --limit 5
 ```
 
-The free Groq plan allowed 100 requests a day when this was tested. For a larger run, set
-`--max-per-source` below that, and a limit: `--token-budget 100000` stops once that many tokens
-are used. The remaining jobs stay queued, so you can repeat the command the next day.
+This works through a fixed plan and keeps part of the free daily quota for search. Repeating it is safe: it is
+**resumable** (it continues where it stopped) and **idempotent** (finished postings aren't extracted again). The
+[budget](../ingestion.md#backfill-up-to-200-more-postings) is worked out step by step in the ingestion guide.
 
 This sends job postings, but no data about you, to Groq. Check Groq's current
 prices and limits first.
@@ -103,4 +152,9 @@ prices and limits first.
 2. Why can two texts with no words in common have similar embeddings?
 3. Why validate the LLM's reply when the provider already enforces a schema?
 4. Why must the cache key include the prompt version?
-5. Two different jobs at one company scored 0.956. Why, and what would you do?
+5. The output passes schema validation. Why can it still be wrong, and how do you check it?
+6. Why were the expected answers written before the pilot ran?
+7. Why must the final test set be chosen before the vocabulary is extended?
+8. How do you work out a safe daily batch when both requests and tokens are limited?
+9. After fixing bugs found in the pilot, why is a better score on the same postings weak evidence?
+10. Two different jobs at one company scored 0.956. Why, and what would you do?

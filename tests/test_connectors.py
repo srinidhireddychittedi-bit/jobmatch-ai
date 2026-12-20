@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 
 from jobmatch_ai.ingest.connectors.arbeitnow import ArbeitnowConnector
 from jobmatch_ai.ingest.connectors.base import annualize, map_employment_type
@@ -98,9 +99,15 @@ def test_jobicy_parses_structured_salary_and_level() -> None:
     assert junior.seniority == "junior"  # "Entry-Level, Junior"
     assert junior.salary_min is None  # no salary keys in the posting
     assert junior.expires_at == datetime(2027, 1, 4, 23, 59, 59, tzinfo=UTC)
-    assert vp.seniority == "lead"  # Director -> lead
+    assert vp.seniority is None  # Jobicy's "Director" isn't reliable
     assert vp.employment_type == "contract"
     assert (vp.salary_min, vp.salary_max, vp.currency) == (300_000, 360_000, "USD")  # monthly x12
+
+
+@pytest.mark.parametrize("level", ["Manager", "Director"])
+def test_jobicy_manager_and_director_are_not_seniority_levels(level: str) -> None:
+    item = {**load("jobicy.json")["jobs"][0], "jobLevel": level}
+    assert JobicyConnector.parse(item).seniority is None
 
 
 def test_map_employment_type() -> None:
@@ -108,6 +115,23 @@ def test_map_employment_type() -> None:
     assert map_employment_type(["Internship", "Full time"]) == "internship"  # first rule wins
     assert map_employment_type(["Befristeter Vertrag"]) == "temporary"
     assert map_employment_type(["Something else"]) is None
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        # "unbefristet" (permanent) contains "befristet" (temporary).
+        (["Unbefristeter arbeitsvertrag", "berufserfahren"], None),
+        (["Indefinite contract (unbefristeter arbeitsvertrag)"], None),
+        (["Permanent employment (unbefristeter arbeitsvertrag)"], None),
+        (["Unbefristet", "Teilzeit"], "part_time"),
+        (["Experienced", "fulltime permanent"], "full_time"),
+        (["Mid", "fulltime fixed term"], "temporary"),
+        (["Contract"], "contract"),
+    ],
+)
+def test_a_permanent_contract_is_not_temporary(values: list[str], expected: str | None) -> None:
+    assert map_employment_type(values) == expected
 
 
 def test_annualize() -> None:

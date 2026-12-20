@@ -1,0 +1,286 @@
+{
+ "seed": 20261220,
+ "dataset_version": "3d5e481a0432",
+ "postings": [
+  {
+   "key": "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067",
+   "bucket": "earlier five-posting check",
+   "language": "German",
+   "characters": 2452,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:social-media-manager-berlin-201616",
+   "bucket": "earlier five-posting check",
+   "language": "German",
+   "characters": 3134,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219",
+   "bucket": "earlier five-posting check",
+   "language": "English",
+   "characters": 9589,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:senior-product-manager-sovereign-hybrid-deployments-berlin-8379",
+   "bucket": "earlier five-posting check",
+   "language": "English",
+   "characters": 9772,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:security-compliance-architect-berlin-161489",
+   "bucket": "earlier five-posting check",
+   "language": "English",
+   "characters": 10910,
+   "review": true
+  },
+  {
+   "key": "jobicy:169941",
+   "bucket": "salary stated only after 6,000 characters",
+   "language": "English",
+   "characters": 9961,
+   "review": false
+  },
+  {
+   "key": "jobicy:169968",
+   "bucket": "salary stated only after 6,000 characters",
+   "language": "English",
+   "characters": 7983,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:software-engineering-manager-core-technology-london-401144",
+   "bucket": "salary stated only after 6,000 characters",
+   "language": "English",
+   "characters": 11816,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:product-manager-payments-amsterdam-364923",
+   "bucket": "salary stated only after 6,000 characters",
+   "language": "English",
+   "characters": 8544,
+   "review": true
+  },
+  {
+   "key": "jobicy:163087",
+   "bucket": "salary stated only after 6,000 characters",
+   "language": "English",
+   "characters": 7056,
+   "review": false
+  },
+  {
+   "key": "jobicy:155732",
+   "bucket": "manager in the title",
+   "language": "English",
+   "characters": 6152,
+   "review": true
+  },
+  {
+   "key": "jobicy:163272",
+   "bucket": "manager in the title",
+   "language": "English",
+   "characters": 4452,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351",
+   "bucket": "manager in the title",
+   "language": "English",
+   "characters": 5348,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:facilities-manager-munich-84122",
+   "bucket": "manager in the title",
+   "language": "English",
+   "characters": 4033,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:senior-business-development-manager-munich-8684",
+   "bucket": "title names several levels",
+   "language": "English",
+   "characters": 5532,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:junior-data-engineer-consultant-cologne-351592",
+   "bucket": "title names several levels",
+   "language": "German",
+   "characters": 3840,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:senior-data-scientist-ml-engineer-284166",
+   "bucket": "product names with a vendor",
+   "language": "English",
+   "characters": 8675,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:senior-site-reliability-engineer-code-security-geneva-459697",
+   "bucket": "product names with a vendor",
+   "language": "English",
+   "characters": 3158,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:milchtechnologin-lebensmitteltechnologin-gelatoproduktion-60-bern-317636",
+   "bucket": "German",
+   "language": "German",
+   "characters": 2540,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:leiter-finanzen-erfurt-55339",
+   "bucket": "German",
+   "language": "German",
+   "characters": 3171,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:field-sales-engineer-automotive-oem-tier1-munich-364857",
+   "bucket": "German",
+   "language": "German",
+   "characters": 5609,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:test-engineer-fur-automatisiertes-testing-digital-key-in-ingolstadt-gaimersheim-253638",
+   "bucket": "German",
+   "language": "German",
+   "characters": 5106,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:junior-implementation-associate-phone-assistant-berlin-29925",
+   "bucket": "German",
+   "language": "German",
+   "characters": 5612,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:product-manager-h-f-paris-264546",
+   "bucket": "French or Dutch",
+   "language": "French",
+   "characters": 2856,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:specialiste-assurance-qualite-si-data-integrity-h-f-orleans-157006",
+   "bucket": "French or Dutch",
+   "language": "French",
+   "characters": 4163,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:ingenieure-automation-yverdon-les-bains-285826",
+   "bucket": "French or Dutch",
+   "language": "French",
+   "characters": 2842,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:stage-operations-events-amsterdam-light-festival-amsterdam-mbo-hbo-wo-11929",
+   "bucket": "intern or junior",
+   "language": "Dutch",
+   "characters": 3460,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:stage-of-afstuderen-toepassing-van-augmented-reality-rijssen-423556",
+   "bucket": "intern or junior",
+   "language": "Dutch",
+   "characters": 2543,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:stage-software-engineer-paris-9th-arrondissement-of-paris-75009-paris-116926",
+   "bucket": "intern or junior",
+   "language": "French",
+   "characters": 5585,
+   "review": true
+  },
+  {
+   "key": "jobicy:163347",
+   "bucket": "senior or higher",
+   "language": "English",
+   "characters": 6706,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:senior-back-end-engineer-paris-208983",
+   "bucket": "senior or higher",
+   "language": "English",
+   "characters": 8369,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:lead-data-scientist-london-340618",
+   "bucket": "senior or higher",
+   "language": "English",
+   "characters": 4917,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:valuations-data-analyst-amsterdam-332563",
+   "bucket": "salary in the text only",
+   "language": "English",
+   "characters": 4392,
+   "review": true
+  },
+  {
+   "key": "arbeitnow:sales-development-representative-french-speaking-london-492430",
+   "bucket": "salary in the text only",
+   "language": "English",
+   "characters": 5353,
+   "review": false
+  },
+  {
+   "key": "arbeitnow:ai-infrastructure-engineer-cambridge-431201",
+   "bucket": "salary in the text only",
+   "language": "English",
+   "characters": 5889,
+   "review": true
+  },
+  {
+   "key": "remotive:2091220",
+   "bucket": "Remotive",
+   "language": "English",
+   "characters": 18398,
+   "review": false
+  },
+  {
+   "key": "remotive:2086540",
+   "bucket": "Remotive",
+   "language": "English",
+   "characters": 4078,
+   "review": true
+  },
+  {
+   "key": "jobicy:169996",
+   "bucket": "Jobicy",
+   "language": "English",
+   "characters": 10085,
+   "review": false
+  },
+  {
+   "key": "jobicy:163135",
+   "bucket": "Jobicy",
+   "language": "English",
+   "characters": 6863,
+   "review": true
+  },
+  {
+   "key": "jobicy:155825",
+   "bucket": "Jobicy",
+   "language": "English",
+   "characters": 6659,
+   "review": false
+  }
+ ]
+}

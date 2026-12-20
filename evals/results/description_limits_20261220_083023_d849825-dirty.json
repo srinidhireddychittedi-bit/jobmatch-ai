@@ -1,0 +1,65 @@
+{
+  "suite": "description_limits",
+  "generated_at": "2026-12-20T08:30:23+00:00",
+  "commit": "d849825-dirty",
+  "dataset_version": "3d5e481a0432",
+  "postings": 1213,
+  "cuts": {
+    "first 6,000 (before)": {
+      "postings_with_every_salary_mention": 255,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.966712141882674,
+      "postings_shortened": 348,
+      "mean_characters": 4557
+    },
+    "first 8,000": {
+      "postings_with_every_salary_mention": 309,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.9918144611186903,
+      "postings_shortened": 122,
+      "mean_characters": 4915
+    },
+    "first 10,000 (chosen)": {
+      "postings_with_every_salary_mention": 318,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.9967257844474762,
+      "postings_shortened": 44,
+      "mean_characters": 5037
+    },
+    "first 12,000": {
+      "postings_with_every_salary_mention": 321,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.9994542974079127,
+      "postings_shortened": 11,
+      "mean_characters": 5076
+    },
+    "first 4,500 + last 1,500": {
+      "postings_with_every_salary_mention": 253,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.9257844474761255,
+      "postings_shortened": 348,
+      "mean_characters": 4557
+    },
+    "first 3,000 + last 3,000": {
+      "postings_with_every_salary_mention": 290,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.8957708049113233,
+      "postings_shortened": 348,
+      "mean_characters": 4557
+    },
+    "first 8,000 + last 2,000": {
+      "postings_with_every_salary_mention": 316,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 0.9986357435197817,
+      "postings_shortened": 44,
+      "mean_characters": 5037
+    },
+    "relevant paragraphs, 6,000": {
+      "postings_with_every_salary_mention": 295,
+      "postings_with_a_salary_mention": 321,
+      "share_of_skill_mentions_kept": 1.0,
+      "postings_shortened": 348,
+      "mean_characters": 4544
+    }
+  }
+}

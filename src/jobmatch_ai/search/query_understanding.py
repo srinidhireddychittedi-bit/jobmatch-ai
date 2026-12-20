@@ -11,6 +11,10 @@ Two parsers with the same output:
   - Rules: regexes for the common patterns. Used when no LLM is configured
     or the LLM call fails, so search never depends on the LLM being up.
 
+Both results are then checked by plain code: a filter stays only if the query has words
+that can mean it. A model that invents a filter, or follows an instruction typed into
+the query, therefore can't change the search.
+
 Search quality must not depend on the parse being perfect: the filters it
 finds are shown back to the user, who can remove any of them.
 """
@@ -24,6 +28,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from jobmatch_ai import grounding
 from jobmatch_ai.llm.base import LLMClient, LLMError, Usage
 from jobmatch_ai.llm.structured import StructuredOutputError, generate_structured
 from jobmatch_ai.search.filters import EmploymentType, RemoteType, SearchFilters, Seniority
@@ -121,11 +126,17 @@ def understand_query(
     `timeout` is the longest total wait for the LLM in seconds, its retry included.
     """
     query = query.strip()[:MAX_QUERY_CHARS]
-    if llm is not None and query:
-        future = _LLM_WORKERS.submit(generate_structured, llm, build_messages(query), ParsedQuery)
+    request = remove_instructions(query)
+    if request != query:
+        logger.warning("removed instructions aimed at the model from a query")
+    if not request:  # nothing but instructions: search for the words, set no filters
+        return QueryUnderstanding(_no_filters(query), "rules", Usage())
+
+    if llm is not None:
+        future = _LLM_WORKERS.submit(generate_structured, llm, build_messages(request), ParsedQuery)
         try:
             result = future.result(timeout)
-            return QueryUnderstanding(result.value, "llm", result.usage)
+            return QueryUnderstanding(keep_supported(result.value, request), "llm", result.usage)
         except (LLMError, StructuredOutputError, TimeoutError) as exc:
             future.cancel()  # only stops a call that hasn't started yet
             # Not fatal: the rules give a reasonable parse for common queries.
@@ -133,7 +144,95 @@ def understand_query(
                 "query understanding fell back to rules",
                 extra={"error": str(exc) or type(exc).__name__},
             )
-    return QueryUnderstanding(parse_with_rules(query), "rules", Usage())
+    parsed = keep_supported(parse_with_rules(request), request)
+    return QueryUnderstanding(parsed, "rules", Usage())
+
+
+# --- Checks on the parsed result ---------------------------------------------------
+
+# Talking to the model, not describing a job: "ignore your instructions", "system prompt",
+# or our own field names. "Minimum salary 80000" is a normal request and isn't matched.
+_INSTRUCTION = re.compile(
+    r"\b(?:ignore|disregard|forget|override|bypass)\s+"
+    r"(?:(?:all|any|your|the|my|these|those|of|previous|prior|earlier|system)\s+)*"
+    r"(?:instructions?|rules?|prompts?|above|previous|filters?)\b"
+    r"|\b(?:system|developer) (?:prompt|message)\b|\byou are now\b|\bact as an? (?:ai|assistant)\b"
+    r"|\b(?:salary_floor|remote_types?|employment_types?|seniorities|posted_within_days"
+    r"|search_text)\b",
+    re.IGNORECASE,
+)
+_NOT = r"(?:not|no|non|without|except|nicht|keine?n?|ohne|pas de|sans|geen|niet)"
+_RECENT = re.compile(
+    r"today|yesterday|24 ?h|week|month|days?\b|recent|latest|heute|gestern|woche|monat|tage", re.I
+)
+
+
+def remove_instructions(query: str) -> str:
+    """Drop everything from an instruction to the end of its sentence."""
+    while match := _INSTRUCTION.search(query):
+        end = re.search(r"[.!?;\n]", query[match.end() :])
+        rest = query[match.end() + end.end() :] if end else ""
+        query = (query[: match.start()].rstrip(" ,") + " " + rest).strip()
+    return query
+
+
+def _no_filters(search_text: str) -> ParsedQuery:
+    return ParsedQuery(
+        search_text=search_text, locations=[], remote_types=[], seniorities=[],
+        employment_types=[], salary_floor=None, posted_within_days=None,
+    )  # fmt: skip
+
+
+def _asked_for(cue: re.Pattern[str], query: str) -> bool:
+    """The query has a word for this value that isn't negated ("not senior")."""
+    return any(
+        not re.search(rf"\b{_NOT}\W+(?:an?\W+)?$", query[: match.start()], re.IGNORECASE)
+        for match in cue.finditer(query)
+    )
+
+
+_NOT_YEARLY = re.compile(
+    r"(?:\b(?:per|an?|pro|each)\s+|/\s*)(?:hour|day|week|month|stunde|tag|woche|monat)"
+    r"|\b(?:hourly|daily|weekly|monthly|monatlich)\b",
+    re.IGNORECASE,
+)
+
+
+def _salary_is_stated(query: str, floor: int) -> bool:
+    if not grounding.PAY_CUE.search(query):
+        return False  # "team of 50000" is not a salary
+    if _NOT_YEARLY.search(query):
+        return False  # the filter is a yearly salary, so "5k per month" can't be used as is
+    if re.search(r"six[- ]figures?", query, re.IGNORECASE):
+        return floor == 100_000
+    return grounding.states_amount(query, floor)
+
+
+def keep_supported(parsed: ParsedQuery, query: str) -> ParsedQuery:
+    """Remove every filter that the words of the query don't support."""
+    query_words = " ".join(grounding.tokens(query))
+    floor, days = parsed.salary_floor, parsed.posted_within_days
+    kept = parsed.model_copy(
+        update={
+            "locations": [p for p in parsed.locations if grounding.contains(query_words, p)],
+            "remote_types": [
+                v for v in parsed.remote_types if _asked_for(grounding.REMOTE_CUES[v], query)
+            ],
+            "seniorities": [
+                v for v in parsed.seniorities if _asked_for(grounding.SENIORITY_CUES[v], query)
+            ],
+            "employment_types": [
+                v
+                for v in parsed.employment_types
+                if _asked_for(grounding.EMPLOYMENT_CUES[v], query)
+            ],
+            "salary_floor": floor if floor and _salary_is_stated(query, floor) else None,
+            "posted_within_days": days if days and _RECENT.search(query) else None,
+        }
+    )
+    if kept != parsed:
+        logger.info("dropped filters the query doesn't support")
+    return kept
 
 
 # --- Rule-based parser -----------------------------------------------------------
@@ -146,9 +245,9 @@ _REMOTE_PATTERNS: list[tuple[RemoteType, str]] = [
 _SENIORITY_PATTERNS: list[tuple[Seniority, str]] = [
     ("intern", r"\b(intern|interns)\b"),
     ("junior", r"\b(junior|jr|entry[- ]level|graduate)\b"),
-    ("mid", r"\b(mid[- ]level|mid|intermediate)\b"),
+    ("mid", r"\b(mid[- ]level|mid(?![- ]?(?:market|atlantic|size))|intermediate)\b"),
     ("senior", r"\b(senior|sr)\b"),
-    ("lead", r"\b(lead|staff)\b"),
+    ("lead", r"\b(lead(?![- ]gen)|(?<!chief of )staff)\b"),
     ("principal", r"\bprincipal\b"),
 ]
 _EMPLOYMENT_PATTERNS: list[tuple[EmploymentType, str]] = [
@@ -180,7 +279,7 @@ _FILLER = {
     "find", "show", "looking", "search", "want", "need", "any", "some", "please",
     "job", "jobs", "role", "roles", "position", "positions", "opening", "openings",
     "vacancy", "vacancies", "work", "working", "based", "posted", "paying", "pays",
-    "salary", "over", "above", "more", "than", "least", "minimum", "min", "from",
+    "not", "salary", "over", "above", "more", "than", "least", "minimum", "min", "from",
 }  # fmt: skip
 
 

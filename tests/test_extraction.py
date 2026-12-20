@@ -4,12 +4,14 @@ No database and no real LLM: FakeLLM returns scripted replies.
 """
 
 import json
+from typing import Any
 
 import pytest
 from pydantic import BaseModel
 
+from jobmatch_ai.grounding import states_amount
 from jobmatch_ai.ingest.enrich import build_job_values, payload_to_raw, raw_to_payload
-from jobmatch_ai.ingest.extraction import JobExtraction, build_messages
+from jobmatch_ai.ingest.extraction import JobExtraction, build_messages, ground
 from jobmatch_ai.llm.structured import (
     StructuredOutputError,
     generate_structured,
@@ -136,16 +138,28 @@ def test_llm_fills_gaps_and_salary_is_annualised() -> None:
     )
 
 
-def test_title_rule_is_the_last_resort() -> None:
-    assert (
-        build_job_values(make_raw(title="Senior Backend Engineer"), None).columns["seniority"]
-        == "senior"
-    )
-    llm = JobExtraction.model_validate(extraction_json(seniority="lead"))
-    assert (
-        build_job_values(make_raw(title="Senior Backend Engineer"), llm).columns["seniority"]
-        == "lead"
-    )
+@pytest.mark.parametrize(
+    ("title", "from_llm", "expected"),
+    [
+        ("Staff AI Engineer", "senior", "lead"),  # the title says it outright
+        ("Backend Engineer", "senior", "senior"),  # the title is silent
+        ("Social Media Manager", None, None),  # nobody knows, so it stays unknown
+        ("(Senior) Consultant", "senior", None),  # the title is ambiguous
+    ],
+)
+def test_seniority_comes_from_the_title_then_the_llm(
+    title: str, from_llm: str | None, expected: str | None
+) -> None:
+    llm = JobExtraction.model_validate(extraction_json(seniority=from_llm))
+    assert build_job_values(make_raw(title=title), llm).columns["seniority"] == expected
+
+
+def test_small_amount_without_a_period_is_not_a_yearly_salary() -> None:
+    hourly = extraction_json(salary_min=25, salary_max=30, salary_currency="EUR")
+    yearly = extraction_json(salary_min=60_000, salary_currency="EUR")
+
+    assert build_job_values(make_raw(), JobExtraction(**hourly)).columns["salary_min"] is None
+    assert build_job_values(make_raw(), JobExtraction(**yearly)).columns["salary_min"] == 60_000
 
 
 def test_swapped_salary_range_is_fixed() -> None:
@@ -169,3 +183,137 @@ def test_source_payload_round_trips() -> None:
     raw = make_raw(tags=["a"], expires_at=NOW)
 
     assert payload_to_raw(raw_to_payload(raw)) == raw
+
+
+def test_text_after_6000_characters_reaches_the_model() -> None:
+    filler = "<p>About us.</p>" * 600
+    messages = build_messages(make_raw(description_html=filler + "<p>Salary: 70,000 EUR</p>"))
+
+    assert "Salary: 70,000 EUR" in messages[1]["content"]
+
+
+# --- Grounding: only what the posting states ---------------------------------------------
+
+POSTING = """<p>Grafana Labs is hiring. Investors include Sequoia.</p>
+<p>This is a full-time, hybrid role, 3 days per week in our Berlin office.</p>
+<ul><li>6+ years with HashiCorp Terraform/Vault and K8s</li><li>Experience with C++</li></ul>
+<p>Salary range: &euro;77.000&mdash;&euro;96.300 per year</p>"""
+
+
+def grounded(**values: Any) -> tuple[JobExtraction, list[str]]:
+    raw = make_raw(description_html=POSTING, company_name="Grafana Labs")
+    return ground(raw, JobExtraction.model_validate(extraction_json(**values)))
+
+
+def test_supported_values_are_kept() -> None:
+    kept, dropped = grounded(
+        required_skills=["HashiCorp Vault", "kubernetes", "c++"],
+        remote_type="hybrid",
+        remote_type_quote="full-time, hybrid role",
+        employment_type="full_time",
+        employment_type_quote="This is a full-time, hybrid role",
+        salary_min=77_000,
+        salary_max=96_300,
+        salary_currency="EUR",
+        salary_period="year",
+        salary_quote="€77.000 - €96.300 per year",
+    )
+
+    assert dropped == []
+    assert kept.required_skills == ["HashiCorp Vault", "kubernetes", "c++"]  # K8s = kubernetes
+    assert (kept.remote_type, kept.employment_type) == ("hybrid", "full_time")
+    assert (kept.salary_min, kept.salary_max, kept.salary_currency) == (77_000, 96_300, "EUR")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "quote"),
+    [
+        ("seniority", "senior", "6+ years"),  # years don't name a level
+        ("seniority", "senior", "Senior engineer wanted"),  # invented quote
+        ("seniority", "senior", None),  # no evidence at all
+        ("remote_type", "remote", "our Berlin office"),  # real quote, wrong meaning
+        ("employment_type", "internship", "full-time, hybrid role"),
+    ],
+)
+def test_values_without_evidence_are_dropped(field: str, value: str, quote: str | None) -> None:
+    kept, dropped = grounded(**{field: value, f"{field}_quote": quote})
+
+    assert getattr(kept, field) is None
+    assert len(dropped) == 1
+
+
+@pytest.mark.parametrize(
+    ("amount", "quote"),
+    [
+        (90_000, "€77.000—€96.300"),  # a number the posting doesn't have
+        (77_000, "Pay: 77.000"),  # a quote the posting doesn't have
+        (6, "6+ years"),  # a real number that isn't pay
+    ],
+)
+def test_invented_salary_is_dropped(amount: int, quote: str) -> None:
+    kept, dropped = grounded(salary_min=amount, salary_currency="EUR", salary_quote=quote)
+
+    assert (kept.salary_min, kept.salary_currency) == (None, None)
+    assert len(dropped) == 1
+
+
+def test_invented_currency_and_period_are_dropped_but_the_amount_stays() -> None:
+    kept, _ = grounded(
+        salary_min=77_000, salary_currency="USD", salary_period="month", salary_quote="€77.000"
+    )
+    assert (kept.salary_min, kept.salary_currency, kept.salary_period) == (77_000, None, None)
+
+
+def test_the_employer_and_absent_skills_are_not_skills() -> None:
+    kept, dropped = grounded(required_skills=["Grafana Labs", "java", "terraform"])
+
+    assert kept.required_skills == ["terraform"]
+    assert len(dropped) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "amount"),
+    [
+        ("€77.000", 77_000),
+        ("EUR 113,000 - EUR 141,251", 141_251),
+        ("80-100k", 80_000),
+        ("$85k", 85_000),
+        ("50 000 EUR", 50_000),
+        ("CHF 1'200", 1_200),
+        ("14.50 per hour", 14),
+    ],
+)
+def test_amounts_are_read_in_european_and_english_formats(text: str, amount: int) -> None:
+    assert states_amount(text, amount)
+
+
+def test_currency_is_read_from_the_quoted_salary() -> None:
+    """A dollar amount elsewhere in the posting must not hide the pound sign."""
+    raw = make_raw(description_html="<p>We raised $50M.</p><p>£98K – £132K</p>")
+    answer = extraction_json(
+        salary_quote="£98K – £132K", salary_min=98_000, salary_max=132_000, salary_currency="GBP"
+    )
+    assert ground(raw, JobExtraction.model_validate(answer))[0].salary_currency == "GBP"
+
+    answer["salary_currency"] = "USD"
+    assert ground(raw, JobExtraction.model_validate(answer))[0].salary_currency is None
+
+
+def test_a_quote_with_two_levels_names_no_level() -> None:
+    raw = make_raw(description_html="<p>Wir suchen jemanden auf Mid- oder Senior-Level.</p>")
+    answer = extraction_json(seniority_quote="Mid- oder Senior-Level", seniority="mid")
+    assert ground(raw, JobExtraction.model_validate(answer))[0].seniority is None
+
+
+def test_salary_with_cents_is_valid() -> None:
+    raw = make_raw(description_html="<p>Salary per month: € 5.082,02 to € 6.776,03</p>")
+    answer = extraction_json(
+        salary_quote="Salary per month: € 5.082,02 to € 6.776,03",
+        salary_min=5082.02,
+        salary_max=6776.03,
+        salary_currency="EUR",
+        salary_period="month",
+    )
+    extraction, dropped = ground(raw, JobExtraction.model_validate(answer))
+    assert dropped == []
+    assert build_job_values(raw, extraction).columns["salary_min"] == 60_984

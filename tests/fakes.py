@@ -56,9 +56,13 @@ def extraction_json(**overrides: Any) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "required_skills": [],
         "nice_to_have_skills": [],
+        "seniority_quote": None,
         "seniority": None,
+        "remote_type_quote": None,
         "remote_type": None,
+        "employment_type_quote": None,
         "employment_type": None,
+        "salary_quote": None,
         "salary_min": None,
         "salary_max": None,
         "salary_currency": None,

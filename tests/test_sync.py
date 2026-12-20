@@ -10,8 +10,14 @@ from sqlalchemy.orm import Session
 
 from jobmatch_ai.db.models import Company, ExtractionCache, Job, JobEmbedding, JobSkill, Skill
 from jobmatch_ai.ingest.connectors.base import FetchResult
-from jobmatch_ai.ingest.skills import sync_vocabulary
-from jobmatch_ai.ingest.sync import SyncDeps, SyncOptions, sync_all, sync_source
+from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
+from jobmatch_ai.ingest.sync import (
+    SyncDeps,
+    SyncOptions,
+    rebuild_jobs,
+    sync_all,
+    sync_source,
+)
 from jobmatch_ai.llm.base import LLMError, LLMUnavailableError
 from tests.factories import NOW, make_raw
 from tests.fakes import FakeConnector, FakeEmbedder, FakeLLM, extraction_json, unit_vector
@@ -64,12 +70,21 @@ def skills_of(db: Session, job: Job) -> dict[str, bool]:
 def test_first_sync_stores_extracts_and_embeds(db: Session, vocab: None) -> None:
     source = FakeConnector(
         jobs=[
-            make_raw(external_id="a", title="Senior Python Developer", tags=["docker"]),
+            make_raw(
+                external_id="a",
+                title="Senior Python Developer",
+                description_html="<p>Python and Postgres. Fully remote.</p>",
+                tags=["docker"],
+            ),
             make_raw(external_id="b", title="Designer", company_name="Acme, Inc."),
         ]
     )
     llm = FakeLLM(
-        default=extraction_json(required_skills=["Python", "Postgres"], remote_type="remote")
+        default=extraction_json(
+            required_skills=["Python", "Postgres"],
+            remote_type="remote",
+            remote_type_quote="Fully remote",
+        )
     )
 
     run = sync_source(db, source, make_deps(llm), FORCE)
@@ -128,7 +143,7 @@ def test_changed_job_is_reprocessed_alone(db: Session, vocab: None) -> None:
 
 def test_extraction_cache_prevents_paying_twice(db: Session, vocab: None) -> None:
     # The same posting text on two different sources: one LLM call, one cache hit.
-    llm = FakeLLM(default=extraction_json(required_skills=["go"]))
+    llm = FakeLLM(default=extraction_json(required_skills=["sql"]))
     deps = make_deps(llm)
     first = FakeConnector("first", [make_raw(external_id="x", url="https://one.example/x")])
     second = FakeConnector("second", [make_raw(external_id="y", url="https://two.example/y")])
@@ -139,7 +154,7 @@ def test_extraction_cache_prevents_paying_twice(db: Session, vocab: None) -> Non
     assert len(llm.calls) == 1
     assert run.extraction_cache_hits == 1 and run.extracted == 0
     assert db.scalar(select(func.count()).select_from(ExtractionCache)) == 1
-    assert skills_of(db, all_jobs(db)["y"]) == {"go": True}
+    assert skills_of(db, all_jobs(db)["y"]) == {"sql": True}
 
 
 # --- Expiry -------------------------------------------------------------------------------
@@ -236,8 +251,12 @@ def test_one_bad_job_does_not_fail_the_sync(db: Session) -> None:
 
 
 def test_extraction_failure_keeps_the_job_and_retries_next_run(db: Session) -> None:
-    llm = FakeLLM(["garbage", "still garbage"], default=extraction_json(seniority="junior"))
-    source = FakeConnector(jobs=[make_raw(external_id="a")])
+    llm = FakeLLM(
+        ["garbage", "still garbage"],
+        default=extraction_json(seniority="junior", seniority_quote="a junior colleague"),
+    )
+    posting = make_raw(external_id="a", description_html="<p>We want a junior colleague.</p>")
+    source = FakeConnector(jobs=[posting])
     deps = make_deps(llm)
 
     first = sync_source(db, source, deps, FORCE)
@@ -440,3 +459,68 @@ def test_shared_boilerplate_does_not_make_different_jobs_duplicates(db: Session)
     run = sync_source(db, FakeConnector("b", [second]), deps, FORCE)
 
     assert run.duplicates == 0
+
+
+# --- Skill names -> canonical skills -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("mention", "skills"),
+    [
+        ("HashiCorp Terraform", {"terraform"}),
+        ("AWS Outposts", {"aws"}),
+        ("Azure Stack", {"azure"}),
+        ("Technical Product Management", {"product management"}),
+        ("Python programming", {"python"}),
+        ("Python 3.12", {"python"}),
+        ("AWS (EC2, S3)", {"aws"}),
+        ("Retrieval-Augmented Generation", {"rag"}),
+        ("AWS/GCP", {"aws", "gcp"}),
+        ("JavaScript (Node.js)", {"javascript", "node.js"}),
+        ("conteneurs (Docker, Kubernetes)", {"docker", "kubernetes"}),
+        ("observability tools", {"observability"}),
+        ("C/C++", {"c", "c++"}),
+        ("CI/CD", {"ci/cd"}),
+        # Look-alikes that must not match anything.
+        ("C4 model", set()),
+        ("R2", set()),
+        ("S3", set()),
+        ("go/no-go decisions", set()),
+        ("JavaScripting", set()),
+        ("Azure DevOps", set()),
+        ("Customer Support & Success", set()),  # a job category
+        ("Google Analytics", set()),
+        ("OpenAI", set()),
+        ("", set()),
+    ],
+)
+def test_skill_matching(db: Session, vocab: None, mention: str, skills: set[str]) -> None:
+    ids = SkillMatcher(db).match(mention)
+    assert set(db.scalars(select(Skill.name).where(Skill.id.in_(ids)))) == skills
+
+
+def test_go_to_market_is_not_the_language_go(db: Session, vocab: None) -> None:
+    ids = SkillMatcher(db).match("Go-to-market")
+    assert "go" not in set(db.scalars(select(Skill.name).where(Skill.id.in_(ids))))
+
+
+# --- Re-applying changed rules ---------------------------------------------------------------
+
+
+def test_rebuild_applies_current_rules_without_fetching_or_paying(db: Session, vocab: None) -> None:
+    llm = FakeLLM(default=extraction_json(required_skills=["python"]))
+    source = FakeConnector(jobs=[make_raw(external_id="a", title="Social Media Manager")])
+    sync_source(db, source, make_deps(llm), FORCE)
+    job = all_jobs(db)["a"]
+    job.seniority = "lead"  # as an older rule stored it
+    db.query(JobSkill).delete()
+    db.commit()
+
+    assert rebuild_jobs(db) == 1
+
+    job = all_jobs(db)["a"]
+    assert job.seniority is None
+    assert job.extraction_hash == job.content_hash  # still counts as extracted
+    assert skills_of(db, job) == {"python": True}
+    assert len(llm.calls) == 1
+    assert rebuild_jobs(db) == 0  # nothing left to change

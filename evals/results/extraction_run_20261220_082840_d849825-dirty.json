@@ -1,0 +1,195 @@
+{
+  "suite": "extraction_run",
+  "generated_at": "2026-12-20T08:28:40+00:00",
+  "commit": "d849825-dirty",
+  "dataset_version": "3d5e481a0432",
+  "model": "openai/gpt-oss-20b",
+  "prompt_version": "extract-v2",
+  "ai_labels_sha256": "451f5c49611de73d97553902f074e5310b8e34b684e9ad5f473d6ec00fe79f0a",
+  "totals": {
+    "postings": 5,
+    "extracted": 5,
+    "from_cache": 1,
+    "requests": 4,
+    "rate_limited": 0,
+    "validation_retries": 0,
+    "input_tokens": 10505,
+    "output_tokens": 868,
+    "cost_usd": 0.002098,
+    "median_seconds": 0.9219999999999999,
+    "max_seconds": 1.06
+  },
+  "mentions_outside_the_vocabulary": {
+    "b\u00fcroorganisation": 2,
+    "content-erstellung": 2,
+    "digitalem marketing": 2,
+    "erste erfahrungen im bereich social media": 2,
+    "remote": 2,
+    "social media": 2,
+    "social media manager": 2,
+    "agent frameworks": 1,
+    "ai governance frameworks": 1,
+    "air-gapped data centers": 1,
+    "bsi it-grundschutz": 1,
+    "cloud security": 1,
+    "cloud-native environments": 1,
+    "cloud-native software platforms": 1,
+    "complex infrastructure products": 1,
+    "content-strategien": 1,
+    "control testing": 1,
+    "core platform roadmap": 1,
+    "dutch": 1,
+    "enterprise hybrid patterns": 1,
+    "enterprise platforms": 1,
+    "enterprise risk management": 1,
+    "enterprise vpcs": 1,
+    "genai": 1,
+    "german": 1,
+    "hashicorp vault": 1,
+    "hybrid cloud deployments": 1,
+    "iam": 1,
+    "identity and access management": 1,
+    "imagery & data": 1,
+    "infrastructure automation frameworks": 1,
+    "iso 27001": 1,
+    "kampagnen": 1,
+    "ki-tools": 1,
+    "kubernetes-based enterprise distribution platforms": 1,
+    "localized data residency requirements": 1,
+    "multi\u2011agent workflows": 1,
+    "observability tools": 1,
+    "platform engineering": 1,
+    "professional services": 1,
+    "prompt engineering": 1,
+    "r&d: artificial intelligence (ai": 1,
+    "red hat openshift": 1,
+    "risk modeling": 1,
+    "root-cause analysis": 1,
+    "security engineering": 1,
+    "security governance": 1,
+    "sovereign cloud infrastructure": 1,
+    "space industry": 1
+  },
+  "http": [
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "87",
+      "x-ratelimit-remaining-tokens": "5182",
+      "x-ratelimit-reset-requests": "3h7m12s",
+      "x-ratelimit-reset-tokens": "21.135s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "86",
+      "x-ratelimit-remaining-tokens": "4031",
+      "x-ratelimit-reset-requests": "3h21m36s",
+      "x-ratelimit-reset-tokens": "29.767s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "85",
+      "x-ratelimit-remaining-tokens": "4289",
+      "x-ratelimit-reset-requests": "3h36m0s",
+      "x-ratelimit-reset-tokens": "27.832s"
+    },
+    {
+      "status": 200,
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "84",
+      "x-ratelimit-remaining-tokens": "4311",
+      "x-ratelimit-reset-requests": "3h50m24s",
+      "x-ratelimit-reset-tokens": "27.667s"
+    }
+  ],
+  "postings": [
+    {
+      "key": "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067",
+      "bucket": "earlier five-posting check",
+      "error": null,
+      "cache_hit": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "calls": []
+    },
+    {
+      "key": "arbeitnow:social-media-manager-berlin-201616",
+      "bucket": "earlier five-posting check",
+      "error": null,
+      "cache_hit": false,
+      "input_tokens": 1724,
+      "output_tokens": 333,
+      "cost_usd": 0.00041296000000000003,
+      "calls": [
+        {
+          "error": null,
+          "seconds": 1.06,
+          "input_tokens": 1724,
+          "output_tokens": 333,
+          "messages_hash": "aa75b03e64aff286290797f8c1ce9714c9049d59dcf72aea14dcbffe9ad45d29"
+        }
+      ]
+    },
+    {
+      "key": "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219",
+      "bucket": "earlier five-posting check",
+      "error": null,
+      "cache_hit": false,
+      "input_tokens": 2966,
+      "output_tokens": 134,
+      "cost_usd": 0.0005524600000000001,
+      "calls": [
+        {
+          "error": null,
+          "seconds": 0.708,
+          "input_tokens": 2966,
+          "output_tokens": 134,
+          "messages_hash": "e5358cb9ba1680e14211b4399ee6909b3868fe95dec1affd728abb1bd9e40cba"
+        }
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-product-manager-sovereign-hybrid-deployments-berlin-8379",
+      "bucket": "earlier five-posting check",
+      "error": null,
+      "cache_hit": false,
+      "input_tokens": 2894,
+      "output_tokens": 203,
+      "cost_usd": 0.00056506,
+      "calls": [
+        {
+          "error": null,
+          "seconds": 0.949,
+          "input_tokens": 2894,
+          "output_tokens": 203,
+          "messages_hash": "51e77aa8241e747b6e7db2978c3018bf35532c76a411b7c0e14fbe5072e891de"
+        }
+      ]
+    },
+    {
+      "key": "arbeitnow:security-compliance-architect-berlin-161489",
+      "bucket": "earlier five-posting check",
+      "error": null,
+      "cache_hit": false,
+      "input_tokens": 2921,
+      "output_tokens": 198,
+      "cost_usd": 0.0005678500000000001,
+      "calls": [
+        {
+          "error": null,
+          "seconds": 0.895,
+          "input_tokens": 2921,
+          "output_tokens": 198,
+          "messages_hash": "d3cce485607eb46a9070bf18c8bc600897c08726a78ea11ae00d468c15f0887d"
+        }
+      ]
+    }
+  ]
+}

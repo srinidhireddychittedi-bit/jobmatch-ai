@@ -68,7 +68,7 @@ identical data makes no LLM calls and no embedding calls (tested).
 [`extraction.py`](../src/jobmatch_ai/ingest/extraction.py) and [`llm/structured.py`](../src/jobmatch_ai/llm/structured.py):
 
 - **Schema:** `JobExtraction` (Pydantic): required / nice-to-have skills,
-  seniority, remote type, employment type, salary min/max/currency/period.
+  seniority, remote type, employment type, salary min/max/currency/period, and quotes as evidence.
   Sent to Groq as a strict JSON Schema (`response_format: json_schema`,
   `strict: true`; model `openai/gpt-oss-20b`, the cheapest Groq model with
   strict mode), then **validated again** with Pydantic, which also checks
@@ -89,50 +89,230 @@ identical data makes no LLM calls and no embedding calls (tested).
   stored, embedded and searchable. Source fields, title rules and source
   tags still apply.
 
-**Which value wins** ([`enrich.py`](../src/jobmatch_ai/ingest/enrich.py)):
-the source's structured fields beat the LLM, and the LLM beats keyword rules.
-The final row is a pure function of (source record, extraction), and the
-source record is kept in `jobs.source_payload`, so extraction can be
-re-run later without re-fetching anything.
+**Which value wins** ([`enrich.py`](../src/jobmatch_ai/ingest/enrich.py)), highest first:
+
+1. The source's own structured fields.
+2. For seniority, a level named in the title.
+3. What the LLM extracted, if the posting supports it (see below).
+4. Otherwise the value stays unknown.
+
+The final row is a pure function of (source record, extraction), and the source record is kept in
+`jobs.source_payload`. So after a rule changes, `python -m jobmatch_ai.ingest rebuild`
+recalculates every job without fetching anything or calling the LLM.
+
+### No value without evidence
+
+The original project's own test found that the model often filled in facts the posting didn't
+state: remote type in 10 of 13 such postings. A stricter prompt helps but can't guarantee
+anything, so the code checks every answer ([`grounding.py`](../src/jobmatch_ai/grounding.py)):
+
+- The model must **quote** the words that state the seniority, remote type, employment type and
+  salary. The quote must be in the posting, and it must contain a word for that value, such as
+  "hybrid" or "3 days per week" for `hybrid`. The word lists cover English, German, French and Dutch.
+- Salary amounts must be in the quote, and so must the pay period. The currency can also
+  stand elsewhere in the posting if the quote has none.
+- A skill must be in the posting by name or by a known alias. The employer's name is never a skill.
+- A quote that names several levels ("Mid- oder Senior-Level") gives no seniority.
+
+Anything else is dropped and logged. The cache keeps the model's original answer, so these rules can
+be improved without paying again.
+
+**Seniority.** "Manager" says what someone does, not how senior they are, so it is no longer
+read as `lead`. A lead, staff engineer, head, director or engineering manager still counts as `lead`.
+A title that names two levels ("(Senior) Consultant") stays unknown. Jobicy's own
+levels "Manager" and "Director" are ignored: 48 of 96 "Director" postings had no leadership word
+in the title. After this change, `lead` fell from 338 jobs to 140 and unknown rose from 484 to 615.
 
 **Skills** are mapped to the canonical vocabulary in
 [`skills_vocabulary.json`](../src/jobmatch_ai/ingest/skills_vocabulary.json)
-by name or alias ("Postgres" → `postgresql`). Unknown mentions are dropped
-rather than added. The LLM and source tags produce a lot of noise, and an
+by name or alias ("Postgres" → `postgresql`). A few fixed rewrites handle vendor names
+("HashiCorp Terraform"), products of a cloud platform ("AWS Outposts" → `aws`), endings ("Python
+programming") and lists ("JavaScript (Node.js)"). There is no fuzzy matching: "java" is too close to
+"javascript", and a wrong skill is worse than a missing one. Unknown mentions are dropped, because an
 uncurated vocabulary would ruin skill reports and matching.
 
-### First live check (2026-12-20)
+### How much of the posting the model sees
 
-Five postings, the newest from Arbeitnow, through the real Groq API
-([report](../evals/results/llm_extraction_20261220_072743_c8dd92f-dirty.md), repeat with
-`uv run python experiments/live_llm_check.py extract`). The expected answers were written
-before the run **by an AI assistant and not reviewed by a human**, and five postings show
-only that the pipeline works, not how accurate it is.
+The first 10,000 characters. Comparison on all 1,213 postings, without an LLM
+([report](../evals/results/description_limits_20261220_083023_d849825-dirty.md), repeat with
+`uv run python experiments/description_limits.py`):
 
-| | Result |
+| What the model sees | Postings with every salary mention kept | Skill mentions kept | Mean length |
+|---|---|---|---|
+| First 6,000 (before) | 255 of 321 | 96.7% | 4,557 |
+| **First 10,000 (chosen)** | 318 of 321 | 99.7% | 5,037 |
+| First 8,000 and last 2,000 | 316 of 321 | 99.9% | 5,037 |
+| First 3,000 and last 3,000 | 290 of 321 | 89.6% | 4,557 |
+| Most relevant paragraphs, 6,000 in total | 295 of 321 | 100% | 4,544 |
+
+A longer limit costs about 11% more text on average and needs no extra logic. Choosing paragraphs
+needs rules about what is relevant, and its row is flattered, because it chooses with the same
+patterns that the table counts.
+
+### Pilot on 40 postings (2026-12-20)
+
+[Final report](../evals/results/extraction_pilot_20261220_084402_d849825-dirty.md) ·
+[before the last fixes](../evals/results/extraction_pilot_20261220_084058_d849825-dirty.md) ·
+code: [`extraction_eval.py`](../src/jobmatch_ai/evals/extraction_eval.py)
+
+**Sample.** 40 postings from all three sources in four languages, 2,452 to 18,398 characters long,
+drawn at random with a fixed seed from groups such as "salary only after 6,000 characters" and
+"manager in the title". It contains many known problem cases on purpose, so the results
+**don't estimate quality over all postings**.
+
+**Labels.** For 20 postings, the expected answers were written before the run **by an AI
+assistant. No human has reviewed them yet.** Three of the 20 had been seen in the earlier check.
+
+| Cost and reliability | Result |
 |---|---|
-| Valid structured output | 5 of 5, none needed the validation retry |
-| Fields matching the expected answer | 33 of 35 (both misses are seniority) |
-| Expected key skills found | 23 of 25 |
-| Skills with no basis in the posting | 0 of 57, but 3 (`openai`, `anthropic`, `google`) were listed as required when the posting offers them as a perk |
-| Tokens per posting | 1,613 in, 229 out on average |
-| Time per call | 0.7 to 0.9 s. The fifth took 7.0 s because it waited out a rate limit (HTTP 429) |
-| Saved to the database | 5 of 5, and a second run was answered from the cache |
+| Valid structured output | 39 of 40 at first. One was rejected because its salary had cents and the schema allowed only whole numbers. After the fix, 40 of 40 |
+| Retries after invalid output, rate limits | 0 and 0 (the run waits between calls) |
+| Time per call | 0.96 s median, 1.5 s at most (39 calls; one wasn't measured) |
+| Tokens per posting | 2,325 in and 304 out on average (39 calls) |
+| Saved to the database | 40 of 40; a second run was answered from the cache |
 
-The report's "skills not in the text" column is only a string comparison. It also lists
-translations of German phrases and spellings such as "iso27001", which are correct.
+| On the 20 labelled postings | The model's answer | After the evidence check |
+|---|---|---|
+| Values the posting doesn't state | 9 | **0** |
+| Wrong values | 1 | 0 |
+| Stated values missed | 2 | 6 |
+| Salary amounts and currency (7 postings state pay) | all right | all right |
+| Seniority | 15 of 17 | 17 of 17 |
+| Remote type | 12 of 18 | 15 of 18 |
+| Employment type | 18 of 19 | 17 of 19 |
+| Vocabulary skills, precision / recall | 0.94 / 0.79 | 0.96 / 0.79 |
 
-Problems it showed, **not fixed yet**:
+So the check removed every invented value and lost 3 correct ones. No company was extracted as a
+skill: the report flags two names, but "Lambda" is AWS Lambda and "Databricks" is a tool there.
 
-- **Skills are lost when linked.** "hashicorp terraform", "aws outposts", "azure stack" and
-  "technical product management" match nothing in the vocabulary, so one posting kept 1 of
-  5 expected skills.
-- **The 6,000-character cut hides facts.** Two of the three English postings state their salary
-  after it. In the whole index it may hide the only salary mention in 43 postings. Cutting at 10,000
-  would leave 2 and add about 10% more text.
-- **"Manager" in a title means `lead`** (a rule from the original project). The model
-  correctly gave no seniority for a "Social Media Manager" training advert, and the rule then
-  stored `lead`. It decides 132 postings, 51 of which say senior or junior in the title.
+**The right-hand column is slightly flattered.** Some rules were corrected after
+seeing these postings. Before that, the check left one wrong seniority, and skill recall was
+0.74. Only new postings can show how well the corrected rules generalise.
+
+**Bugs the pilot found, all fixed and covered by tests:**
+
+| Bug | Effect |
+|---|---|
+| "**un**befristet" (permanent) contains "befristet" (temporary), and "indefinite contract" contains "contract" | 115 stored jobs had a wrong employment type, mostly permanent jobs marked `temporary`. This rule came from the original project |
+| A `$` anywhere in a posting hid a `£` salary's currency | Currency lost |
+| Salaries with cents were rejected | No extraction for that posting |
+| "Mid- oder Senior-Level" became `mid` | Invented level |
+| "JavaScript (Node.js)" and "observability tools" lost a skill | Lower recall |
+
+**Still weak**
+
+- **Skills in the duties are missed**, for example CI/CD and Terraform in an internship.
+  Required skills have a recall of only 0.72.
+- **Translated skills are dropped.** The prompt asks for the posting's own words, but the model
+  turned 8 French skills in one posting into English. The check then can't find them.
+- **Most skill names aren't in the vocabulary:** 417 of 513. About 4 in 10 of them are useful
+  ([analysis](#skill-vocabulary-why-417-of-513-names-didnt-match)).
+- **Evidence in unexpected words is rejected.** "You can choose to work from home" wasn't accepted as remote.
+
+An [earlier check](../evals/results/llm_extraction_20261220_072743_c8dd92f-dirty.md) with the first
+prompt on five postings led to these changes.
+
+### Review the postings yourself
+
+```bash
+uv run python -m jobmatch_ai.evals.extraction_eval review     # writes the page
+open evals/review/extraction_review.html                      # macOS; or open it in a browser
+```
+
+The posting is on the left, the questions are on the right, and the page includes rules for unclear
+cases. The seven factual fields start empty so that the model's answer can't influence the reviewer. The
+skill lists start with the model's answer, because typing 20 lists from nothing takes too long, so
+**skill recall may look better than it is**. Progress is kept in the browser. At the end, download the result:
+
+```bash
+uv run python -m jobmatch_ai.evals.extraction_eval import ~/Downloads/extraction_review.json
+uv run python -m jobmatch_ai.evals.extraction_eval score
+```
+
+This creates `evals/data/extraction_pilot_labels_human.json` and a separate report. AI-made labels stay
+in their own file. The report scores the same extraction with both sets of labels, side by side, and lists every
+difference between them. It also records the vocabulary version, because skill scores change when the
+vocabulary does. So finish the review **before** applying new skills. The review page contains full
+postings, so Git ignores its folder.
+
+### Skill vocabulary: why 417 of 513 names didn't match
+
+Every unmatched name of the pilot was classified **by an AI assistant**
+([all names](../evals/data/skill_mentions_classified.csv)):
+
+| Kind | Mentions | Example | What to do |
+|---|---|---|---|
+| Missing skill | 61 | "prompt engineering", "iam" | Propose it |
+| Other or narrower name for a skill | 78 | "Red Hat OpenShift", "HashiCorp Vault" | Propose it as an alias |
+| Translated skill | 20 | "Steuerrecht" → tax | Propose it as an alias |
+| Too specific | 83 | "KV-cache behavior", "I²C" | Leave out |
+| Too general | 47 | "data", "reporting" | Leave out |
+| Not a skill | 128 | "English", "travel", "3–5 years of SDR experience" | Leave out |
+
+So the vocabulary explains only 159 of the 417. The other 258 show a different problem: the model lists things
+that the prompt tells it to leave out. They do no harm, because unmatched names aren't stored.
+
+**The proposals** are in [`skill_candidates.csv`](../evals/data/skill_candidates.csv): 110 rows, of which 77 are
+recommended and 33 marked "unsure" with a reason. Nothing is added without a person's decision:
+
+1. Open the file in a spreadsheet program. Write `accept` or `reject` in the `decision` column. An
+   empty cell means no. The aliases can be edited too. Save it as CSV.
+2. Run:
+
+```bash
+uv run python -m jobmatch_ai.evals.vocabulary apply      # refuses typos and conflicting names
+uv run python -m jobmatch_ai.ingest seed-skills
+uv run python -m jobmatch_ai.ingest rebuild              # offline, no API calls
+uv run python -m jobmatch_ai.evals.vocabulary coverage
+```
+
+Accepting all recommended rows would raise matching names in the pilot from 96 to 209 of 513 (19% to 41%), and
+postings without any known skill would fall from 17 to 5 of 40. These are the postings the proposals were
+made from, so expect less on new ones. The next backfill batches will show it. `vocabulary new` then lists
+the names that nobody has classified yet.
+
+### Backfill: up to 200 more postings
+
+```bash
+uv run python -m jobmatch_ai.evals.backfill status       # progress and what is allowed now
+uv run python -m jobmatch_ai.evals.backfill run          # the next batch, then it ends
+```
+
+**Daily budget** (free plan: 100 requests and 200,000 tokens a day):
+
+| | Requests | Tokens |
+|---|---|---|
+| Provider limit | 100 | 200,000 |
+| Reserved for search and development (about 70 queries) | 30 | 60,000 |
+| Left for extraction | 70 | 140,000 |
+| Enough for, at 2,630 tokens per posting | 70 | 53 |
+| **Maximum per day** | | **45**, because long postings need up to 3,700 tokens |
+
+At that rate, the 200 postings take five days. Before each batch the tool subtracts the use of the last 24 hours. During
+a batch it also stops when the provider reports that only 30 requests are left.
+
+- **Resumable:** each posting is saved as soon as it is done. The next run continues with the rest.
+- **Never paid twice:** finished postings are skipped, and the same text comes from the cache.
+- **No background process:** one command runs one batch and ends. Two at once aren't possible.
+
+**Choice of postings** ([plan](../evals/data/extraction_backfill_plan.json)). One posting at a time is added,
+always from the groups that are furthest below their share: source, field of work, language, seniority in the
+title, and length. Small groups count for at least 5%, so some of them are included. The fields of
+work come from simple word rules and are only rough. Any first part of the plan is balanced too.
+
+**First batch, 2026-12-20:** 10 of 10 extracted, 2,466 tokens on average
+([report](../evals/results/extraction_backfill_20261220_121105_d849825-dirty.md)).
+
+### Reserved for the final test
+
+60 postings are [set aside](../evals/data/extraction_holdout.json) for the final extraction test in phase 7. They were
+drawn at random before the backfill plan and the vocabulary proposals were made. Their companies appear in neither the
+pilot nor the plan. `backfill`, `ingest sync` and `ingest extract` all refuse to extract them.
+
+They are unseen by extraction, but not by the whole project: checks over the full index, such as counting
+title words, included them, and 25 of their titles were graded for search. Unlike the pilot, this is a
+random sample, so it can estimate the quality over the whole index. Use it once, after the rules, prompt and
+vocabulary are final. If anything is changed because of its result, a new set is needed.
 
 ### API limits
 
@@ -141,7 +321,7 @@ and model. [Groq's documentation](https://console.groq.com/docs/rate-limits) als
 requests a minute and 200,000 tokens a day for the free plan, which the headers don't show.
 Search query parsing uses the same quota.
 
-At about 1,840 tokens per posting, that is fewer than 100 postings a day. The sources published
+At about 2,630 tokens per posting, the daily token limit is reached first, after about 76 postings. The sources published
 300 to 400 a day that week, so the free plan can't keep up with the feed. `sync`
 without `--no-llm` tries up to 200 extractions per source and would use up the day's quota.
 
@@ -205,18 +385,21 @@ records and re-embedded, so no new requests were made.
 
 ### Data quality limits
 
+Counts are from the end of the pilot. Every backfill batch changes them a little.
+
 - **It's a recent sample, not the job market.** Arbeitnow and Jobicy stop at
   the page cap, which covered about 3 days and 2 days of postings. Remotive
   returned only 13 jobs.
-- **Salary:** 166 of 1,213 jobs (14%), all from Jobicy. Amounts are in several
+- **Salary:** 179 of 1,213 jobs (15%), mostly from Jobicy. Amounts are in several
   currencies (PHP, KRW, CZK, ...) and aren't converted. Yearly figures for hourly
   jobs assume 40 hours for 52 weeks.
-- **Skills:** only 46 jobs (4%) have one, because without an LLM they come only
-  from source tags.
-- **Remote type:** known for 369 jobs (30%). Arbeitnow's `remote: false` doesn't
+- **Skills:** only 76 jobs (6%) have one. 40 jobs were extracted with the LLM; for the others,
+  skills come only from source tags.
+- **Remote type:** known for 380 jobs (31%). Arbeitnow's `remote: false` doesn't
   distinguish on-site from hybrid, so it is stored as unknown.
-- **Seniority:** known for 728 jobs (60%). Jobicy's "Director" and our title
-  rule both map managers to `lead`, which mixes different kinds of role.
+- **Seniority:** known for 598 jobs (49%), less than before because vague titles are no longer guessed.
+- **Employment type:** known for 901 jobs (74%). Many German postings only say "permanent", which
+  doesn't tell full time from part time.
 - **Language:** a rough word count finds at least 208 German postings (23% of
   Arbeitnow), and there are French ones too. The embedding model is
   English-only, so expect weaker matches for them.

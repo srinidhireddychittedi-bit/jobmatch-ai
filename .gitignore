@@ -18,3 +18,6 @@ build/
 # OS / editors
 .DS_Store
 .vscode/
+
+# Review pages contain full job descriptions, which are not ours to publish
+evals/review/

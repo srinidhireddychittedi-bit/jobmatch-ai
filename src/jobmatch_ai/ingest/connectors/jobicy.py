@@ -24,6 +24,8 @@ from jobmatch_ai.ingest.connectors.base import (
 from jobmatch_ai.ingest.http import get_json
 
 # jobLevel values seen in the feed -> ours. "Any" and unknown values -> None.
+# "Director" is left out: Jobicy also gives it to customer success and event managers
+# (48 of 96 postings on 2026-12-20). A real director is recognised by the title.
 _LEVELS = {
     "internship": "intern",
     "entry-level": "junior",
@@ -32,8 +34,6 @@ _LEVELS = {
     "mid-level": "mid",
     "senior": "senior",
     "lead": "lead",
-    "manager": "lead",
-    "director": "lead",
 }
 
 

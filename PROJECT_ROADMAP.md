@@ -1,22 +1,211 @@
 # Project roadmap
 
-Status on 2026-12-20. Phases 0 to 7 rebuild the earlier
-[jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch) project; phases 8 and 9 extend it.
+Status on 2026-12-20. Phases 0 to 7 rebuild and extend the earlier
+[jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch) project; phases 8 and 9 are new.
+Each phase starts only after it is approved.
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Project setup, configuration, logging, health checks | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Done. Checked live on 5 postings; 1,208 not extracted yet |
-| 3 | Full-text, vector and hybrid search, query parsing | Done. Query parsing and its fallback checked live |
+| 2B | LLM extraction, skills, embeddings | Partial: piloted on 40 postings; human review, vocabulary decisions and the backfill (10 of 200) are open |
+| 3 | Full-text, vector and hybrid search, query parsing | Done |
 | 4A | Résumé parsing and profiles | Next, not started |
-| 4B | Recommendations | Planned |
-| 5 | Tool-using agent | Planned |
-| 6 | Authentication and web interface | Planned |
-| 7 | Evaluation | Planned. The search evaluation already exists |
-| 8 | CI/CD, deployment, monitoring | Planned |
-| 9 | Learning-to-rank, only with enough human-reviewed labels | Planned |
+| 4B | Recommendations | Pending |
+| 5 | Tool-using agent | Pending |
+| 6A | Authentication and web interface | Pending |
+| 6B | Feedback, admin statistics, limits, friendly errors | Pending |
+| 6C | Agent and extraction hardening | Partial: the extraction part is done |
+| 7A | One evaluation command, human labelling, versioned datasets | Partial |
+| 7B | Larger search and recommendation benchmarks | Pending |
+| 7C | Larger extraction and agent evaluations | Blocked by the API quota and human labels |
+| 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
+| 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
+| 8B | Cloud deployment, dashboard, real-user feedback | Blocked until a deployment is approved |
+| 9A | Supervised learning-to-rank | Blocked by missing labels |
+| 9B | Documentation, portfolio, interview material | Pending |
+
+## Audit against the original project
+
+Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation results and code
+(commit `7f0e735`).
+
+| Area | Original | Here |
+|---|---|---|
+| Database schema | 17 tables | Done: the same tables. Those for users, profiles, interactions, agent sessions and feedback aren't used yet |
+| Job collection, deduplication | Three sources | Done, plus reliability fixes (partial feeds, unsafe links, malformed postings, double-escaped HTML, a stricter duplicate rule) |
+| Extraction | 74 of 1,206 jobs extracted. Often filled in facts that the posting doesn't state | Values need a quote from the posting. 40 of 1,213 jobs extracted |
+| Search | Full-text, vector, hybrid, rerank | Done, plus checked filters and a total time limit for query parsing. `exclude_keywords` is missing (phase 5) |
+| Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Pending: 4A, 4B |
+| Agent | Built. 10 of 11 test scenarios passed | Pending: 5, 6C |
+| API | 21 endpoints, sign-in | `/search`, `/health`, `/ready` |
+| Web interface | Next.js app | Pending: 6A |
+| Evaluation | Four separate commands, all labels made by an AI assistant | Search and extraction suites, dataset versions, human review page for extraction |
+| CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | Pending: 7D, 8A, 8B |
+
+**Gaps that the original itself lists, and where they are handled:**
+
+| Gap | Phase |
+|---|---|
+| Recommendation impressions aren't recorded, so click rates can't be computed | 4B |
+| No rate limit on sign-in, no sign-out on the server, no password reset or email check, token in `sessionStorage` | 6A, 6B |
+| The `feedback` table is never written; no admin dashboard | 6B, 8B |
+| Résumé upload in a browser, mobile layout and accessibility never tested | 6A |
+| The agent saves a job and then shows an error, because its last message is malformed JSON | 6C |
+| The prompt-injection scenarios never reached the safety check | 6C |
+| Extraction fills in unstated facts, and scored skills on only 17 labelled skills | Addressed in 2B, measured further in 7C |
+| 30 queries, 8 profiles, no human-checked labels | 7A to 7C |
+| No deployment guide; "What I learned" section empty | 8B, 9B |
+
+**Problems found by reading the original's code, to avoid when porting:**
+
+- Its recommendation evaluation removes saved jobs from the results but not from the ideal
+  ranking, which makes the score after feedback too low.
+- Its web search needs an account. Remotive's terms don't allow sign-ups to show a listing.
+- Outside production it signs tokens with a known default secret.
+- The repository has no license file.
+- It stores permanent German jobs ("unbefristet") as temporary. This had been copied here and is now fixed.
+
+## Phases in detail
+
+### 2B. Remaining work
+
+- **Done:** evidence check for every extracted value, seniority and skill rules, longer input, checked
+  search filters, pilot on 40 postings ([results](docs/ingestion.md#pilot-on-40-postings-2026-12-20)).
+- **Prepared:** review page and comparison report, backfill tool and plan, vocabulary proposals, 60
+  postings reserved for phase 7C.
+- **Open, for the owner:**
+  1. review 20 pilot postings ([how](docs/ingestion.md#review-the-postings-yourself));
+  2. then decide on 110 skill proposals ([how](docs/ingestion.md#skill-vocabulary-why-417-of-513-names-didnt-match));
+  3. run one backfill batch a day, 190 postings left ([how](docs/ingestion.md#backfill-up-to-200-more-postings)).
+- **Accepted when:** the pilot is scored against the human labels and the difference to the AI labels is
+  explained. The backfill and vocabulary may continue during phase 4A.
+
+### 4A. Résumé parsing and profiles
+
+- **Tasks:** read PDF and DOCX files with size, type and page limits; extract a structured
+  profile with the quote check from 2B; map skills to the vocabulary; store a profile embedding;
+  let the user correct the result.
+- **Depends on:** 2B code. Sign-in arrives only in 6A, so until then profiles belong to a local
+  development user, and nothing is reachable from outside.
+- **Accepted when:** invented test résumés (no real personal data) parse in both formats;
+  malformed, oversized, encrypted and image-only files fail with a clear message; instructions
+  inside a résumé change nothing; no résumé text appears in logs; every stored skill is in the résumé.
+
+### 4B. Recommendations
+
+- **Tasks:** candidate retrieval, readable scoring features, explanations, learning from saves
+  and dismissals, recorded impressions, add location matching.
+- **Depends on:** 4A. Skill features need extracted jobs, so their value is limited by the 2B backfill.
+- **Accepted when:** plain vector similarity is the saved baseline; the rule-based scorer is
+  compared with it, interval included, and is the default only if it isn't worse; saved jobs are
+  treated the same in results and ideal ranking; unknown facts earn no bonus. The scorer is
+  described as rule-based, not as machine learning.
+
+### 5. Tool-using agent
+
+- **Tasks:** agent loop with limits on steps, time and cost; read-only tools and write tools;
+  memory; sessions; streaming; the `exclude_keywords` filter.
+- **Depends on:** 3, 4A, 4B.
+- **Accepted when:** every write needs an explicit request by the user, enforced in code; tests
+  use a scripted model; each figure in an answer comes from a tool result; every limit has a test.
+
+### 6A. Authentication and web interface
+
+- **Tasks:** sign-up, sign-in, sign-out on the server, per-user access checks, web pages for
+  search, job details, profile, recommendations, saved jobs and chat.
+- **Depends on:** 4A, 4B, 5.
+- **Accepted when:** search and job pages work without an account; a user can't read another
+  user's data (tested per endpoint); the app doesn't start without its own signing secret; the
+  token isn't readable by page scripts; browser tests cover résumé upload, a phone-sized screen
+  and keyboard use.
+
+### 6B. Feedback and protection
+
+- **Tasks:** feedback on answers, admin statistics, rate limits, size limits for every endpoint,
+  readable errors, missing screens, password reset and email check.
+- **Depends on:** 6A. Email needs an external service, which needs approval.
+- **Accepted when:** repeated sign-in attempts are slowed down; every input has a tested limit;
+  no error shows internals; statistics need an admin role; LLM use is limited per user.
+
+### 6C. Agent and extraction hardening
+
+- **Done in 2B:** unsupported values are dropped, more skill names are recognised, instructions
+  in a search query can't create a filter.
+- **Tasks:** recover from malformed agent output without hiding a completed action; extend the
+  vocabulary using real unmatched names; injection tests in which the model *does* try to act.
+- **Depends on:** 5, 6A. Vocabulary work needs more extracted jobs.
+- **Accepted when:** the original's "save on request" scenario passes in repeated runs; a
+  scripted model that obeys an injected instruction is stopped in a test for every write tool.
+
+### 7A. Evaluation tools
+
+- **Done:** results saved with date, commit, model and dataset version (search, extraction,
+  truncation); a human review page for extraction.
+- **Tasks:** one command for all suites; human labelling for search and recommendations;
+  versioned label files; dataset version in the older embedding experiment.
+- **Accepted when:** one command lists and runs every suite; AI and human labels can't be mixed
+  by accident; a report refuses to compare different dataset versions without a warning.
+
+### 7B. Larger search and recommendation benchmarks
+
+- **Tasks:** more queries (more German and cross-language ones), more profiles, diversity and
+  catalogue coverage, interactions held back for testing, error analysis. Reconsider the
+  multilingual model with these labels.
+- **Depends on:** 4B, 7A, and the owner's time for labelling.
+- **Accepted when:** a test set is kept apart from the data used for tuning; a human has reviewed
+  a stated share of the labels; intervals are reported; negative results are kept.
+
+### 7C. Larger extraction and agent evaluations
+
+- **Tasks:** more labelled postings per language and field, agent scenarios run several times,
+  factuality, a judge model from a different family, latency and cost.
+- **Depends on:** 5, 6C, 7A, API quota. **Blocked:** 100 requests a day don't cover this.
+- **Prepared:** [60 reserved postings](docs/ingestion.md#reserved-for-the-final-test). The pilot can't serve as
+  the final test, because rules were changed after looking at it.
+- **Accepted when:** rules, prompt and vocabulary are frozen before the reserved postings are extracted, and a
+  human has labelled them without seeing the model's answer; the judge's agreement with human labels is reported next to its scores;
+  each field has enough labelled values to give an interval.
+
+### 7D. Regression tests and CI
+
+- **Done:** deterministic tests with stand-ins for the LLM and embedding models.
+- **Tasks:** GitHub Actions for tests, Ruff, mypy and migrations; a check that fails if search
+  quality drops on a small fixed dataset; a document of design comparisons.
+- **Accepted when:** CI passes with no API key and makes no real model call.
+
+### 8A. Production infrastructure
+
+- **Tasks:** Docker image, scheduled worker for collection, monitoring and alerts, backup and
+  restore, failure recovery, export and deletion of personal data, retention of query logs.
+- **Depends on:** 6B, 7D.
+- **Accepted when:** the whole system starts locally from the images; killing the worker halfway
+  loses nothing; a restore has been tried; deleting an account removes all of its rows (tested).
+
+### 8B. Deployment
+
+- **Tasks:** choose a host, deploy, public dashboard, collect feedback from real users.
+- **Depends on:** 8A. **Blocked** until host, cost and account are approved. Arbeitnow's
+  non-commercial condition and Groq's terms must be checked again first.
+- **Accepted when:** the deployment can be repeated from the guide and rolled back, and each
+  source is credited as its terms require.
+
+### 9A. Supervised learning-to-rank
+
+- **Tasks:** train a ranking model, compare it with the rule-based scorer and plain similarity,
+  remove features one at a time.
+- **Depends on:** 7B and real feedback from 8B. **Blocked:** there are no interactions and no
+  human labels. AI-made labels would teach the model to copy the assistant.
+- **Accepted when:** the number of labels needed is fixed before training; users and queries in
+  the test set aren't in training; the result is reported even if the model loses.
+
+### 9B. Documentation and portfolio
+
+- **Tasks:** architecture diagrams, "What I learned", interview notes, résumé bullets.
+- **Depends on:** the phases it describes.
+- **Accepted when:** every number links to a saved result, and AI assistance and the origin of
+  the code are stated.
 
 ## Baseline configuration
 
@@ -24,24 +213,24 @@ Changes are compared with this and need a decision before they are adopted.
 
 - Embeddings: `BAAI/bge-small-en-v1.5`, 384 dimensions, first 2,000 characters of a posting
 - Search: hybrid, reciprocal rank fusion with k = 60, 100 candidates per method, no reranking
-- Score: NDCG@10 0.681 on 43 queries ([report](evals/results/search_20261220_064313_c8dd92f-dirty.md))
-- LLM: `openai/gpt-oss-20b` on Groq
+- Score: NDCG@10 0.681 on 43 queries ([report](evals/results/search_20261220_083349_d849825-dirty.md))
+- LLM: `openai/gpt-oss-20b` on Groq; extraction prompt `extract-v2`, first 10,000 characters
 
-## Experiments
+## Decisions
 
-| Experiment | Result | Decision |
+| Date | Decision | Reason |
 |---|---|---|
-| Reranking with a cross-encoder | No measurable gain, about 4 s slower | Off by default |
-| Multilingual embeddings (`multilingual-e5-small`, int8) | See [search.md](docs/search.md#multilingual-embedding-experiment-2026-12-20) | Not adopted; awaiting review |
+| 2026-12-20 | Keep BGE-small | No improvement shown by the multilingual model, which needs twice the memory. The test is too small to call BGE better in general ([details](docs/search.md#multilingual-embedding-experiment-2026-12-20)) |
+| 2026-12-20 | Reranking off by default | No measurable gain, about 4 s slower |
+| 2026-12-20 | The LLM sees 10,000 characters of a posting | 6,000 hid a salary in 66 of 321 postings that mention one ([report](evals/results/description_limits_20261220_083023_d849825-dirty.md)) |
+| 2026-12-20 | "Manager" isn't a seniority level | It says what someone does, not how senior they are |
+| 2026-12-20 | Extracted facts need a quote from the posting | Unknown is better than invented |
+| 2026-12-20 | No skill matching by similarity | A wrong skill is worse than a missing one |
+| 2026-12-20 | Extract up to 200 more postings with the free plan, at most 45 a day; buy no quota | Enough to develop phase 4, with a reserve for search |
+| 2026-12-20 | Reserve 60 random postings for the final extraction test | The pilot influenced the rules, so it can't show how they generalise |
+| 2026-12-20 | New skills need a person's decision | Most unmatched names aren't useful skills |
 
-## Open decisions
-
-1. **Before a large extraction run:** raise the 6,000-character limit to 10,000? Stop the title
-   rule from reading "manager" as `lead`? Add missing skill aliases? Details are in
-   [ingestion.md](docs/ingestion.md#first-live-check-2026-12-20).
-2. **Extraction volume.** The free Groq plan allows 100 requests a day, shared with search, and the
-   sources publish 300 to 400 postings a day. Extract a fixed set, or use a paid plan?
-3. **Embedding model.** Keep the current one, or test further?
+**Open:** whether to extract more than these 200. New postings appear faster than the free plan can process them.
 
 ## Evaluation labels
 
@@ -50,8 +239,11 @@ Changes are compared with this and need a decision before they are adopted.
 | `search_labels.json` | 1,026 query and job pairs | AI assistant | 0 |
 | `search_labels_multilingual_extra.json` | 229 pairs, not graded blind | AI assistant | 0 |
 | `extraction_labels.json` | 5 postings | AI assistant | 0 |
+| `extraction_pilot_labels_ai.json` | 20 postings | AI assistant | 0 |
+| `extraction_pilot_labels_human.json` | Doesn't exist until the review is imported | Project owner | – |
+| `skill_mentions_classified.csv`, `skill_candidates.csv` | 487 names, 110 proposals | AI assistant | 0 |
+| `extraction_holdout.json` | 60 postings, no labels yet | – | – |
 | `query_understanding_cases.json` | 8 queries | AI assistant | 0 |
 
 Until a human reviews a sample, scores compare methods with each other and aren't
-evidence of real-world quality. Labels reviewed by a human should go in a separate file or
-carry a `human_reviewed` mark.
+evidence of real-world quality.

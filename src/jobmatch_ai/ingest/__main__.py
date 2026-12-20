@@ -3,6 +3,7 @@
   uv run python -m jobmatch_ai.ingest seed-skills        # load the skill vocabulary
   uv run python -m jobmatch_ai.ingest sync               # sync every source that's due
   uv run python -m jobmatch_ai.ingest sync --source jobicy --force --no-llm
+  uv run python -m jobmatch_ai.ingest rebuild            # re-apply changed rules, offline
 
 Scheduling: this is a plain command, run on a schedule by cron (locally)
 or by the host's cron-job feature in production (Phase 8). Each source's
@@ -23,10 +24,17 @@ from sqlalchemy.orm import Session
 
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.session import get_engine
+from jobmatch_ai.evals.backfill import held_out
 from jobmatch_ai.ingest.connectors import all_connectors
 from jobmatch_ai.ingest.http import make_http_client
 from jobmatch_ai.ingest.skills import sync_vocabulary
-from jobmatch_ai.ingest.sync import SyncDeps, SyncOptions, backfill_extractions, sync_all
+from jobmatch_ai.ingest.sync import (
+    SyncDeps,
+    SyncOptions,
+    backfill_extractions,
+    rebuild_jobs,
+    sync_all,
+)
 from jobmatch_ai.llm.factory import make_embedder, make_llm
 from jobmatch_ai.logging_config import configure_logging
 
@@ -48,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
     extract.add_argument("--max-per-source", type=int, default=50)
     extract.add_argument("--source", action="append", help="only this source (repeatable)")
     extract.add_argument("--token-budget", type=int, help="stop after using this many LLM tokens")
+    commands.add_parser(
+        "rebuild", help="recompute job fields from stored records after a rule change (offline)"
+    )
     args = parser.parse_args(argv)
 
     settings = get_settings()
@@ -60,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
             logger.info("skill vocabulary loaded", extra={"skills": count})
             return 0
 
+        if args.command == "rebuild":
+            logger.info("jobs rebuilt", extra={"changed": rebuild_jobs(session)})
+            return 0
+
         if args.command == "extract":
             llm = make_llm(settings)
             if llm is None:
@@ -70,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.max_per_source,
                 sources=args.source,
                 token_budget=args.token_budget,
+                do_not_extract=held_out(),
             )
             logger.info(
                 "extraction backfill finished",
@@ -101,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
                 force=args.force,
                 max_extractions_per_source=args.max_extractions,
                 max_age_days=settings.job_max_age_days,
+                do_not_extract=held_out(),
             )
             report = sync_all(session, connectors, deps, options)
 

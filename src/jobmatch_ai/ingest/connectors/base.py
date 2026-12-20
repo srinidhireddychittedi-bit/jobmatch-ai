@@ -6,6 +6,7 @@ keeps connectors small and testable with a recorded response and no DB.
 """
 
 import logging
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -90,14 +91,19 @@ _EMPLOYMENT_KEYWORDS = [
     ("part_time", ("part", "teilzeit", "werkstudent", "student", "mini")),
     ("contract", ("contract", "freelance", "freelancer", "contractor")),
     ("temporary", ("temporary", "befristet", "fixed-term", "fixed term")),
-    ("full_time", ("full", "vollzeit", "permanent", "unbefristet", "cdi")),
+    ("full_time", ("full", "vollzeit")),
 ]
+# How long a contract lasts, not how many hours: it must not match "befristet" or "contract".
+_PERMANENT = re.compile(
+    r"\(?unbefristet\w*(?: arbeitsvertrag)?\)?|(?:indefinite|permanent) (?:contract|employment)"
+)
 
 
 def map_employment_type(values: list[str]) -> str | None:
     """['Full-Time (English)'] -> 'full_time'. First matching rule wins, so a
-    posting listing both 'Internship' and 'Full time' counts as an internship."""
-    lowered = " | ".join(values).lower()
+    posting listing both 'Internship' and 'Full time' counts as an internship.
+    A permanent contract alone says nothing about full or part time."""
+    lowered = _PERMANENT.sub("", " | ".join(values).lower())
     for employment_type, keywords in _EMPLOYMENT_KEYWORDS:
         if any(k in lowered for k in keywords):
             return employment_type

@@ -181,7 +181,8 @@ def to_markdown(report: dict[str, Any]) -> str:
     lines = [
         f"# Search relevance eval: {report['generated_at']}",
         "",
-        f"Commit `{report['commit']}`. Command: `python -m jobmatch_ai.evals.search_eval`. "
+        f"Commit `{report['commit']}`, dataset `{report['dataset_version']}`. "
+        "Command: `python -m jobmatch_ai.evals.search_eval`. "
         f"{report['n_queries']} queries, {report['n_judged']} judged (query, job) pairs, "
         f"{report['n_relevant_pairs']} of them relevant. Index: {report['active_jobs']} "
         "active jobs. "
@@ -260,6 +261,7 @@ def main() -> None:
     with Session(get_engine()) as session:
         body = evaluate(session, services)
         active = session.scalar(select(func.count()).select_from(Job).where(Job.status == "active"))
+        dataset = results.dataset_version(session)
         session.rollback()  # search() logs to query_log; an eval must not leave rows behind
     report = results.stamp(
         "search",
@@ -267,6 +269,7 @@ def main() -> None:
         n_judged=sum(len(v) for v in labels.values()),
         n_relevant_pairs=sum(1 for v in labels.values() for g in v.values() if g >= 1),
         active_jobs=active,
+        dataset_version=dataset,
         rerank_model=settings.rerank_model,
         embedding_model=settings.embedding_model,
         **body,

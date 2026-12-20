@@ -11,7 +11,7 @@ nothing has been trained.
 | 0 | Project setup, configuration, logging, health check | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Done. Extraction is checked live on 5 postings; the other 1,208 aren't extracted yet |
+| 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open, and only 50 of 1,213 postings are extracted so far |
 | 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
 | 4 | Résumé parsing, profiles, recommendations | Planned |
 | 5 | Tool-using agent | Planned |
@@ -20,7 +20,8 @@ nothing has been trained.
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
 
-Open decisions and experiments are listed in [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md).
+[PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) has the detailed phases, an audit against the original
+project, acceptance criteria and open decisions.
 
 ## Run it locally
 
@@ -57,6 +58,12 @@ See [docs/ingestion.md](docs/ingestion.md) for the sources' terms and the limits
 
 LLM extraction of skills and salaries needs a Groq key or a local Ollama model:
 see `.env.example`.
+
+Extracted facts must be backed by a quote from the posting; anything else stays unknown. In a
+pilot on 40 postings, with 20 labelled by an AI assistant and not yet reviewed by a human, this removed all
+9 values that the postings didn't state, and lost 3 correct ones. Precision was 0.96 and
+recall 0.79 for known skills. Some rules were fixed after seeing these postings, so expect less on new ones. See
+[the pilot](docs/ingestion.md#pilot-on-40-postings-2026-12-20).
 
 ## Search
 
@@ -107,9 +114,10 @@ src/jobmatch_ai/
     migrations/        Alembic migrations
   ingest/              source connectors, cleaning, extraction, sync job
   search/              retrieval, fusion, filters, query parsing, reranking
+  grounding.py         checks that extracted values are really in the text
   llm/                 LLM and embedding clients behind small interfaces
-  evals/               measures search quality and saves the results of real runs
-experiments/           small educational scripts
+  evals/               measures search and extraction, saves results, human review page
+experiments/           one-off comparisons and small educational scripts
 tests/                 unit tests, and database tests against real PostgreSQL
 docs/                  design documents, and a learning guide per phase
 ```

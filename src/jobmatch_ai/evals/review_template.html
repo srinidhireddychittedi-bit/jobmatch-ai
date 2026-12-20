@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Posting text is untrusted: no network access, and it is only ever set with textContent. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Extraction review</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px;
+           border-bottom: 1px solid #8886; }
+  header h1 { font-size: 16px; margin: 0 auto 0 0; }
+  main { display: grid; grid-template-columns: 3fr 2fr; height: calc(100vh - 64px); }
+  section { overflow: auto; padding: 16px; box-sizing: border-box; }
+  #text { white-space: pre-wrap; max-width: 75ch; overflow-wrap: anywhere; }
+  section + section { border-left: 1px solid #8886; }
+  label { display: block; margin: 0 0 12px; font-weight: 600; }
+  label small { font-weight: 400; }
+  select, input, textarea { display: block; width: 100%; box-sizing: border-box; font: inherit;
+                            font-weight: 400; margin-top: 2px; padding: 5px; }
+  textarea { resize: vertical; }
+  button { font: inherit; padding: 6px 14px; }
+  @media (max-width: 800px) { main { display: block; height: auto; }
+                              section + section { border: 0; border-top: 1px solid #8886; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="progress"></h1>
+  <button type="button" id="previous">Previous</button>
+  <button type="button" id="next">Next</button>
+  <button type="button" id="download">Download reviewed postings</button>
+</header>
+<main>
+  <section>
+    <h2 id="title"></h2>
+    <p id="about"></p>
+    <div id="text"></div>
+  </section>
+  <section>
+    <form id="form">
+      <p>Read the posting and fill in what it states. The first seven fields start empty so that the
+        model's answer can't influence you. The skill lists start with the model's answer, to save
+        typing: delete what is wrong and add what is missing.</p>
+      <details>
+        <summary>Rules for unclear cases</summary>
+        <ul>
+          <li>Enter only what the posting says. If you have to guess, choose "not stated".</li>
+          <li>If two people could reasonably disagree, choose "ambiguous". It isn't scored.</li>
+          <li>"(Senior)" in brackets or "mid or senior" names no single level: ambiguous.</li>
+          <li>A salary is the pay for this job, not a bonus, training budget or referral reward.
+            Leave the amounts empty if no pay is stated.</li>
+          <li>Skills are technologies, tools and professional skills. Leave out soft skills, spoken
+            languages, degrees, job titles and companies.</li>
+          <li>Tools named in the duties count as required, unless the posting calls them a plus.</li>
+          <li>A list of what the company uses isn't a requirement for the candidate.</li>
+          <li>If any one of several languages is enough, list them all as required.</li>
+        </ul>
+      </details>
+      <div id="fields"></div>
+      <label>Notes<textarea name="notes" rows="2"></textarea></label>
+      <p id="dropped"></p>
+      <button type="submit" id="done"></button>
+    </form>
+  </section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const postings = JSON.parse(document.getElementById("data").textContent).postings;
+const CHOOSE = "Choose…", NOT_STATED = "(not stated)", AMBIGUOUS = "(ambiguous, don't score)";
+const CHOICES = {
+  seniority: ["intern", "junior", "mid", "senior", "lead", "principal"],
+  remote_type: ["onsite", "hybrid", "remote"],
+  employment_type: ["full_time", "part_time", "contract", "internship", "temporary"],
+  salary_period: ["year", "month", "week", "day", "hour"],
+};
+const FIELDS = [
+  ["seniority", "Seniority", "A named level only. \"Manager\" and years of experience don't count."],
+  ["remote_type", "Place of work", "A city alone doesn't state one."],
+  ["employment_type", "Employment type", "\"Permanent\" doesn't mean full time."],
+  ["salary_min", "Salary from", "As written, without cents. No bonuses or budgets."],
+  ["salary_max", "Salary to", "The same number if only one is stated."],
+  ["salary_currency", "Currency", "Three letters, such as EUR."],
+  ["salary_period", "Salary per", ""],
+  ["required_skills", "Required skills", "One per line."],
+  ["nice_to_have_skills", "Nice-to-have skills", "One per line."],
+];
+const STORE = "jobmatch-extraction-review";
+const byId = (id) => document.getElementById(id);
+const form = byId("form");
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
+let position = 0;
+
+for (const [name, text, hint] of FIELDS) {
+  const label = document.createElement("label");
+  const small = document.createElement("small");
+  small.textContent = " " + hint;
+  let input;
+  if (CHOICES[name]) {
+    input = document.createElement("select");
+    input.required = true;
+    const choose = new Option(CHOOSE, "");
+    choose.disabled = true;
+    input.append(choose);
+    for (const value of [NOT_STATED, ...CHOICES[name], AMBIGUOUS]) input.append(new Option(value));
+  } else if (name.endsWith("_skills")) {
+    input = document.createElement("textarea");
+    input.rows = 8;
+  } else {
+    input = document.createElement("input");
+    if (name !== "salary_currency") { input.type = "number"; input.min = 0; input.step = 1; }
+    else { input.pattern = "[A-Za-z]{3}"; }
+  }
+  input.name = name;
+  label.append(text, small, input);
+  byId("fields").append(label);
+}
+
+const lines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+
+function read() {
+  const label = { skip: [], notes: form.elements.notes.value.trim() };
+  for (const [name] of FIELDS) {
+    const value = form.elements[name].value.trim();
+    if (CHOICES[name] && value === "") continue;  // not answered yet
+    if (name.endsWith("_skills")) label[name] = lines(value);
+    else if (value === AMBIGUOUS) { label[name] = null; label.skip.push(name); }
+    else if (value === "" || value === NOT_STATED) label[name] = null;
+    else if (name === "salary_min" || name === "salary_max") label[name] = Number(value);
+    else label[name] = name === "salary_currency" ? value.toUpperCase() : value;
+  }
+  return label;
+}
+
+function keep(reviewed) {
+  const key = postings[position].key;
+  saved[key] = { label: read(), reviewed: reviewed || Boolean(saved[key]?.reviewed) };
+  try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch {}
+}
+
+function show() {
+  const posting = postings[position];
+  const entry = saved[posting.key];
+  const label = entry ? entry.label : {
+    required_skills: posting.extracted.required_skills,
+    nice_to_have_skills: posting.extracted.nice_to_have_skills,
+  };
+  byId("title").textContent = posting.title;
+  byId("about").textContent =
+    [posting.company, posting.location, posting.url].filter(Boolean).join(" · ");
+  byId("text").textContent = posting.text;
+  for (const [name] of FIELDS) {
+    const value = label[name];
+    form.elements[name].value = Array.isArray(value) ? value.join("\n")
+      : label.skip?.includes(name) ? AMBIGUOUS
+      : value ?? (CHOICES[name] && name in label ? NOT_STATED : "");
+  }
+  form.elements.notes.value = label.notes || "";
+  const removed = posting.dropped.filter((text) => text.includes("_skills: "));
+  byId("dropped").textContent = removed.length
+    ? "Skills that the automatic check removed (add them if they are right): "
+      + removed.map((text) => text.split("_skills: ")[1]).join("; ") : "";
+  byId("done").textContent = entry?.reviewed ? "Reviewed. Save and go on" : "Mark as reviewed";
+  const count = postings.filter((p) => saved[p.key]?.reviewed).length;
+  byId("progress").textContent =
+    `Posting ${position + 1} of ${postings.length}, ${count} reviewed`;
+  byId("previous").disabled = position === 0;
+  byId("next").disabled = position === postings.length - 1;
+  byId("download").disabled = count === 0;
+}
+
+function go(step) {
+  position = Math.min(Math.max(position + step, 0), postings.length - 1);
+  show();
+  for (const section of document.querySelectorAll("section")) section.scrollTop = 0;
+}
+
+byId("previous").onclick = () => go(-1);
+byId("next").onclick = () => go(1);
+form.oninput = () => keep(false);
+form.onsubmit = (event) => { event.preventDefault(); keep(true); go(1); };
+byId("download").onclick = () => {
+  const labels = {};
+  for (const { key } of postings) if (saved[key]?.reviewed) labels[key] = saved[key].label;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ labels }, null, 1)]));
+  link.download = "extraction_review.json";
+  link.click();
+};
+show();
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@ from jobmatch_ai.ingest.text import (
     normalize_company_name,
     normalize_location,
     normalize_title,
-    seniority_from_title,
+    title_levels,
 )
 
 
@@ -50,18 +50,43 @@ def test_normalize_location() -> None:
 
 
 @pytest.mark.parametrize(
-    ("title", "expected"),
+    ("title", "levels"),
     [
-        ("Senior Python Engineer", "senior"),
-        ("Sr. Data Analyst", "senior"),
-        ("Staff Engineer", "lead"),
-        ("Junior Developer", "junior"),
-        ("Werkstudent Marketing", "intern"),
-        ("Backend Engineer", None),
+        ("Senior Python Engineer", {"senior"}),
+        ("Sr. Data Analyst", {"senior"}),
+        ("Junior Developer", {"junior"}),
+        ("Werkstudent Marketing", {"intern"}),
+        ("Stage Software Engineer - Paris", {"intern"}),
+        ("Backend Engineer", set()),
+        # "Manager" is an occupation, not a level.
+        ("Social Media Manager", set()),
+        ("Senior Product Manager", {"senior"}),
+        ("Junior Marketing Manager", {"junior"}),
+        ("Principal Product Manager", {"principal"}),
+        ("Account Director", set()),
+        # Leading people or setting technical direction.
+        ("Engineering Manager", {"lead"}),
+        ("Manager I, Engineering", {"lead"}),
+        ("Staff Engineer", {"lead"}),
+        ("Head of Sales", {"lead"}),
+        ("Teamleiter Vertrieb (m/w/d)", {"lead"}),
+        # One level written with two words: the higher one.
+        ("Senior Staff Software Engineer", {"lead"}),
+        ("Senior Director, Product", {"lead"}),
+        # Several levels: ambiguous.
+        ("(Senior) Consultant", {"mid", "senior"}),
+        ("Staff/Senior Data Engineer", {"lead", "senior"}),
+        ("Red Team Operator (junior - senior)", {"junior", "senior"}),
+        # Words that only look like a level.
+        ("Mid-Market Account Executive", set()),
+        ("Chief of Staff", set()),
+        ("Lead Generation Specialist", set()),
+        ("Early-Stage Investor", set()),
+        ("Internal Auditor", set()),
     ],
 )
-def test_seniority_from_title(title: str, expected: str | None) -> None:
-    assert seniority_from_title(title) == expected
+def test_title_levels(title: str, levels: set[str]) -> None:
+    assert title_levels(title) == levels
 
 
 def test_content_hash_ignores_key_order_but_not_values() -> None:

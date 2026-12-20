@@ -2,10 +2,10 @@
 
 Precedence for each field, highest first:
   1. What the source states explicitly (structured API fields).
-  2. What the LLM extracted from the text.
-  3. Cheap rules (e.g. "Senior" in the title).
-A source's structured data is more trustworthy than a model's reading of
-free text, and a model's reading is better than a keyword rule.
+  2. For seniority: a level named in the title ("Senior", "Staff").
+  3. What the LLM extracted, after checking it against the text (grounding).
+If none of them states a value, it stays unknown. A title that names several levels
+("(Senior) Consultant", "Staff/Senior Engineer") also means unknown.
 
 `build_job_values` is a pure function of (RawJob, extraction): the same
 inputs always give the same row. Re-running it is always safe.
@@ -17,11 +17,14 @@ from typing import Any
 
 from jobmatch_ai.ingest.connectors.base import RawJob, annualize
 from jobmatch_ai.ingest.extraction import JobExtraction
-from jobmatch_ai.ingest.text import content_hash, html_to_text, seniority_from_title
+from jobmatch_ai.ingest.text import content_hash, html_to_text, title_levels
 
 # Text used for embeddings. bge-small reads at most 512 tokens (~2,000 chars),
 # so the start of the posting (title, company, location, intro) is what counts.
 EMBEDDING_TEXT_CHARS = 2000
+
+# An amount without a stated period is read as yearly only from here up.
+MIN_YEARLY_SALARY = 10_000
 
 
 @dataclass
@@ -63,8 +66,7 @@ def build_job_values(raw: RawJob, extraction: JobExtraction | None) -> JobValues
     ex = extraction
     salary_min, salary_max, currency = raw.salary_min, raw.salary_max, raw.currency
     if salary_min is None and salary_max is None and ex is not None:
-        salary_min = annualize(ex.salary_min, ex.salary_period)
-        salary_max = annualize(ex.salary_max, ex.salary_period)
+        salary_min, salary_max = _yearly(ex)
         currency = ex.salary_currency if (salary_min or salary_max) else None
     if salary_min is not None and salary_max is not None and salary_min > salary_max:
         # A swapped range in the posting shouldn't break the CHECK constraint.
@@ -79,9 +81,7 @@ def build_job_values(raw: RawJob, extraction: JobExtraction | None) -> JobValues
         "expires_at": raw.expires_at,
         "remote_type": raw.remote_type or (ex.remote_type if ex else None),
         "employment_type": raw.employment_type or (ex.employment_type if ex else None),
-        "seniority": (
-            raw.seniority or (ex.seniority if ex else None) or seniority_from_title(raw.title)
-        ),
+        "seniority": raw.seniority or _seniority(raw.title, ex),
         "salary_min": salary_min,
         "salary_max": salary_max,
         "currency": currency,
@@ -93,6 +93,23 @@ def build_job_values(raw: RawJob, extraction: JobExtraction | None) -> JobValues
     # Source tags are unlabelled, so they count as nice-to-have, never required.
     optional = (list(ex.nice_to_have_skills) if ex else []) + list(raw.tags)
     return JobValues(columns, required, optional)
+
+
+def _seniority(title: str, extraction: JobExtraction | None) -> str | None:
+    levels = title_levels(title)
+    if levels:
+        return next(iter(levels)) if len(levels) == 1 else None
+    return extraction.seniority if extraction else None
+
+
+def _yearly(extraction: JobExtraction) -> tuple[int | None, int | None]:
+    low, high = extraction.salary_min, extraction.salary_max
+    if extraction.salary_period is None and max(low or 0, high or 0) < MIN_YEARLY_SALARY:
+        return None, None  # "25 EUR" with no period: not a yearly salary
+    return (
+        annualize(low, extraction.salary_period),
+        annualize(high, extraction.salary_period),
+    )
 
 
 def embedding_text(title: str, company: str, location: str | None, description: str) -> str:

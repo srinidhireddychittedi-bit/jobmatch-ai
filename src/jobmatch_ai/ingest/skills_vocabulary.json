@@ -269,7 +269,8 @@
    "rest",
    "restful",
    "rest apis",
-   "restful apis"
+   "restful apis",
+   "restful api"
   ]
  },
  {
@@ -342,7 +343,10 @@
   "aliases": [
    "cicd",
    "ci cd",
-   "continuous integration"
+   "continuous integration",
+   "continuous delivery",
+   "continuous integration/continuous delivery",
+   "continuous integration/continuous deployment"
   ]
  },
  {
@@ -442,7 +446,8 @@
  {
   "name": "machine learning",
   "aliases": [
-   "ml"
+   "ml",
+   "maschinelles lernen"
   ]
  },
  {
@@ -465,7 +470,8 @@
   "name": "llm",
   "aliases": [
    "llms",
-   "large language models"
+   "large language models",
+   "large language model"
   ]
  },
  {
@@ -489,7 +495,8 @@
  {
   "name": "data analysis",
   "aliases": [
-   "data analytics"
+   "data analytics",
+   "datenanalyse"
   ]
  },
  {
@@ -544,7 +551,9 @@
   "name": "security",
   "aliases": [
    "cybersecurity",
-   "information security"
+   "information security",
+   "it security",
+   "it-sicherheit"
   ]
  },
  {
@@ -557,7 +566,8 @@
   "name": "testing",
   "aliases": [
    "unit testing",
-   "automated testing"
+   "automated testing",
+   "test automation"
   ]
  },
  {
@@ -606,11 +616,18 @@
  },
  {
   "name": "product management",
-  "aliases": []
+  "aliases": [
+   "technical product management",
+   "produktmanagement"
+  ]
  },
  {
   "name": "project management",
-  "aliases": []
+  "aliases": [
+   "technical project management",
+   "it project management",
+   "projektmanagement"
+  ]
  },
  {
   "name": "seo",
@@ -635,7 +652,9 @@
  {
   "name": "customer support",
   "aliases": [
-   "customer service"
+   "customer service",
+   "kundenservice",
+   "kundensupport"
   ]
  }
 ]
