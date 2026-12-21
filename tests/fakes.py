@@ -16,7 +16,7 @@ import httpx
 
 from jobmatch_ai.ingest.connectors.base import Connector, FetchResult, RawJob
 from jobmatch_ai.ingest.http import SourceFetchError
-from jobmatch_ai.llm.base import LLMError, LLMResponse, Message, Usage
+from jobmatch_ai.llm.base import ChatTurn, LLMError, LLMResponse, Message, ToolCall, Usage
 
 
 class FakeLLM:
@@ -49,6 +49,49 @@ class FakeLLM:
             raise item
         content = item if isinstance(item, str) else json.dumps(item)
         return LLMResponse(content=content, usage=Usage(100, 20), model=self.model)
+
+
+class FakeChat(FakeLLM):
+    """A FakeLLM that also calls tools. Script items: text (the answer), `call(...)` (a tool
+    call), an Exception (raised), or a function of the messages returning one of those.
+    Every request is recorded in `chats`."""
+
+    def __init__(self, script: Sequence[Any] = (), default: Any = None):
+        super().__init__(script, default)
+        self.chats: list[dict[str, Any]] = []
+
+    def chat(
+        self,
+        messages: list[Message],
+        tools: list[dict[str, Any]],
+        *,
+        tool_choice: str = "auto",
+        max_tokens: int | None = None,
+        timeout: float | None = None,
+    ) -> ChatTurn:
+        self.chats.append(
+            {"messages": [dict(m) for m in messages], "tool_choice": tool_choice,
+             "tools": [t["function"]["name"] for t in tools], "timeout": timeout}
+        )  # fmt: skip
+        item = self.script.pop(0) if self.script else self.default
+        if callable(item) and not isinstance(item, Exception):
+            item = item(messages)
+        if item is None:
+            raise LLMError("FakeChat: nothing scripted")
+        if isinstance(item, Exception):
+            raise item
+        if isinstance(item, ChatTurn):
+            return item
+        return ChatTurn(str(item), [], Usage(100, 20), self.model)
+
+
+_call_ids = iter(range(1, 1_000_000))
+
+
+def call(name: str, **arguments: Any) -> ChatTurn:
+    """A model reply that calls one tool."""
+    tool_call = ToolCall(f"call-{next(_call_ids)}", name, json.dumps(arguments))
+    return ChatTurn("", [tool_call], Usage(100, 20), "fake-model")
 
 
 def extraction_json(**overrides: Any) -> dict[str, Any]:

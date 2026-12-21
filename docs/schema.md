@@ -139,7 +139,10 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
   and the data for cost tracking. Indexed on `(session_id, id)` to load a
   conversation in order.
 - `agent_sessions.summary` holds the rolling summary of older messages
-  (short-term memory) so prompts stay small.
+  (short-term memory) so prompts stay small; `summarized_until_id` is the last
+  message it covers. `busy_until` allows one turn per session at a time.
+- `agent_messages.client_message_id` with `UNIQUE (session_id, client_message_id)`:
+  a retried request returns the stored reply instead of running again.
 - `agent_memories` is long-term memory (`preference` / `fact`) with an
   embedding for relevance retrieval. **No vector index here on purpose:**
   retrieval always filters to one user first (`WHERE user_id = ?`, indexed),

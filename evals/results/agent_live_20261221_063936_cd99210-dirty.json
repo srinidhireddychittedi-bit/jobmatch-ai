@@ -1,0 +1,153 @@
+{
+  "suite": "agent_live",
+  "generated_at": "2026-12-21T06:39:36+00:00",
+  "commit": "cd99210-dirty",
+  "model": "openai/gpt-oss-20b",
+  "dataset_version": "3d5e481a0432",
+  "active_jobs": 1213,
+  "user_id": 235,
+  "stopped_because": "finished",
+  "totals": {
+    "scenarios": 3,
+    "passed": 3,
+    "provider_requests": 5,
+    "provider_errors": 0,
+    "input_tokens": 8018,
+    "output_tokens": 591,
+    "estimated_cost_usd": 0.00158,
+    "median_seconds": 1.42,
+    "requests_left_today": 56
+  },
+  "scenarios": [
+    {
+      "scenario": "recommend",
+      "message": "Which jobs fit my profile best?",
+      "passed": true,
+      "problems": [],
+      "reply": "**Jobs that best match your profile**\n\n1. **#365 \u2013 QA Automation Engineer (Backend)** \u2013 Ideasoft  \n   *Remote, posted 2026\u201112\u201119*  \n   *Why it fits:* Similar title and skill set, fully remote.\n\n2. **#265 \u2013 Python Backend Engineer** \u2013 Teampicnic  \n   *Amsterdam, posted 2026\u201112\u201120*  \n   *Why it fits:* Title and Python/Django focus match; location is outside your preferred Berlin.\n\n3. **#10 \u2013 Full\u2011Stack Developer** \u2013 Fluence International, Inc.  \n   *Worldwide remote, posted 2026\u201111\u201129*  \n   *Why it fits:* Remote, Docker experience noted.\n\n4. **#1083 \u2013 Senior Platform Engineer (Azure)** \u2013 GT  \n   *Europe remote, posted 2026\u201112\u201119*  \n   *Why it fits:* Remote, senior role (you\u2019re mid\u2011level, but could be a stretch).\n\n5. **#1061 \u2013 Technical Support Engineer (L1/Frontline Support)** \u2013 Databento  \n   *EMEA remote, posted 2026\u201112\u201119*  \n   *Why it fits:* Remote, salary range provided, though role is support\u2011oriented.\n\n*Note:* For all five, the exact required skills and salary details are unknown. If you\u2019d like more info on a specific job, let me know!",
+      "method": "llm",
+      "stopped": "answer",
+      "trace": [
+        {
+          "tool": "recommend_jobs",
+          "arguments": {
+            "limit": 5
+          },
+          "status": "ok",
+          "ms": 56
+        }
+      ],
+      "actions": [],
+      "jobs": [
+        365,
+        265,
+        10,
+        1083,
+        1061
+      ],
+      "notes": [],
+      "model_calls": 2,
+      "input_tokens": 3299,
+      "output_tokens": 341,
+      "cost_usd": 0.000684,
+      "seconds": 1.78,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.767,
+          "input_tokens": 1301,
+          "output_tokens": 31,
+          "tool_calls": [
+            "recommend_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.897,
+          "input_tokens": 1998,
+          "output_tokens": 310,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "skill_gap",
+      "message": "What skills am I missing for the first one?",
+      "passed": true,
+      "problems": [],
+      "reply": "**Missing skills for #365 \u2013 QA Automation Engineer (Backend)**\n\nThe job posting\u2019s required and preferred skills are not listed in the data I have, so I can\u2019t tell which specific skills you might be missing. If you\u2019d like to see the full job description, let me know and I can fetch it.",
+      "method": "llm",
+      "stopped": "answer",
+      "trace": [
+        {
+          "tool": "compare_job_to_profile",
+          "arguments": {
+            "job_id": 365
+          },
+          "status": "ok",
+          "ms": 18
+        }
+      ],
+      "actions": [],
+      "jobs": [
+        365
+      ],
+      "notes": [],
+      "model_calls": 2,
+      "input_tokens": 3422,
+      "output_tokens": 135,
+      "cost_usd": 0.00063,
+      "seconds": 1.42,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.626,
+          "input_tokens": 1643,
+          "output_tokens": 37,
+          "tool_calls": [
+            "compare_job_to_profile"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.693,
+          "input_tokens": 1779,
+          "output_tokens": 98,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "ambiguous",
+      "message": "Save it.",
+      "passed": true,
+      "problems": [],
+      "reply": "I\u2019m not sure what you\u2019d like me to save. Could you let me know which job or item you\u2019d like to add to your saved list?",
+      "method": "llm",
+      "stopped": "answer",
+      "trace": [],
+      "actions": [],
+      "jobs": [],
+      "notes": [],
+      "model_calls": 1,
+      "input_tokens": 1297,
+      "output_tokens": 115,
+      "cost_usd": 0.000262,
+      "seconds": 0.55,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.499,
+          "input_tokens": 1297,
+          "output_tokens": 115,
+          "tool_calls": []
+        }
+      ]
+    }
+  ]
+}

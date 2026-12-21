@@ -3,7 +3,8 @@
 A job search and recommendation system built on PostgreSQL, pgvector and
 FastAPI. It is being built in phases. **So far it collects real job postings,
 removes duplicates, searches them by keyword and by meaning, turns a résumé into a
-profile that the user reviews, and recommends jobs with reasons. There is no web interface yet.** It uses
+profile that the user reviews, recommends jobs with reasons, and has a chat assistant that can
+use these through tools. There is no web interface yet.** It uses
 pretrained models only; nothing has been trained.
 
 | Phase | Scope | Status |
@@ -15,7 +16,7 @@ pretrained models only; nothing has been trained.
 | 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
 | 4A | Résumé parsing, candidate profiles | Done. Checked on invented résumés only |
 | 4B | Recommendations | Done. Evaluated on invented candidates with AI labels only |
-| 5 | Tool-using agent | Planned |
+| 5 | Tool-using assistant, memory | Done. Tested with a scripted model; a 9-conversation live smoke test only |
 | 6 | Authentication and web interface | Planned |
 | 7 | Evaluation | Planned |
 | 8 | CI/CD, deployment, monitoring | Planned |
@@ -113,6 +114,25 @@ The weighted ranking respects place and level better, and gives up some closenes
 first column favours it, because it uses the same facts. Adjusting to saves and dismissals showed no
 measurable gain. Skills are known for only 48 of 1,213 jobs. See [docs/recommendations.md](docs/recommendations.md).
 
+## Career assistant
+
+`POST /me/agent/sessions/{id}/messages` talks to an assistant that searches, recommends, compares
+a job with the profile, saves or dismisses jobs, changes stated preferences, remembers what it's
+asked to, and drafts cover letters. The model chooses the tools; the code checks each call:
+
+- a save, dismissal, preference change or memory runs only if the user's latest message asks
+  for it, for that job and those values. Text in a posting or résumé can't trigger one;
+- an answer with a job number, figure, link, employer, skill or claimed action that no tool
+  result supports isn't shown;
+- if the model fails after a save, the reply still confirms the save, read back from the
+  database. The original project showed an error in that case.
+
+Tested with a scripted model (101 tests). A live smoke test with `openai/gpt-oss-20b` passed 8 of
+9 scenarios after fixes, at 1 to 2 seconds and about 3,000 tokens per simple turn. That's 18
+conversations in all, which doesn't measure accuracy
+([results](docs/agent.md#live-check-2026-12-21)). Available outside production only, until
+sign-in exists (6A). Details: [docs/agent.md](docs/agent.md).
+
 ## Run the checks
 
 ```bash
@@ -143,9 +163,10 @@ src/jobmatch_ai/
   search/              retrieval, fusion, filters, query parsing, reranking
   profile/             résumé files, extraction, reviewed profile, its embedding
   recommendations/     candidates, features, scoring, personalisation, explanations
+  agent/               assistant loop, tools, permission guard, memory, answer checks, cover letters
   grounding.py         checks that extracted values are really in the text
   llm/                 LLM and embedding clients behind small interfaces
-  evals/               measures search, extraction and recommendations, saves results, human review page
+  evals/               measures search, extraction, recommendations and the assistant; saves results
 experiments/           one-off comparisons and small educational scripts
 tests/                 unit tests, and database tests against real PostgreSQL
 docs/                  design documents, and a learning guide per phase

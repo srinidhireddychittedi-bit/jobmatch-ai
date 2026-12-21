@@ -85,6 +85,10 @@ class Settings(BaseSettings):
             raise ValueError("weights must not be negative, and one must be above 0")
         return {name: weights.get(name, 0.0) / total for name in DEFAULT_WEIGHTS}
 
+    # --- Career assistant ----------------------------------------------------------
+    # The model that chooses tools and writes answers. Empty = extraction_model.
+    agent_model: str = ""
+
     # --- Ingestion -------------------------------------------------------------
     # Jobs without an explicit expiry are expired this many days after posting.
     job_max_age_days: int = 60

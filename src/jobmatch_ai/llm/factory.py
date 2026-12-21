@@ -3,7 +3,7 @@
 import logging
 
 from jobmatch_ai.config import Settings
-from jobmatch_ai.llm.base import LLMClient
+from jobmatch_ai.llm.base import ChatClient
 from jobmatch_ai.llm.embeddings import Embedder, FastEmbedEmbedder
 from jobmatch_ai.llm.groq_client import GroqClient
 from jobmatch_ai.llm.ollama_client import OllamaClient
@@ -18,7 +18,7 @@ def make_llm(
     *,
     timeout: float | None = None,
     max_retries: int | None = None,
-) -> LLMClient | None:
+) -> ChatClient | None:
     """Return an LLM client, or None if no LLM is configured.
 
     Returning None (instead of raising) lets callers degrade gracefully:

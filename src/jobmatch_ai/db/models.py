@@ -467,6 +467,11 @@ class AgentSession(Base):
     title: Mapped[str | None] = mapped_column(Text)
     # Rolling summary of older messages, so the prompt stays short (Phase 5).
     summary: Mapped[str | None] = mapped_column(Text)
+    # The last message folded into the summary; later ones are sent as they are.
+    summarized_until_id: Mapped[int | None] = mapped_column(BigInteger)
+    # Set while a turn runs, so that a second message can't run at the same time. A time,
+    # not a flag: if the process dies, the session is free again when it passes.
+    busy_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 
@@ -491,10 +496,14 @@ class AgentMessage(Base):
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)
     latency_ms: Mapped[int | None] = mapped_column(Integer)
+    # Sent by the client with a user message. Sending the same id again returns the stored
+    # reply instead of running the turn twice (and writing twice).
+    client_message_id: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at_column()
 
     __table_args__ = (
         one_of("role", MESSAGE_ROLES),
+        UniqueConstraint("session_id", "client_message_id"),
         # Load a conversation in order: WHERE session_id = ? ORDER BY id.
         Index("ix_agent_messages_session_id_id", "session_id", "id"),
     )

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import User
 from jobmatch_ai.db.session import get_session
-from jobmatch_ai.llm.base import LLMClient
+from jobmatch_ai.llm.base import ChatClient, LLMClient
 from jobmatch_ai.llm.embeddings import Embedder
 from jobmatch_ai.llm.factory import make_embedder, make_llm, make_reranker
 from jobmatch_ai.search.service import SearchServices
@@ -64,6 +64,16 @@ def get_resume_llm() -> LLMClient | None:
 
 
 ResumeLLM = Annotated[LLMClient | None, Depends(get_resume_llm)]
+
+
+@lru_cache
+def get_agent_llm() -> ChatClient | None:
+    """No retries in the client: the agent loop retries itself, within its own time limit."""
+    settings = get_settings()
+    return make_llm(settings, model=settings.agent_model or None, timeout=25, max_retries=0)
+
+
+AgentLLM = Annotated[ChatClient | None, Depends(get_agent_llm)]
 
 LOCAL_USER_EMAIL = "local-user@jobmatch.invalid"
 

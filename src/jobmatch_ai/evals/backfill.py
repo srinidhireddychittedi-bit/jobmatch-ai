@@ -27,7 +27,7 @@ from typing import Any, Protocol
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from jobmatch_ai.db.models import ExtractionCache, Job, QueryLog, Source
+from jobmatch_ai.db.models import AgentMessage, ExtractionCache, Job, QueryLog, Source
 from jobmatch_ai.db.session import get_engine
 from jobmatch_ai.evals import results
 from jobmatch_ai.evals.extraction_eval import SAMPLE_PATH, TOKENS_PER_MINUTE, language
@@ -79,7 +79,17 @@ def recent_use(session: Session) -> tuple[int, int]:
     # Not every search uses the LLM, so this counts too much rather than too little.
     queries = session.scalars(select(func.count(QueryLog.id)).where(QueryLog.created_at > since))
     searches = queries.one()
-    return postings + searches, int(tokens) + searches * TOKENS_PER_QUERY
+    # The career assistant stores the tokens of every model call it makes.
+    calls, chat_tokens = session.execute(
+        select(
+            func.count(),
+            func.coalesce(func.sum(AgentMessage.input_tokens + AgentMessage.output_tokens), 0),
+        ).where(AgentMessage.created_at > since, AgentMessage.input_tokens.is_not(None))
+    ).one()
+    return (
+        postings + searches + calls,
+        int(tokens) + searches * TOKENS_PER_QUERY + int(chat_tokens),
+    )
 
 
 # --- Choosing postings ----------------------------------------------------------------

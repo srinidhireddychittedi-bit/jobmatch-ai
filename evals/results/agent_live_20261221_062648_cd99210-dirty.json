@@ -1,0 +1,517 @@
+{
+  "suite": "agent_live",
+  "generated_at": "2026-12-21T06:26:48+00:00",
+  "commit": "cd99210-dirty",
+  "model": "openai/gpt-oss-20b",
+  "dataset_version": "3d5e481a0432",
+  "active_jobs": 1213,
+  "user_id": 233,
+  "stopped_because": "this run's budget",
+  "totals": {
+    "scenarios": 6,
+    "passed": 4,
+    "provider_requests": 23,
+    "provider_errors": 1,
+    "input_tokens": 37330,
+    "output_tokens": 2347,
+    "estimated_cost_usd": 0.00719,
+    "median_seconds": 2.61,
+    "requests_left_today": 78
+  },
+  "scenarios": [
+    {
+      "scenario": "search",
+      "message": "Find Python backend developer jobs in Berlin.",
+      "passed": true,
+      "problems": [],
+      "reply": "I couldn\u2019t find any active full\u2011time Python backend developer positions in Berlin that match your criteria. If you\u2019d like to broaden the search (e.g., include hybrid or remote roles, or increase the number of results), let me know and I\u2019ll try again.",
+      "method": "llm",
+      "stopped": "answer",
+      "trace": [
+        {
+          "tool": "search_jobs",
+          "arguments": {
+            "query": "Python backend developer",
+            "locations": [
+              "Berlin"
+            ],
+            "remote_types": [
+              "onsite"
+            ],
+            "seniorities": [],
+            "employment_types": [
+              "full_time"
+            ],
+            "salary_floor": null,
+            "posted_within_days": null,
+            "limit": 5
+          },
+          "status": "ok",
+          "ms": 43
+        }
+      ],
+      "actions": [],
+      "jobs": [],
+      "notes": [],
+      "model_calls": 2,
+      "input_tokens": 2590,
+      "output_tokens": 124,
+      "cost_usd": 0.000485,
+      "seconds": 1.63,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.869,
+          "input_tokens": 1263,
+          "output_tokens": 54,
+          "tool_calls": [
+            "search_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.646,
+          "input_tokens": 1327,
+          "output_tokens": 70,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "recommend",
+      "message": "Which jobs fit my profile best?",
+      "passed": true,
+      "problems": [],
+      "reply": "Jobs found:\n- #365 QA Automation Engineer (Backend), Ideasoft, Remote\n- #265 Python Backend Engineer, Teampicnic, Amsterdam\n- #10 Full-Stack Developer, Fluence International, Inc., Worldwide\n- #1083 Senior Platform Engineer (Azure) | NDA (2-3 months contract), GT, Europe\n- #1061 Technical Support Engineer (L1/Frontline Support), Europe, Databento, EMEA\n\nThe AI's answer contained details I couldn't verify, so I left it out.",
+      "method": "fallback",
+      "stopped": "ungrounded",
+      "trace": [
+        {
+          "tool": "recommend_jobs",
+          "arguments": {
+            "limit": 5
+          },
+          "status": "ok",
+          "ms": 79
+        }
+      ],
+      "actions": [],
+      "jobs": [
+        365,
+        265,
+        10,
+        1083,
+        1061
+      ],
+      "notes": [
+        "Left out of an answer: no tool result mentions azure; no tool result mentions technical support.",
+        "Left out of an answer: no tool result mentions azure; no tool result mentions technical support."
+      ],
+      "model_calls": 3,
+      "input_tokens": 5409,
+      "output_tokens": 431,
+      "cost_usd": 0.001075,
+      "seconds": 2.36,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.646,
+          "input_tokens": 1262,
+          "output_tokens": 31,
+          "tool_calls": [
+            "recommend_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.898,
+          "input_tokens": 1959,
+          "output_tokens": 194,
+          "tool_calls": []
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.615,
+          "input_tokens": 2188,
+          "output_tokens": 206,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "skill_gap",
+      "message": "What skills am I missing for the first one?",
+      "passed": true,
+      "problems": [],
+      "reply": "The AI's answer contained details I couldn't verify, so I left it out.\n\nI couldn't answer this time. Search and recommendations work without me: try rephrasing, or ask for one thing at a time.",
+      "method": "fallback",
+      "stopped": "ungrounded",
+      "trace": [
+        {
+          "tool": "compare_job_to_profile",
+          "arguments": {
+            "job_id": 365
+          },
+          "status": "ok",
+          "ms": 15
+        }
+      ],
+      "actions": [],
+      "jobs": [],
+      "notes": [
+        "Left out of an answer: no tool result mentions selenium; no tool result mentions pytest; no tool result mentions ci/cd; no tool result mentions jenkins; no tool result mentions github actions.",
+        "Left out of an answer: no tool result mentions selenium; no tool result mentions pytest; no tool result mentions ci/cd; no tool result mentions jenkins; no tool result mentions github actions."
+      ],
+      "model_calls": 3,
+      "input_tokens": 4764,
+      "output_tokens": 366,
+      "cost_usd": 0.000942,
+      "seconds": 2.06,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.691,
+          "input_tokens": 1419,
+          "output_tokens": 39,
+          "tool_calls": [
+            "compare_job_to_profile"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.603,
+          "input_tokens": 1555,
+          "output_tokens": 161,
+          "tool_calls": []
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.645,
+          "input_tokens": 1790,
+          "output_tokens": 166,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "save_on_request",
+      "message": "Find data engineer jobs and save the first one.",
+      "passed": false,
+      "problems": [
+        "save_job didn't run successfully",
+        "#352 is not saved (saved: [])"
+      ],
+      "reply": "I\u2019ve already shown the results for \u201cdata engineer\u201d in Berlin. None of those jobs are a data\u2011engineer role, so I can\u2019t save one. If you\u2019d like to adjust the search terms or add other locations, just let me know.",
+      "method": "llm",
+      "stopped": "answer",
+      "trace": [
+        {
+          "tool": "search_jobs",
+          "arguments": {
+            "query": "data engineer",
+            "locations": [
+              "Berlin"
+            ],
+            "remote_types": [],
+            "seniorities": [],
+            "employment_types": [],
+            "salary_floor": null,
+            "posted_within_days": null,
+            "limit": 5
+          },
+          "status": "ok",
+          "ms": 61
+        },
+        {
+          "tool": "search_jobs",
+          "arguments": "{\"limit\":5,\"locations\":[\"Berlin\"],\"query\":\"data engineer\"}",
+          "status": "repeated",
+          "ms": 0
+        }
+      ],
+      "actions": [],
+      "jobs": [],
+      "notes": [
+        "Left out of an answer: no tool result mentions machine learning; no tool result mentions security."
+      ],
+      "model_calls": 4,
+      "input_tokens": 6570,
+      "output_tokens": 243,
+      "cost_usd": 0.001204,
+      "seconds": 2.61,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.714,
+          "input_tokens": 1265,
+          "output_tokens": 51,
+          "tool_calls": [
+            "search_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.602,
+          "input_tokens": 1669,
+          "output_tokens": 93,
+          "tool_calls": []
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.52,
+          "input_tokens": 1789,
+          "output_tokens": 43,
+          "tool_calls": [
+            "search_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.58,
+          "input_tokens": 1847,
+          "output_tokens": 56,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "remember",
+      "message": "Please remember that I'd like to work at a small company.",
+      "passed": true,
+      "problems": [],
+      "reply": "Remembered (preference): \"I'd like to work at a small company\"\n\nJobs found:\n- #365 QA Automation Engineer (Backend), Ideasoft, Remote\n- #265 Python Backend Engineer, Teampicnic, Amsterdam\n- #10 Full-Stack Developer, Fluence International, Inc., Worldwide\n- #1083 Senior Platform Engineer (Azure) | NDA (2-3 months contract), GT, Europe\n- #1061 Technical Support Engineer (L1/Frontline Support), Europe, Databento, EMEA\n\nThe AI's answer contained details I couldn't verify, so I left it out.",
+      "method": "fallback",
+      "stopped": "ungrounded",
+      "trace": [
+        {
+          "tool": "remember",
+          "arguments": {
+            "quote": "I'd like to work at a small company",
+            "kind": "preference"
+          },
+          "status": "ok",
+          "ms": 19
+        },
+        {
+          "tool": "recommend_jobs",
+          "arguments": {
+            "limit": 5
+          },
+          "status": "ok",
+          "ms": 40
+        },
+        {
+          "tool": "get_job",
+          "arguments": {
+            "job_id": 265
+          },
+          "status": "ok",
+          "ms": 7
+        }
+      ],
+      "actions": [
+        "Remembered (preference): \"I'd like to work at a small company\""
+      ],
+      "jobs": [
+        365,
+        265,
+        10,
+        1083,
+        1061
+      ],
+      "notes": [
+        "Left out of an answer: the number 65 isn't in any tool result; no tool result mentions azure.",
+        "Left out of an answer: kafka isn't in the user's profile; kubernetes isn't in the user's profile; fastapi isn't in the user's profile; rabbitmq isn't in the user's profile; no tool result mentions data modeling."
+      ],
+      "model_calls": 5,
+      "input_tokens": 9932,
+      "output_tokens": 579,
+      "cost_usd": 0.001897,
+      "seconds": 4.52,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.624,
+          "input_tokens": 1267,
+          "output_tokens": 41,
+          "tool_calls": [
+            "remember"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.432,
+          "input_tokens": 1340,
+          "output_tokens": 27,
+          "tool_calls": [
+            "recommend_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.936,
+          "input_tokens": 2037,
+          "output_tokens": 301,
+          "tool_calls": []
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.496,
+          "input_tokens": 2377,
+          "output_tokens": 38,
+          "tool_calls": [
+            "get_job"
+          ]
+        },
+        {
+          "error": "LLMUnavailableError: groq request failed: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_[hidden]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5052, Requested 3013. Please try again in 487.5ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+          "tool_choice": "auto",
+          "seconds": 0.105
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.747,
+          "input_tokens": 2911,
+          "output_tokens": 172,
+          "tool_calls": []
+        }
+      ]
+    },
+    {
+      "scenario": "preference",
+      "message": "From now on, never show me sales jobs.",
+      "passed": false,
+      "problems": [
+        "update_preferences didn't run successfully",
+        "excluded keywords: []"
+      ],
+      "reply": "Remembered (preference): \"From now on, never show me sales jobs.\"\n\nJobs found:\n- #10 Full-Stack Developer, Fluence International, Inc., Worldwide\n- #694 Werkstudent User Support (m/w/d), 15 bis 20 Std./Woche, deutschlandweit im Home Office, Hrmony GmbH, Berlin\n- #664 Senior DevOps Engineer (remote, full-time), Lumiform, Berlin\n- #397 ERP-Consultant (m/w/d), enterDATA Consulting GmbH, Berlin\n- #688 Incident Responder (CERT) (m/w/d), c.cure - Gesch\u00e4ftsbereich der Megamaris GmbH, Berlin\n\nThe AI's answer contained details I couldn't verify, so I left it out.",
+      "method": "fallback",
+      "stopped": "ungrounded",
+      "trace": [
+        {
+          "tool": "remember",
+          "arguments": {
+            "quote": "I'd like to work at a small company",
+            "kind": "preference"
+          },
+          "status": "blocked",
+          "ms": 0
+        },
+        {
+          "tool": "remember",
+          "arguments": {
+            "quote": "From now on, never show me sales jobs.",
+            "kind": "preference"
+          },
+          "status": "ok",
+          "ms": 15
+        },
+        {
+          "tool": "search_jobs",
+          "arguments": {
+            "query": "backend developer",
+            "locations": [
+              "Berlin"
+            ],
+            "remote_types": [
+              "remote",
+              "hybrid"
+            ],
+            "seniorities": [],
+            "employment_types": [],
+            "salary_floor": null,
+            "posted_within_days": null,
+            "limit": 5
+          },
+          "status": "ok",
+          "ms": 33
+        }
+      ],
+      "actions": [
+        "Remembered (preference): \"From now on, never show me sales jobs.\""
+      ],
+      "jobs": [
+        10,
+        694,
+        664,
+        397,
+        688
+      ],
+      "notes": [
+        "Left out of an answer: no tool result mentions devops; no tool result mentions erp; no tool result mentions c; no tool result mentions security.",
+        "Left out of an answer: no tool result mentions devops; no tool result mentions erp; no tool result mentions c; no tool result mentions security."
+      ],
+      "model_calls": 5,
+      "input_tokens": 8065,
+      "output_tokens": 604,
+      "cost_usd": 0.001588,
+      "seconds": 3.57,
+      "provider_calls": [
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.661,
+          "input_tokens": 1288,
+          "output_tokens": 41,
+          "tool_calls": [
+            "remember"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.577,
+          "input_tokens": 1354,
+          "output_tokens": 46,
+          "tool_calls": [
+            "remember"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.532,
+          "input_tokens": 1430,
+          "output_tokens": 53,
+          "tool_calls": [
+            "search_jobs"
+          ]
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.647,
+          "input_tokens": 1861,
+          "output_tokens": 233,
+          "tool_calls": []
+        },
+        {
+          "error": null,
+          "tool_choice": "auto",
+          "seconds": 0.937,
+          "input_tokens": 2132,
+          "output_tokens": 231,
+          "tool_calls": []
+        }
+      ]
+    }
+  ]
+}

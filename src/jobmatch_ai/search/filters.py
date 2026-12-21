@@ -13,9 +13,9 @@ from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import ColumnElement, func, or_
+from sqlalchemy import ColumnElement, func, not_, or_, select
 
-from jobmatch_ai.db.models import Job
+from jobmatch_ai.db.models import Company, Job
 from jobmatch_ai.search.locations import location_regex
 
 RemoteType = Literal["onsite", "hybrid", "remote"]
@@ -39,6 +39,14 @@ class SearchFilters(BaseModel):
     # Excluding them all would hide most jobs, so by default they stay in.
     include_unknown_salary: bool = True
     posted_within_days: int | None = Field(default=None, ge=1, le=365)
+    # Never show jobs with these words in the title, text or company name.
+    exclude_keywords: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("exclude_keywords")
+    @classmethod
+    def _clean_keywords(cls, values: list[str]) -> list[str]:
+        words = [" ".join(value.replace("\x00", " ").split())[:50] for value in values]
+        return [word for word in words if word]
 
     @field_validator("locations")
     @classmethod
@@ -84,4 +92,17 @@ def filter_conditions(filters: SearchFilters, now: datetime) -> list[ColumnEleme
     if filters.posted_within_days is not None:
         conditions.append(Job.posted_at >= now - timedelta(days=filters.posted_within_days))
 
+    conditions += exclude_conditions(filters.exclude_keywords)
+    return conditions
+
+
+def exclude_conditions(words: list[str]) -> list[ColumnElement[bool]]:
+    """Leave out jobs that mention a word, as full-text search understands it ("fintech" also
+    excludes "FinTech"), or whose company name contains it."""
+    conditions: list[ColumnElement[bool]] = []
+    for word in words:
+        mentions = Job.search_vector.bool_op("@@")(func.phraseto_tsquery("english", word))
+        companies = select(Company.id).where(Company.name.icontains(word, autoescape=True))
+        conditions.append(not_(mentions))
+        conditions.append(or_(Job.company_id.is_(None), Job.company_id.not_in(companies)))
     return conditions

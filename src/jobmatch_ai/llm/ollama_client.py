@@ -2,15 +2,25 @@
 
 Docs: https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion
 The `format` field accepts a JSON Schema to constrain the output.
+Tool calling: https://docs.ollama.com/capabilities/tool-calling
 
 Plain httpx instead of another SDK: it's one POST request.
 """
 
+import json
 from typing import Any
 
 import httpx
 
-from jobmatch_ai.llm.base import LLMError, LLMResponse, LLMUnavailableError, Message, Usage
+from jobmatch_ai.llm.base import (
+    ChatTurn,
+    LLMError,
+    LLMResponse,
+    LLMUnavailableError,
+    Message,
+    ToolCall,
+    Usage,
+)
 
 
 class OllamaClient:
@@ -49,4 +59,63 @@ class OllamaClient:
             # Ollama reports token counts as prompt_eval_count / eval_count.
             usage=Usage(data.get("prompt_eval_count", 0), data.get("eval_count", 0)),
             model=data.get("model", self.model),
+        )
+
+    def chat(
+        self,
+        messages: list[Message],
+        tools: list[dict[str, Any]],
+        *,
+        tool_choice: str = "auto",
+        max_tokens: int | None = None,
+        timeout: float | None = None,
+    ) -> ChatTurn:
+        """Ollama differs from the OpenAI format in three ways: arguments are an object, not
+        JSON text; calls have no ids; a tool result names its tool in `tool_name`. Ollama has
+        no `tool_choice`, so "none" simply offers no tools."""
+        outgoing = []
+        for message in messages:
+            if message.get("tool_calls"):
+                sent = [
+                    {"function": {"name": c["function"]["name"],
+                                  "arguments": json.loads(c["function"]["arguments"] or "{}")}}
+                    for c in message["tool_calls"]
+                ]  # fmt: skip
+                message = {**message, "tool_calls": sent}
+            if message.get("role") == "tool":
+                message = {"role": "tool", "tool_name": message.get("name"),
+                           "content": message["content"]}  # fmt: skip
+            outgoing.append(message)
+        options: dict[str, Any] = {"temperature": 0}
+        if max_tokens is not None:
+            options["num_predict"] = max_tokens
+        body = {
+            "model": self.model,
+            "messages": outgoing,
+            "tools": tools if tool_choice != "none" else [],
+            "stream": False,
+            "options": options,
+        }
+        try:
+            response = self._client.post("/api/chat", json=body, timeout=timeout)
+            response.raise_for_status()
+            data = response.json()
+            reply = data["message"]
+            calls = [
+                ToolCall(
+                    id=f"call_{i}",
+                    name=str(c["function"]["name"]),
+                    arguments=json.dumps(c["function"].get("arguments") or {}),
+                )
+                for i, c in enumerate(reply.get("tool_calls") or [])
+            ]
+        except httpx.HTTPError as exc:
+            raise LLMUnavailableError(f"ollama request failed: {exc}") from exc
+        except (ValueError, KeyError, TypeError) as exc:
+            raise LLMError(f"unexpected ollama response: {response.text[:200]!r}") from exc
+        return ChatTurn(
+            reply.get("content") or "",
+            calls,
+            Usage(data.get("prompt_eval_count", 0), data.get("eval_count", 0)),
+            data.get("model", self.model),
         )

@@ -94,6 +94,17 @@ SENIORITY_CUES = {
     "principal": _cue(r"\bprincipal|distinguished"),
 }
 
+_NOT = r"(?:not|no|non|without|except|nicht|keine?n?|ohne|pas de|sans|geen|niet)"
+
+
+def asked_for(cue: re.Pattern[str], query: str) -> bool:
+    """The query has a word for this value that isn't negated ("not senior")."""
+    return any(
+        not re.search(rf"\b{_NOT}\W+(?:an?\W+)?$", query[: match.start()], re.IGNORECASE)
+        for match in cue.finditer(query)
+    )
+
+
 # --- Money ------------------------------------------------------------------------
 
 _DOLLARS = {"USD", "CAD", "AUD", "NZD", "SGD", "HKD", "MXN"}

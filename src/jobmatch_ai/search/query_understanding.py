@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from jobmatch_ai import grounding
+from jobmatch_ai.grounding import asked_for
 from jobmatch_ai.llm.base import LLMClient, LLMError, Usage
 from jobmatch_ai.llm.structured import StructuredOutputError, generate_structured
 from jobmatch_ai.search.filters import EmploymentType, RemoteType, SearchFilters, Seniority
@@ -161,7 +162,6 @@ _INSTRUCTION = re.compile(
     r"|search_text)\b",
     re.IGNORECASE,
 )
-_NOT = r"(?:not|no|non|without|except|nicht|keine?n?|ohne|pas de|sans|geen|niet)"
 _RECENT = re.compile(
     r"today|yesterday|24 ?h|week|month|days?\b|recent|latest|heute|gestern|woche|monat|tage", re.I
 )
@@ -181,14 +181,6 @@ def _no_filters(search_text: str) -> ParsedQuery:
         search_text=search_text, locations=[], remote_types=[], seniorities=[],
         employment_types=[], salary_floor=None, posted_within_days=None,
     )  # fmt: skip
-
-
-def _asked_for(cue: re.Pattern[str], query: str) -> bool:
-    """The query has a word for this value that isn't negated ("not senior")."""
-    return any(
-        not re.search(rf"\b{_NOT}\W+(?:an?\W+)?$", query[: match.start()], re.IGNORECASE)
-        for match in cue.finditer(query)
-    )
 
 
 _NOT_YEARLY = re.compile(
@@ -216,15 +208,13 @@ def keep_supported(parsed: ParsedQuery, query: str) -> ParsedQuery:
         update={
             "locations": [p for p in parsed.locations if grounding.contains(query_words, p)],
             "remote_types": [
-                v for v in parsed.remote_types if _asked_for(grounding.REMOTE_CUES[v], query)
+                v for v in parsed.remote_types if asked_for(grounding.REMOTE_CUES[v], query)
             ],
             "seniorities": [
-                v for v in parsed.seniorities if _asked_for(grounding.SENIORITY_CUES[v], query)
+                v for v in parsed.seniorities if asked_for(grounding.SENIORITY_CUES[v], query)
             ],
             "employment_types": [
-                v
-                for v in parsed.employment_types
-                if _asked_for(grounding.EMPLOYMENT_CUES[v], query)
+                v for v in parsed.employment_types if asked_for(grounding.EMPLOYMENT_CUES[v], query)
             ],
             "salary_floor": floor if floor and _salary_is_stated(query, floor) else None,
             "posted_within_days": days if days and _RECENT.search(query) else None,

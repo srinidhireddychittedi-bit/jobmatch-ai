@@ -17,6 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from jobmatch_ai import __version__
+from jobmatch_ai.api.agent import router as agent_router
 from jobmatch_ai.api.deps import DbSession
 from jobmatch_ai.api.middleware import request_id_middleware
 from jobmatch_ai.api.profile import router as profile_router
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     if settings.environment != "production":  # until there is sign-in (phase 6A)
         app.include_router(profile_router)
         app.include_router(recommendations_router)
+        app.include_router(agent_router)
 
     @app.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:

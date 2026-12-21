@@ -28,7 +28,7 @@ flowchart LR
 | Step | File | Notes |
 |---|---|---|
 | Query understanding | `query_understanding.py` | `"remote python backend jobs in Europe paying over 60k"` → text `"python backend"`, filters `remote`, `Europe`, `salary ≥ 60000`. |
-| Filters → SQL | `filters.py`, `locations.py` | SQLAlchemy expressions, so every value is a bound parameter. |
+| Filters → SQL | `filters.py`, `locations.py` | SQLAlchemy expressions, so every value is a bound parameter. `exclude_keywords` leaves out jobs whose text (full-text match, so "fintech" also matches "FinTech") or company name contains a word. |
 | Retrieval | `retrieval.py` | Full-text and vector, each with the filters inside its own SQL. |
 | Fusion | `retrieval.reciprocal_rank_fusion` | Uses ranks only, not raw scores. |
 | Rerank | `rerank.py` | Off by default (`"rerank": true` to enable). |

@@ -9,7 +9,7 @@ import httpx
 
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.ingest.extraction import input_hash
-from jobmatch_ai.llm.base import LLMResponse, Message
+from jobmatch_ai.llm.base import ChatTurn, LLMResponse, Message
 from jobmatch_ai.llm.groq_client import GroqClient
 
 LIMIT_HEADERS = "x-ratelimit-"
@@ -23,7 +23,7 @@ def redact(message: str) -> str:
 class RecordingLLM:
     """A GroqClient that also records every HTTP attempt, its time and the limit headers."""
 
-    def __init__(self, timeout: float, max_retries: int) -> None:
+    def __init__(self, timeout: float, max_retries: int, model: str | None = None) -> None:
         settings = get_settings()
         if settings.groq_api_key is None:
             raise SystemExit("JOBMATCH_GROQ_API_KEY is not set")
@@ -31,7 +31,11 @@ class RecordingLLM:
         self.http: list[dict[str, Any]] = []
         self.calls: list[dict[str, Any]] = []
         self._inner = GroqClient(
-            key, settings.extraction_model, timeout, max_retries, settings.llm_reasoning_effort
+            key,
+            model or settings.extraction_model,
+            timeout,
+            max_retries,
+            settings.llm_reasoning_effort,
         )
         self.model = self._inner.model
         self._inner._client = groq.Groq(
@@ -78,3 +82,29 @@ class RecordingLLM:
         call["output_tokens"] = response.usage.output_tokens
         call["messages_hash"] = input_hash(messages)
         return response
+
+    def chat(
+        self,
+        messages: list[Message],
+        tools: list[dict[str, Any]],
+        *,
+        tool_choice: str = "auto",
+        max_tokens: int | None = None,
+        timeout: float | None = None,
+    ) -> ChatTurn:
+        started = time.perf_counter()
+        call: dict[str, Any] = {"error": None, "tool_choice": tool_choice}
+        self.calls.append(call)
+        try:
+            turn = self._inner.chat(
+                messages, tools, tool_choice=tool_choice, max_tokens=max_tokens, timeout=timeout
+            )
+        except Exception as exc:
+            call["error"] = redact(f"{type(exc).__name__}: {exc}")
+            raise
+        finally:
+            call["seconds"] = round(time.perf_counter() - started, 3)
+        call["input_tokens"] = turn.usage.input_tokens
+        call["output_tokens"] = turn.usage.output_tokens
+        call["tool_calls"] = [c.name for c in turn.tool_calls]
+        return turn

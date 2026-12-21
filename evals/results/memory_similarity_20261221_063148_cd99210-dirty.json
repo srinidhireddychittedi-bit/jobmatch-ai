@@ -1,0 +1,168 @@
+{
+  "suite": "memory_similarity",
+  "generated_at": "2026-12-21T06:31:48+00:00",
+  "commit": "cd99210-dirty",
+  "model": "BAAI/bge-small-en-v1.5",
+  "dataset": "the invented sentences in experiments/memory_similarity.py",
+  "same_meaning": [
+    0.754,
+    0.981
+  ],
+  "different_meaning": [
+    0.761,
+    0.892
+  ],
+  "separable": false,
+  "pairs": [
+    {
+      "kind": "same",
+      "a": "I prefer remote work",
+      "b": "I only want remote work",
+      "cosine": 0.879
+    },
+    {
+      "kind": "same",
+      "a": "I'm moving to Lisbon in March",
+      "b": "I will move to Lisbon in March",
+      "cosine": 0.981
+    },
+    {
+      "kind": "same",
+      "a": "No fintech companies",
+      "b": "I don't want to work in fintech",
+      "cosine": 0.754
+    },
+    {
+      "kind": "same",
+      "a": "I have a EU work visa",
+      "b": "I have a work permit for the EU",
+      "cosine": 0.948
+    },
+    {
+      "kind": "different",
+      "a": "I speak French",
+      "b": "I speak Spanish",
+      "cosine": 0.842
+    },
+    {
+      "kind": "different",
+      "a": "I have a work visa for Germany",
+      "b": "I have a work visa for France",
+      "cosine": 0.892
+    },
+    {
+      "kind": "different",
+      "a": "I'm moving to Lisbon in March",
+      "b": "I'm moving to Berlin in March",
+      "cosine": 0.86
+    },
+    {
+      "kind": "different",
+      "a": "I prefer small companies",
+      "b": "I prefer large companies",
+      "cosine": 0.89
+    },
+    {
+      "kind": "different",
+      "a": "I want remote work",
+      "b": "I don't want remote work",
+      "cosine": 0.87
+    },
+    {
+      "kind": "different",
+      "a": "No fintech companies",
+      "b": "No gambling companies",
+      "cosine": 0.761
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which jobs could I do in Portugal?",
+      "wanted": "I'm moving to Lisbon in March",
+      "ranked": [
+        {
+          "memory": "I'm moving to Lisbon in March",
+          "cosine": 0.61
+        },
+        {
+          "memory": "I have a work visa for the EU",
+          "cosine": 0.56
+        },
+        {
+          "memory": "I speak French and German",
+          "cosine": 0.46
+        },
+        {
+          "memory": "My dog needs walks at noon",
+          "cosine": 0.35
+        }
+      ]
+    },
+    {
+      "question": "Are there jobs where languages help?",
+      "wanted": "I speak French and German",
+      "ranked": [
+        {
+          "memory": "I speak French and German",
+          "cosine": 0.59
+        },
+        {
+          "memory": "I have a work visa for the EU",
+          "cosine": 0.56
+        },
+        {
+          "memory": "I'm moving to Lisbon in March",
+          "cosine": 0.41
+        },
+        {
+          "memory": "My dog needs walks at noon",
+          "cosine": 0.39
+        }
+      ]
+    },
+    {
+      "question": "Do I need sponsorship for this job?",
+      "wanted": "I have a work visa for the EU",
+      "ranked": [
+        {
+          "memory": "I have a work visa for the EU",
+          "cosine": 0.63
+        },
+        {
+          "memory": "I'm moving to Lisbon in March",
+          "cosine": 0.45
+        },
+        {
+          "memory": "I speak French and German",
+          "cosine": 0.41
+        },
+        {
+          "memory": "My dog needs walks at noon",
+          "cosine": 0.39
+        }
+      ]
+    },
+    {
+      "question": "Find python jobs",
+      "wanted": null,
+      "ranked": [
+        {
+          "memory": "I have a work visa for the EU",
+          "cosine": 0.55
+        },
+        {
+          "memory": "My dog needs walks at noon",
+          "cosine": 0.45
+        },
+        {
+          "memory": "I'm moving to Lisbon in March",
+          "cosine": 0.43
+        },
+        {
+          "memory": "I speak French and German",
+          "cosine": 0.42
+        }
+      ]
+    }
+  ]
+}

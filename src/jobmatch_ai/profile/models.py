@@ -21,6 +21,17 @@ Years = Annotated[float, Field(ge=0, le=60)]
 Level = Literal["beginner", "intermediate", "advanced", "expert"]
 Seniority = Literal["intern", "junior", "mid", "senior", "lead", "principal"]
 RemotePreference = Literal["onsite", "hybrid", "remote"]
+# A word or short phrase the user never wants to see in jobs, e.g. "fintech".
+Keyword = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        min_length=2,
+        max_length=50,
+        pattern=r"^[^\x00-\x1f\x7f]*$",
+    ),
+]
 
 
 class _Strict(BaseModel):
@@ -70,6 +81,8 @@ class CandidateProfile(_Strict):
     remote_preference: RemotePreference | None = None
     salary_floor: int | None = Field(default=None, ge=0, le=100_000_000)  # per year
     salary_currency: Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")] | None = None
+    # Jobs with these words in the title, text or company name are never shown.
+    excluded_keywords: list[Keyword] = Field(default=[], max_length=20)
 
     @model_validator(mode="after")
     def check_salary(self) -> Self:

@@ -11,12 +11,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from jobmatch_ai.db.models import ExtractionCache, Job
+from jobmatch_ai.db.models import AgentMessage, AgentSession, ExtractionCache, Job
 from jobmatch_ai.evals import backfill
 from jobmatch_ai.evals.backfill import allowance, balanced, recent_use, run_batch
 from jobmatch_ai.ingest.sync import backfill_extractions, sync_source
 from jobmatch_ai.llm.base import LLMUnavailableError
-from tests.factories import make_raw
+from tests.factories import make_raw, make_user
 from tests.fakes import FakeConnector, FakeLLM, extraction_json
 from tests.test_sync import FORCE, make_deps
 
@@ -128,3 +128,18 @@ def test_the_general_extract_command_leaves_reserved_postings_out(
     llm = FakeLLM(default=extraction_json())
     backfill_extractions(db, llm, 50, do_not_extract=backfill.held_out())
     assert extracted(db) == {"a", "b", "c"}
+
+
+def test_the_assistants_model_calls_count_against_the_allowance(db: Session) -> None:
+    chat = AgentSession(user_id=make_user(db).id)
+    db.add(chat)
+    db.flush()
+    db.add_all(
+        [
+            AgentMessage(session_id=chat.id, role="user", content="hi"),
+            AgentMessage(session_id=chat.id, role="assistant", input_tokens=900, output_tokens=100),
+        ]
+    )
+    db.flush()
+
+    assert recent_use(db) == (1, 1000)

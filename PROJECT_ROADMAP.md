@@ -1,6 +1,6 @@
 # Project roadmap
 
-Status on 2026-12-20. Phases 0 to 7 rebuild and extend the earlier
+Status on 2026-12-21. Phases 0 to 7 rebuild and extend the earlier
 [jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch) project; phases 8 and 9 are new.
 Each phase starts only after it is approved.
 
@@ -13,10 +13,10 @@ Each phase starts only after it is approved.
 | 3 | Full-text, vector and hybrid search, query parsing | Done |
 | 4A | Résumé parsing and profiles | Done: checked on invented résumés only |
 | 4B | Recommendations | Done: preliminary evaluation with invented candidates and AI labels |
-| 5 | Tool-using agent | Next, not started |
-| 6A | Authentication and web interface | Pending |
+| 5 | Tool-using agent | Done: tested with a scripted model; live smoke test of 9 conversations only |
+| 6A | Authentication and web interface | Next, not started |
 | 6B | Feedback, admin statistics, limits, friendly errors | Pending |
-| 6C | Agent and extraction hardening | Partial: the extraction part is done |
+| 6C | Agent and extraction hardening | Partial: extraction done; the agent fixes listed for 6C were done in 5 and need repeated live runs |
 | 7A | One evaluation command, human labelling, versioned datasets | Partial |
 | 7B | Larger search and recommendation benchmarks | Pending |
 | 7C | Larger extraction and agent evaluations | Blocked by the API quota and human labels |
@@ -33,13 +33,13 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 
 | Area | Original | Here |
 |---|---|---|
-| Database schema | 17 tables | Done: the same tables, plus `profile_embeddings` and `recommendation_impressions`. Those for agent sessions and feedback aren't used yet |
+| Database schema | 17 tables | Done: the same tables, plus `profile_embeddings` and `recommendation_impressions`. The feedback table isn't used yet |
 | Job collection, deduplication | Three sources | Done, plus reliability fixes (partial feeds, unsafe links, malformed postings, double-escaped HTML, a stricter duplicate rule) |
 | Extraction | 74 of 1,206 jobs extracted. Often filled in facts that the posting doesn't state | Values need a quote from the posting. 40 of 1,213 jobs extracted |
-| Search | Full-text, vector, hybrid, rerank | Done, plus checked filters and a total time limit for query parsing. `exclude_keywords` is missing (phase 5) |
+| Search | Full-text, vector, hybrid, rerank | Done, plus checked filters and a total time limit for query parsing. `exclude_keywords` added in 5 |
 | Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Résumé and profile done, with evidence checks and less personal data sent out ([comparison](docs/learning/phase-4a-profiles.md#what-the-original-did-and-what-changed)). Recommendations done: ahead of plain similarity if place and level count (0.659 against 0.332), behind on the kind of work alone (0.648 against 0.781) ([why the original lost](docs/recommendations.md#why-did-the-original-lose-to-plain-similarity)) |
-| Agent | Built. 10 of 11 test scenarios passed | Pending: 5, 6C |
-| API | 21 endpoints, sign-in | `/search`, `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions`, `/me/saved`, `/me/skill-gaps`, `/health`, `/ready` |
+| Agent | Built. 10 of 11 test scenarios passed; "save on request" failed | Done: 11 tools, deterministic permission guard, answer checks, deterministic fallback, memory API ([docs/agent.md](docs/agent.md)). Live smoke test: 8 of 9 scenarios after fixes, the save-after-outage case included; 18 conversations in all, not an accuracy figure |
+| API | 21 endpoints, sign-in | `/search`, `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions`, `/me/saved`, `/me/skill-gaps`, `/me/agent/sessions` (and messages), `/me/memories`, `/health`, `/ready` |
 | Web interface | Next.js app | Pending: 6A |
 | Evaluation | Four separate commands, all labels made by an AI assistant | Search, extraction and recommendation suites, dataset versions, human review page for extraction |
 | CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | Pending: 7D, 8A, 8B |
@@ -52,8 +52,8 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 | No rate limit on sign-in, no sign-out on the server, no password reset or email check, token in `sessionStorage` | 6A, 6B |
 | The `feedback` table is never written; no admin dashboard | 6B, 8B |
 | Résumé upload in a browser, mobile layout and accessibility never tested | 6A |
-| The agent saves a job and then shows an error, because its last message is malformed JSON | 6C |
-| The prompt-injection scenarios never reached the safety check | 6C |
+| The agent saves a job and then shows an error, because its last message is malformed JSON | Fixed in 5 (writes confirmed before the answer; tested for malformed output, outage, timeout, rate limit) |
+| The prompt-injection scenarios never reached the safety check | Fixed in 5: a scripted model that obeys the injection is blocked for every write tool. Real-model attacks: 7C |
 | Extraction fills in unstated facts, and scored skills on only 17 labelled skills | Addressed in 2B, measured further in 7C |
 | 30 queries, 8 profiles, no human-checked labels | 7A to 7C |
 | No deployment guide; "What I learned" section empty | 8B, 9B |
@@ -115,6 +115,13 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 - **Depends on:** 3, 4A, 4B.
 - **Accepted when:** every write needs an explicit request by the user, enforced in code; tests
   use a scripted model; each figure in an answer comes from a tool result; every limit has a test.
+- **Result:** met for what scripted tests can show: 100 tests, including an obeying model for
+  each write tool, the original's save failure under five provider errors, and each limit.
+  Figures are checked by pattern rules, which can't catch every wrong sentence.
+  Live: three small runs with `gpt-oss-20b` (45 requests, 75,626 tokens, about $0.014 at list
+  price). They found three checker bugs, prompt and tool-description problems, and two real
+  hallucinations that the checks blocked. The last runs passed 8 of 9 and 3 of 3 scenarios.
+  Details: [docs/agent.md](docs/agent.md).
 
 ### 6A. Authentication and web interface
 
@@ -238,6 +245,9 @@ Changes are compared with this and need a decision before they are adopted.
 | 2026-12-20 | New skills need a person's decision | Most unmatched names aren't useful skills |
 | 2026-12-20 | Apply the AI assistant's 83 accepted skills; the owner approved them as a whole | Each has a recorded reason; human checks follow in phase 7 |
 | 2026-12-20 | Category tags never give a job a skill | "Sales" would have marked 110 postings, whatever the job asks for |
+| 2026-12-21 | The assistant's final answer is plain text, not a `respond` tool | The tool caused the original's malformed-output failure |
+| 2026-12-21 | No merging of memories by embedding similarity | Same-meaning pairs scored 0.75 to 0.98, different-meaning pairs up to 0.89 |
+| 2026-12-21 | No LangChain or LangGraph | One loop of about 170 lines; nothing a framework would add is needed yet |
 
 **Open:** whether to extract more than these 200. New postings appear faster than the free plan can process them.
 

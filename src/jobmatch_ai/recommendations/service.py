@@ -41,7 +41,7 @@ from jobmatch_ai.recommendations.scoring import (
     personalise,
 )
 from jobmatch_ai.recommendations.weights import DEFAULT_WEIGHTS
-from jobmatch_ai.search.filters import base_conditions
+from jobmatch_ai.search.filters import base_conditions, exclude_conditions
 
 Ranking = Literal["vector", "weighted"]
 DEFAULT_COMPANY_CAP = 2
@@ -143,7 +143,12 @@ def rank_jobs(
         skill_ids=candidate.skill_ids if ranking == "weighted" or not candidate.vector else set(),
         saved_vector=saved_vector,
         model_name=embedder.model_name,
-        conditions=[*base_conditions(), Job.id.not_in(decisions.all), *conditions],
+        conditions=[
+            *base_conditions(),
+            *exclude_conditions(candidate.profile.excluded_keywords),
+            Job.id.not_in(decisions.all),
+            *conditions,
+        ],
         scale=5 if hide_mismatches else 1,
     )
     features = compute_features(
