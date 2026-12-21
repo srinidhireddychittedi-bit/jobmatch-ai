@@ -27,8 +27,9 @@ RESUME_LINES = [
 PERSONAL = ["testperson", "0000", "01.02.1993"]
 
 
-def make_pdf(lines: list[str]) -> bytes:
-    """A one-page PDF written by hand: objects, a table of their byte offsets, a trailer."""
+def make_pdf(lines: list[str], padding: int = 0) -> bytes:
+    """A one-page PDF written by hand: objects, a table of their byte offsets, a trailer.
+    `padding` bytes of comment make it as large as a résumé with a photo."""
     shown = " ".join(f"({_escape(line)}) Tj 0 -16 Td" for line in lines)
     stream = f"BT /F1 12 Tf 72 720 Td {shown} ET".encode("cp1252")
     objects = [
@@ -41,6 +42,8 @@ def make_pdf(lines: list[str]) -> bytes:
     ]
     out = io.BytesIO()
     out.write(b"%PDF-1.4\n")
+    if padding:
+        out.write(b"%" + b"x" * padding + b"\n")
     offsets = []
     for number, body in enumerate(objects, start=1):
         offsets.append(out.tell())

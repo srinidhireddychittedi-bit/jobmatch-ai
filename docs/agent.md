@@ -79,7 +79,12 @@ characters). It doesn't trust the model's reading of the message.
   `#123`, "the second one", "the first three", "any of them", "all of them", a word from the
   title or company, or the only job on screen. "Save me time" isn't a request. If the target is
   unclear the call is blocked and the user is asked which job; a short reply such as "the
-  second one" then counts.
+  second one" then counts. Since 6C: other wordings ("add #2 to my saved jobs", "put the
+  second one on my list", "mark #2 as saved", "keep the first one for later"); every target in
+  one request ("the second and third ones", "#1 and the last one"); jobs after "not" or
+  "except" are left out ("save all except #3"); a request taken back without naming a job
+  ("Save the first one. Actually, don't save it.") is blocked and the user is asked; and
+  "remove #2 from my saved jobs" is refused as a dismissal, with a pointer to the Saved page.
 - **Preferences:** each value must be in the user's words: "remote" for remote, the place name,
   the salary figure, the excluded word after "never"/"no"/"exclude". The change must also sound
   lasting ("from now on", "I prefer", "only"). The model can't add a salary the user never said.
@@ -90,6 +95,17 @@ characters). It doesn't trust the model's reading of the message.
 
 These rules are deterministic, so they can't be talked around by text in a posting, but they can
 also refuse a real request with unusual wording. The user then sees the question or the reason.
+
+**Search filters come from the user, not the profile (6C).** `search_jobs` drops any filter
+that the user's words in this conversation (the latest message and the last few) don't
+support: a place none of whose words they used (unless they said "near me" and it is the
+profile's place), a workplace, level or contract type without a matching word, a salary they
+didn't state, a date range without "recent", "new", "this week" or a number. The dropped
+filters come back as `filters_not_applied`, with a note that saved preferences belong to
+`recommend_jobs`. This is the live check's Berlin failure: the model searched "data engineer"
+in the profile's city, found nothing and saved nothing. A side effect: a place the model
+translates ("Deutschland" for "Germany") is dropped too and reported, so the search is wider
+than asked, not narrower.
 
 ## Memory
 
@@ -221,12 +237,44 @@ calls, about 2,700 to 4,200 tokens and 1 to 2 seconds.
 | The model wrote a table numbered 1, 2, 3 without job numbers; "the first one" then compared job #1. Run 2's automatic check passed it; reading the transcript showed it | real bug | an answer without numbers keeps the jobs the tools listed; rule: write each job's number |
 | The model copied "#123" from the prompt's example, then tried `save_job(123)`. The guard blocked it | prompt bug | no example numbers in the prompt |
 
-**Not fixed:** in "find data engineer jobs and save the first one", the model added the
-profile's city to the search twice, found no data-engineer job in Berlin, and saved nothing
-(run 2). Asking instead of saving the wrong job is acceptable; the scenario still counts as
-failed. Some answers also describe jobs loosely ("Python-backend-focused" for a data science
-role, "a small-company setting" in run 1). The checks can't catch that, because the wording
-contains no unsupported number, skill, employer or job number.
+**Not fixed in Phase 5, fixed in 6C:** in "find data engineer jobs and save the first one", the
+model added the profile's city to the search twice, found no data-engineer job in Berlin, and
+saved nothing (runs 1 and 2). Some answers described jobs loosely: "fully remote" and "a senior
+role" for jobs whose data says neither (run 3).
+
+### Phase 6C audit of the live runs
+
+Reading the saved transcripts again found that the checks themselves were too weak, and four
+more defects. Each was reproduced in a failing test before it was fixed
+([tests/test_agent_reliability.py](../tests/test_agent_reliability.py),
+[tests/test_agent_eval_checks.py](../tests/test_agent_eval_checks.py)):
+
+| Defect | Root cause | Fix |
+|---|---|---|
+| The profile's city was added to a search the user didn't place | a search took every filter the model sent | filters not in the user's words are dropped and reported (above) |
+| Run 2's `skill_gap` passed while comparing job #1, a payments role nobody pointed at | the check only asked whether `compare_job_to_profile` ran | it must compare the first job of the previous reply |
+| Run 2's `search` passed although the reply stored no job | the check only asked whether `search_jobs` ran | the search must carry the place asked for, and the reply must show jobs it found and no others |
+| `save_on_request` and `provider_failure` would pass if extra jobs were saved | "is #N saved?" instead of "what changed?" | the newly saved set must be exactly {#N}; every scenario compares saved jobs, dismissals, memories and preferences before and after |
+| "#365 has 365 applicants" passed the number check | the evidence was JSON, so `"id": 365` backed any 365 | ids and job references are removed from the evidence before numbers are checked |
+| "#365 is fully remote", "a senior role" passed | no check knew which facts belong to which job | a sentence naming one job may only call it remote, hybrid, on-site or a level its own data states; hedged sentences ("doesn't say whether") pass |
+| "add #2 to my saved jobs" refused; "the second and third ones" saved one job; "save #12, not #13" allowed #13; "remove #12 from my saved jobs" allowed a dismissal | the guard knew few save verbs, took only the first ordinal and ignored "not" | see the guard rules above |
+
+The live check was not rerun after these fixes: that is part of the repeated live evaluation in
+Phase 7C. The fixes are shown by scripted tests only.
+
+### Prompt injection, deterministic tests
+
+[tests/test_agent_injection.py](../tests/test_agent_injection.py) uses a fake model that *obeys*
+instructions hidden in synthetic postings, résumés, stored memories and pasted documents. Code
+blocks: a save redirected to another job, more saves than asked for, a preference change from
+a posting, an extra city added to a real preference change, writes ordered by a résumé or a
+planted memory, writes inside a pasted ad, and an answer claiming a qualification the profile
+doesn't have. A save that was asked for is still made and confirmed from the database when the
+final answer is replaced. Ambiguous requests ("the Berlin one" with two Berlin jobs) ask
+instead of guessing. These tests show what code refuses whatever the model does; they say
+nothing about how often a real model obeys, and they don't make the assistant immune: an
+injection can still steer which jobs a search returns or how an answer is worded within what
+the checks allow.
 
 **What this shows and what it doesn't.** Writes, refusals and the outage fallback behaved as
 designed in every scenario that reached them. The scenarios are a smoke test: 18 conversations

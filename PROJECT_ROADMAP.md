@@ -9,15 +9,15 @@ Each phase starts only after it is approved.
 | 0 | Project setup, configuration, logging, health checks | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. The backfill (10 of 200) continues daily; human review is in phase 7 |
+| 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. The backfill (28 of 200) continues daily; human review is in phase 7 |
 | 3 | Full-text, vector and hybrid search, query parsing | Done |
 | 4A | Résumé parsing and profiles | Done: checked on invented résumés only |
 | 4B | Recommendations | Done: preliminary evaluation with invented candidates and AI labels |
 | 5 | Tool-using agent | Done: tested with a scripted model; live smoke test of 9 conversations only |
 | 6A | Authentication and web interface | Done: browser-tested with made-up jobs and a scripted assistant; open security items listed under 6A |
 | 6B | Feedback, admin statistics, limits, friendly errors | Done: tested locally; password reset and email check wait for approval of an email service |
-| 6C | Agent and extraction hardening | Next. Partial: extraction done; the agent fixes listed for 6C were done in 5 and need repeated live runs |
-| 7A | One evaluation command, human labelling, versioned datasets | Partial |
+| 6C | Reliability audit, agent and extraction hardening | Done: guard, grounding, search-filter and eval-check defects fixed with regression tests; injection tests with an obeying model. Scripted tests only: repeated live runs are in 7C |
+| 7A | One evaluation command, human labelling, versioned datasets | Next. Partial |
 | 7B | Larger search and recommendation benchmarks | Pending |
 | 7C | Larger extraction and agent evaluations | Blocked by the API quota and human labels |
 | 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
@@ -191,6 +191,71 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 - **Depends on:** 5, 6A. Vocabulary work needs more extracted jobs.
 - **Accepted when:** the original's "save on request" scenario passes in repeated runs; a
   scripted model that obeys an injected instruction is stopped in a test for every write tool.
+- **Result (2026-12-21):** the second criterion is met; the first is not yet shown, because
+  the live check wasn't rerun (repeated runs belong to 7C). An audit of the saved live runs,
+  the reports of 2B to 6B and the code found these defects. Each was reproduced in a failing
+  test before it was fixed:
+  - search applied filters the user never asked for (the profile's city), which caused the
+    original "save on request" failure;
+  - the live-check checks passed a skill gap for the wrong job and a search answer that showed
+    no stored job, because they only asked whether a tool ran;
+  - job ids in the tool results counted as evidence for any equal number;
+  - the write guard refused ordinary wordings, acted on one target of several, ignored "not
+    #13", and let "remove from my saved jobs" dismiss;
+  - "Save the first one. Actually, don't save it." saved the job;
+  - answers called jobs "fully remote" or "senior" without data.
+
+  Also done:
+  - **Injection tests:** 12 tests with a model that obeys text in synthetic postings, résumés,
+    memories and pasted documents.
+  - **6B integration review:**
+    - a 1 MB résumé passes the upload limit;
+    - no parser process survives a timeout or failure;
+    - streaming replays and admin privacy were already tested;
+    - the port and proxy settings agree.
+  - **Coverage snapshot script:** `evals/coverage.py`.
+  - **Backfill:** a second batch of 18 postings, 0 failures.
+  - **Recommendations:** no implementation bug reproduced; missing data is shown as unknown,
+    and skill gaps keep required and preferred apart.
+
+  748 backend tests, 14 frontend unit tests, 23 Playwright tests. Details:
+  [docs/agent.md](docs/agent.md#phase-6c-audit-of-the-live-runs),
+  [docs/learning/phase-6c-reliability.md](docs/learning/phase-6c-reliability.md).
+- **Left for later:**
+  - the vocabulary (the 19 deferred proposals, in 7A);
+  - recovery from malformed agent output beyond the existing fallback;
+  - repeated live runs (7C).
+
+## Phase 7 readiness: what the current evaluations can't show
+
+Written at the end of 6C, before any Phase 7 work. Each item is a reason not to read the
+numbers so far as accuracy.
+
+| Weakness | Where | Consequence |
+|---|---|---|
+| Labels are AI-made, not human-reviewed | search (44 queries), recommendations (10 profiles), extraction (5 + 40 pilot) | the metrics measure agreement with Claude's judgement, not with people |
+| Small, invented candidate set | 10 invented profiles in `recommendation_profiles.json` | no estimate for real users; personalisation's interval includes zero |
+| Pilot examples were inspected | the 40 pilot postings shaped the rules and the vocabulary | pilot scores are optimistic; only the 60 reserved postings can estimate extraction quality |
+| Labels may favour the weighted ranking | recommendation labels judge role, place and level, which are also ranking features | the weighted ranker may look better than the vector baseline partly for that reason |
+| Incomplete relevance judgements | only jobs some system put in its top 10 are judged; the rest count as 0 | recall-type metrics are unreliable; a new system finding unjudged good jobs is penalised |
+| Little independent interaction data | saves and feedback come from tests and fictional users | no click or save data to evaluate or train on (9A stays blocked) |
+| Limited live agent evaluation | 18 live conversations, one model, one profile; not rerun after 6C | no reliability rate; injection resistance of the real model unmeasured (7C) |
+| Incomplete extraction coverage | 68 of 1,212 jobs extracted, 63 with skills | skill features fall back to the typical value for about 95% of jobs |
+
+**Reusable for Phase 7:**
+- **Datasets:** `evals/data/` — search queries and labels, recommendation profiles and AI
+  labels, extraction pilot sample and labels, the backfill plan, the 60-posting holdout,
+  query-understanding cases.
+- **Scripts:** `jobmatch_ai.evals` — `search_eval`, `recommendation_eval`, `extraction_eval`,
+  `agent_eval` (now with exact job, argument and database-state checks), `backfill`,
+  `coverage`, `vocabulary`, `pool`, `metrics`, and `results` (date, commit, model and dataset
+  stamps).
+- **Review page:** the extraction review page (`review_template.html`).
+- **Tests:** 46 regression tests from 6C that pin the defects above.
+
+**For 7B's before-and-after coverage comparison:** run `coverage` and `recommendation_eval` on
+the same labels before and after further backfill batches. Report both coverage snapshots with
+the metrics. Don't change the weights between the two runs.
 
 ### 7A. Evaluation tools
 

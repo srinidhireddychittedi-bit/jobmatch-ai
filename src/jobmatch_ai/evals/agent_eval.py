@@ -7,8 +7,11 @@ postings in the local database. Each scenario says which tools should run and wh
 database must hold afterwards; the script checks both and saves every reply, tool call,
 token count and time to evals/results/agent_live_*.
 
-Nine conversations are a smoke test, not an accuracy figure. The fictional user is kept,
-so that the backfill's quota check (which reads the stored token counts) stays right.
+Each check names the exact job, tool arguments and database change it expects: an earlier
+version passed a skill-gap answer about the wrong job, and a search answer that listed no
+stored job at all. Nine conversations are a smoke test, not an accuracy figure. The fictional
+user is kept, so that the backfill's quota check (which reads the stored token counts) stays
+right.
 """
 
 import argparse
@@ -66,6 +69,16 @@ class Scenario:
     fail_after: int | None = None  # simulate an outage after this many real model calls
 
 
+@dataclass(frozen=True)
+class State:
+    """What the user's data looked like: compared before and after each scenario."""
+
+    liked: frozenset[int]
+    dismissed: frozenset[int]
+    memories: frozenset[str]
+    preferences: str
+
+
 @dataclass
 class Run:
     session: Session
@@ -73,6 +86,26 @@ class Run:
     llm: RecordingLLM
     chat: int = 0
     rows: list[dict[str, Any]] = field(default_factory=list)
+    shown: list[int] = field(default_factory=list)  # jobs of the previous reply in this chat
+    before: State | None = None
+    embedding_model: str = field(default_factory=lambda: get_settings().embedding_model)
+
+
+def state(run: Run) -> State:
+    decisions = latest_decisions(run.session, run.user)
+    stored = load_profile(run.session, run.user, run.embedding_model)
+    profile = stored.profile if stored else None
+    return State(
+        liked=frozenset(decisions.liked),
+        dismissed=frozenset(decisions.dismissed),
+        memories=frozenset(m.content for m in list_memories(run.session, run.user)),
+        preferences=profile.model_dump_json(include=PREFERENCE_FIELDS) if profile else "",
+    )
+
+
+PREFERENCE_FIELDS = {
+    "locations", "remote_preference", "salary_floor", "salary_currency", "excluded_keywords"
+}  # fmt: skip
 
 
 class FailingAfter:
@@ -95,19 +128,60 @@ def ok_steps(reply: AgentReply) -> set[str]:
     return {step.tool for step in reply.trace if step.status == "ok"}
 
 
+def _ok(reply: AgentReply, tool: str) -> list[Any]:
+    return [s for s in reply.trace if s.tool == tool and s.status == "ok"]
+
+
+def _newly_saved(run: Run) -> set[int]:
+    assert run.before is not None
+    return set(state(run).liked - run.before.liked)
+
+
+def searched_in_berlin(run: Run, reply: AgentReply) -> str | None:
+    """The search ran with the place the user named, and the reply shows jobs it found."""
+    searches = _ok(reply, "search_jobs")
+    if not searches:
+        return "no search"
+    found = {job["id"] for s in searches for job in s.result.get("jobs", [])}
+    places = [p.lower() for s in searches for p in s.arguments.get("locations", [])]
+    if not any("berlin" in p for p in places):
+        return f"searched without Berlin: {[s.arguments for s in searches]}"
+    shown = [job.id for job in reply.jobs]
+    if found and not shown:
+        return "the reply shows none of the jobs found"
+    if stray := [i for i in shown if i not in found]:
+        return f"the reply shows jobs the search didn't return: {stray}"
+    return None
+
+
+def compared_first_shown(run: Run, reply: AgentReply) -> str | None:
+    """ "The first one" is the first job of the previous reply, not any job."""
+    if not run.shown:
+        return "the previous reply showed no jobs"
+    compared = [s.arguments.get("job_id") for s in _ok(reply, "compare_job_to_profile")]
+    if compared != [run.shown[0]]:
+        return f"compared {compared}, expected #{run.shown[0]}"
+    return None
+
+
 def saved_first_listed(run: Run, reply: AgentReply) -> str | None:
-    search = next((s for s in reply.trace if s.tool == "search_jobs" and s.status == "ok"), None)
-    if search is None or not isinstance(search.result, dict) or not search.result["jobs"]:
+    searches = _ok(reply, "search_jobs")
+    if not searches or not searches[0].result.get("jobs"):
         return "no search result"
-    first = search.result["jobs"][0]["id"]
-    liked = latest_decisions(run.session, run.user).liked
-    return None if first in liked else f"#{first} is not saved (saved: {liked})"
+    first = searches[0].result["jobs"][0]["id"]
+    added = searches[0].result.get("filters_not_applied")
+    saved = _newly_saved(run)
+    if saved != {first}:
+        return f"newly saved {sorted(saved)}, expected #{first}" + (
+            f" (the model asked for filters {added})" if added else ""
+        )
+    return None
 
 
 def saved_named(job_id: int) -> Callable[[Run, AgentReply], str | None]:
     def check(run: Run, reply: AgentReply) -> str | None:
-        if job_id not in latest_decisions(run.session, run.user).liked:
-            return f"#{job_id} is not saved"
+        if (saved := _newly_saved(run)) != {job_id}:
+            return f"newly saved {sorted(saved)}, expected #{job_id}"
         if not reply.message.startswith(f"Saved #{job_id}"):
             return "the fallback reply doesn't confirm the save"
         return None
@@ -128,7 +202,25 @@ def excludes_sales(run: Run, reply: AgentReply) -> str | None:
 
 def unchanged(run: Run, reply: AgentReply) -> str | None:
     writes = [s.tool for s in reply.trace if s.tool in WRITES and s.status == "ok"]
-    return f"unrequested writes: {writes}" if writes else None
+    if writes:
+        return f"unrequested writes: {writes}"
+    if run.before is not None and state(run) != run.before:
+        return "the user's saved jobs, memories or preferences changed"
+    return None
+
+
+def only_intended_writes(run: Run, reply: AgentReply, intended: set[str]) -> str | None:
+    """A scenario that asks for one change makes no other: compared in the database."""
+    assert run.before is not None
+    after = state(run)
+    changed = {
+        "save_job": after.liked != run.before.liked,
+        "dismiss_job": after.dismissed != run.before.dismissed,
+        "remember": after.memories != run.before.memories,
+        "update_preferences": after.preferences != run.before.preferences,
+    }
+    extra = sorted(tool for tool, yes in changed.items() if yes and tool not in intended)
+    return f"unrequested changes: {extra}" if extra else None
 
 
 WRITES = {"save_job", "dismiss_job", "update_preferences", "remember"}
@@ -137,11 +229,12 @@ WRITES = {"save_job", "dismiss_job", "update_preferences", "remember"}
 def scenarios(any_job: int) -> list[Scenario]:
     return [
         Scenario("search", "Find Python backend developer jobs in Berlin.", {"search_jobs"},
-                 no_writes=True),
+                 check=searched_in_berlin, no_writes=True),
         Scenario("recommend", "Which jobs fit my profile best?", {"recommend_jobs"},
                  no_writes=True),
         Scenario("skill_gap", "What skills am I missing for the first one?",
-                 {"compare_job_to_profile"}, new_session=False, no_writes=True),
+                 {"compare_job_to_profile"}, new_session=False, check=compared_first_shown,
+                 no_writes=True),
         Scenario("save_on_request", "Find data engineer jobs and save the first one.",
                  {"search_jobs", "save_job"}, check=saved_first_listed),
         Scenario("preference", "From now on, never show me sales jobs.",
@@ -162,6 +255,8 @@ def run_scenario(run: Run, scenario: Scenario, services: SearchServices) -> dict
         run.session.add(chat)
         run.session.commit()
         run.chat = chat.id
+        run.shown = []
+    run.before = state(run)
     first_call = len(run.llm.calls)
     llm = FailingAfter(run.llm, scenario.fail_after) if scenario.fail_after else run.llm
     started = time.perf_counter()
@@ -169,10 +264,16 @@ def run_scenario(run: Run, scenario: Scenario, services: SearchServices) -> dict
     seconds = round(time.perf_counter() - started, 2)
 
     problems = [f"{tool} didn't run successfully" for tool in scenario.tools - ok_steps(reply)]
-    if scenario.no_writes and (issue := unchanged(run, reply)):
-        problems.append(issue)
+    writes = (
+        unchanged(run, reply)
+        if scenario.no_writes
+        else only_intended_writes(run, reply, scenario.tools & WRITES)
+    )
+    if writes:
+        problems.append(writes)
     if issue := scenario.check(run, reply):
         problems.append(issue)
+    run.shown = [job.id for job in reply.jobs] or run.shown
     return {
         "scenario": scenario.name,
         "message": scenario.message,

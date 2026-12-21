@@ -219,6 +219,22 @@ def test_a_file_that_takes_too_long_is_stopped() -> None:
         documents.read_resume_bounded(make_pdf(RESUME_LINES), 0.001)
 
 
+def test_no_reader_process_is_left_behind() -> None:
+    """After a success, a file's own error and a timeout, every worker has been stopped."""
+    import multiprocessing
+
+    before = set(multiprocessing.active_children())
+    documents.read_resume_bounded(make_pdf(RESUME_LINES), 30)
+    for data, seconds in ((b"plain text", 30.0), (make_pdf(RESUME_LINES), 0.001)):
+        with pytest.raises(ResumeError):
+            documents.read_resume_bounded(data, seconds)
+    assert set(multiprocessing.active_children()) - before == set()
+    taken = [documents._slots.acquire(blocking=False) for _ in range(documents.MAX_PARALLEL)]
+    for _ in taken:
+        documents._slots.release()
+    assert all(taken)  # every slot was given back
+
+
 def test_too_many_files_at_once_are_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     import threading
 

@@ -1,0 +1,56 @@
+{
+  "suite": "coverage",
+  "generated_at": "2026-12-21T18:13:35+00:00",
+  "commit": "c768773-dirty",
+  "dataset_version": "3d5e481a0432",
+  "counts": {
+    "active jobs": 1212,
+    "embedded": 1212,
+    "LLM extracted (current text)": 68,
+    "LLM extracted (older text)": 0,
+    "with required skills": 56,
+    "with preferred skills": 25,
+    "with any skill": 63,
+    "no salary": 1027,
+    "no seniority": 615,
+    "remote type unknown": 827,
+    "employment type unknown": 311,
+    "no location": 40
+  },
+  "by_source": [
+    {
+      "source": "arbeitnow",
+      "active": 900,
+      "extracted": 48
+    },
+    {
+      "source": "jobicy",
+      "active": 299,
+      "extracted": 16
+    },
+    {
+      "source": "remotive",
+      "active": 13,
+      "extracted": 4
+    }
+  ],
+  "ingest_runs": [
+    {
+      "status": "succeeded",
+      "runs": 6,
+      "failed_postings": 0
+    },
+    {
+      "status": "skipped",
+      "runs": 3,
+      "failed_postings": 0
+    }
+  ],
+  "backfill": {
+    "plan": 200,
+    "left": 172,
+    "max_per_day": 45
+  },
+  "reserved_postings": 60,
+  "reserved_extracted": 0
+}

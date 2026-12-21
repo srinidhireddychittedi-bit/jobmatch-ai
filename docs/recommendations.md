@@ -242,7 +242,14 @@ real faults too, each fixed and tested here:
 
 ## Limits
 
-- Skills are known for 4 % of the jobs, so the skill features barely matter yet.
+- Skills are known for 5 % of the jobs (63 of 1,212 on 2026-12-21, from
+  `python -m jobmatch_ai.evals.coverage`), so the skill features barely matter yet: for the
+  rest they take the typical value. Phase 7B compares the ranking before and after more
+  extraction, with the weights unchanged.
+- The Phase 6C audit looked for implementation errors in missing data, preferences and skill
+  gaps and reproduced none: unknown values are shown as unknown, not as a mismatch, and skill
+  gaps keep required, preferred and unknown apart (tests in `test_recommendations.py`).
+- Personalisation from saves isn't shown to improve the ranking: its interval includes zero.
 - Ten invented candidates and one AI judge, from the same author as the code. The intervals cover only the choice of candidates, not errors
   in the labels.
 - The weights were chosen before judging and not tuned. Better ones probably exist.

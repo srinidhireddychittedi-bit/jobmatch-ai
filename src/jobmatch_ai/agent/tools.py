@@ -13,6 +13,7 @@ Results are short and labelled. Text written by employers is under `posting_text
 """
 
 import json
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -22,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from jobmatch_ai import grounding
 from jobmatch_ai.agent import guard, memory
 from jobmatch_ai.agent.answers import Evidence
 from jobmatch_ai.agent.letters import CoverLetter, draft
@@ -80,6 +82,10 @@ class ToolContext:
         for card in cards:
             self.evidence.job_ids.add(card.id)
             self.evidence.urls.add(card.url)
+            self.evidence.job_facts[card.id] = " ".join(
+                value for value in (card.title, card.company, card.location, card.remote_type,
+                                    card.seniority, card.employment_type) if value
+            ).lower()  # fmt: skip
             self.titles[card.id] = f"{card.title}, {card.company or 'company unknown'}, " + (
                 card.location or card.remote_type or "place unknown"
             )
@@ -164,10 +170,57 @@ def _profile(ctx: ToolContext) -> CandidateProfile | None:
     return stored.profile if stored else None
 
 
+_NEAR_ME = re.compile(r"\b(?:near me|nearby|my (?:city|area|town|location)|where i live)\b", re.I)
+_RECENT = re.compile(
+    r"\b(?:recent|new|newest|latest|fresh|today|yesterday|this (?:week|month)|past|last)\b|\d",
+    re.I,
+)
+
+
+def unrequested_filters(
+    args: SearchJobsArgs, words: str, profile_locations: list[str]
+) -> dict[str, Any]:
+    """Filters the model added that the user's words don't ask for, e.g. the profile's city
+    added to "find data engineer jobs". Saved preferences belong to recommend_jobs; a search
+    applies only what the user asked for in this conversation."""
+    text = set(grounding.tokens(words))
+    dropped: dict[str, Any] = {}
+
+    def named(place: str) -> bool:
+        if place in profile_locations and _NEAR_ME.search(words):
+            return True
+        return bool({t for t in grounding.tokens(place) if len(t) > 2} & text)
+
+    cues = (
+        ("remote_types", grounding.REMOTE_CUES),
+        ("seniorities", grounding.SENIORITY_CUES),
+        ("employment_types", grounding.EMPLOYMENT_CUES),
+    )
+    if places := [place for place in args.locations if not named(place)]:
+        dropped["locations"] = places
+    for name, table in cues:
+        values = [v for v in getattr(args, name) if not grounding.asked_for(table[v], words)]
+        if values:
+            dropped[name] = values
+    if args.salary_floor is not None and not grounding.states_amount(words, args.salary_floor):
+        dropped["salary_floor"] = args.salary_floor
+    if args.posted_within_days is not None and not _RECENT.search(words):
+        dropped["posted_within_days"] = args.posted_within_days
+    return dropped
+
+
 def search_jobs(ctx: ToolContext, args: SearchJobsArgs) -> dict[str, Any]:
     profile = _profile(ctx)
+    words = f"{ctx.request.message} {ctx.request.earlier}"
+    dropped = unrequested_filters(args, words, profile.locations if profile else [])
+    kept = args.model_dump(exclude={"query", "limit"})
+    for name, values in dropped.items():
+        if isinstance(values, list):
+            kept[name] = [v for v in kept[name] if v not in values]
+        else:
+            kept[name] = None
     filters = SearchFilters(
-        **args.model_dump(exclude={"query", "limit"}),
+        **kept,
         exclude_keywords=profile.excluded_keywords if profile else [],
     )
     # understand=False: the model has already turned the request into filters.
@@ -178,8 +231,17 @@ def search_jobs(ctx: ToolContext, args: SearchJobsArgs) -> dict[str, Any]:
     result: dict[str, Any] = {"jobs": [_card(c) for c in cards]}
     if filters.exclude_keywords:
         result["excluded_words"] = filters.exclude_keywords
-    if args.salary_floor:
-        result["note"] = "Jobs without a salary are included. Currencies aren't converted."
+    notes = []
+    if dropped:
+        result["filters_not_applied"] = dropped
+        notes.append(
+            "Filters the user didn't ask for were not applied. Don't add them back: saved "
+            "preferences are used by recommend_jobs. Write places as the user wrote them."
+        )
+    if filters.salary_floor:
+        notes.append("Jobs without a salary are included. Currencies aren't converted.")
+    if notes:
+        result["note"] = " ".join(notes)
     return result
 
 

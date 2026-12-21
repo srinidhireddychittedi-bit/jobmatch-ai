@@ -7,7 +7,12 @@
     that no tool result mentions (advice such as "consider learning Go" is allowed),
   - an action ("I saved it") that didn't succeed in this turn, or one this assistant never
     does (applying, contacting an employer),
-  - an employer ("at Google") that appears in no result, or a promise of an outcome.
+  - an employer ("at Google") that appears in no result, or a promise of an outcome,
+  - in a sentence about one job (#123): a workplace (remote, hybrid, on-site) or a level
+    (junior, senior, ...) that the job's own data doesn't state.
+
+Job numbers are never evidence for other numbers: "#365 has 365 applicants" is caught, because
+the 365 in the results is an id, not a count.
 
 These are word-level checks. They catch invented details, not every false sentence: "the
 Berlin job pays well" passes if Berlin and a salary appear somewhere in the results. The job
@@ -37,6 +42,8 @@ class Evidence:
     profile_skills: set[str] = field(default_factory=set)
     skills: set[str] = field(default_factory=set)  # every skill a result or the profile names
     done: set[str] = field(default_factory=set)  # write tools that succeeded this turn
+    # job id -> its title, company, place, workplace, level and contract, in lower case
+    job_facts: dict[int, str] = field(default_factory=dict)
 
     @property
     def text(self) -> str:
@@ -84,6 +91,48 @@ _NEVER = re.compile(
 _EMPLOYER = re.compile(r"(?<![.!?]\s)(?<=\s)at\s+([A-Z][\w&.'-]+)")
 
 
+# Ids in tool results ("id": 365, "job_id": 365) and job references in the conversation.
+_ID_FIELD = re.compile(r'"(?:\w+_)?id"\s*:\s*\d+')
+_JOB_MENTION = re.compile(r"#\d+|\b(?:job|posting)\s*(?:id\s*)?#?\s*\d+", re.I)
+# What a sentence about one job may say of its workplace and level, and what supports it.
+_WORKPLACE = {
+    "remote": (re.compile(r"\bremote(?:ly)?\b|\bwork from (?:home|anywhere)\b", re.I),
+               re.compile(r"\b(?:remote|anywhere|worldwide)\b")),
+    "hybrid": (re.compile(r"\bhybrid\b", re.I), re.compile(r"\bhybrid\b")),
+    "on-site": (re.compile(r"\bon[- ]?site\b|\bin[- ]office\b", re.I),
+                re.compile(r"\bon[- ]?site\b")),
+}  # fmt: skip
+_LEVEL = re.compile(
+    r"\b(intern|junior|mid-level|senior|principal"
+    r"|lead(?=[- ](?:role|position|level|engineer|developer|scientist|designer)))\b",
+    re.I,
+)  # "lead" only as a level: "you would lead a team" claims nothing
+_UNSTATED = re.compile(
+    r"\b(?:not|n't|unknown|unclear|whether|may|might|if|unstated|no information)\b", re.I
+)
+
+
+def _job_attributes(answer: str, evidence: Evidence) -> list[str]:
+    """In each sentence that names exactly one known job, its workplace and level must be in
+    that job's data. Sentences that hedge ("doesn't say whether it is remote") are left alone."""
+    found = []
+    for sentence in _SENTENCE.findall(answer):
+        ids = {int(i) for i in _JOB_REF.findall(sentence)}
+        if len(ids) != 1 or _UNSTATED.search(sentence):
+            continue
+        job_id = ids.pop()
+        facts = evidence.job_facts.get(job_id)
+        if facts is None:
+            continue
+        for name, (claim, support) in _WORKPLACE.items():
+            if claim.search(sentence) and not support.search(facts):
+                found.append(f"#{job_id} is called {name}, but its data doesn't say so")
+        for level in {m.lower().split("-")[0] for m in _LEVEL.findall(sentence)}:
+            if not re.search(rf"\b{level}", facts):
+                found.append(f"#{job_id} is called {level}, but its data doesn't say so")
+    return found
+
+
 _RANGE = re.compile(r"\b(\d+)(\s*(?:-|‐|‑|–|—|to)\s*\d+\s?k\b)", re.I)
 
 
@@ -103,10 +152,11 @@ def problems(answer: str, evidence: Evidence, matcher: SkillMatcher) -> list[str
     for url in set(_URL.findall(answer)) - evidence.urls:
         found.append(f"the link {url} isn't a job's link")
     facts = evidence.text
-    for match in _NUMBER.finditer(_ranges(_URL.sub(" ", answer))):
+    numbers = _JOB_MENTION.sub(" ", _ID_FIELD.sub(" ", facts))  # an id is not a count
+    for match in _NUMBER.finditer(_ranges(_JOB_MENTION.sub(" ", _URL.sub(" ", answer)))):
         values = grounding.amounts(match.group(0).split()[0] if match.group(1) else match.group(0))
         small = all(v <= 10 and v == int(v) for v in values) and not match.group(1)
-        if values and not small and not any(grounding.states_amount(facts, v) for v in values):
+        if values and not small and not any(grounding.states_amount(numbers, v) for v in values):
             found.append(f"the number {match.group(0).strip()} isn't in any tool result")
     for sentence in _SENTENCE.findall(answer):
         skills = find_skills(sentence, matcher)
@@ -121,6 +171,7 @@ def problems(answer: str, evidence: Evidence, matcher: SkillMatcher) -> list[str
             found.append(f"it says {tool} succeeded, but it didn't run successfully")
     if never := _NEVER.search(answer):
         found.append(f"'{never.group(0)}': this assistant never applies, contacts or promises")
+    found += _job_attributes(answer, evidence)
     for name in set(_EMPLOYER.findall(answer)):
         if name.rstrip(".").casefold() not in facts.casefold():
             found.append(f"{name} isn't in any tool result")

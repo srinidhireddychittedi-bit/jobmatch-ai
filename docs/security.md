@@ -154,6 +154,9 @@ in the OpenAPI document.
   `JOBMATCH_RESUME_PARSE_SECONDS` (default 10). A slow or hostile file can't hold an API worker.
   At most two files are read at once per process; more give 503 `busy` with `Retry-After`.
   On Linux the worker is also limited to 1 GB of memory (macOS ignores that limit).
+  A test (6C) checks that no worker process is left and every slot is free after a success,
+  a file's own error and a timeout; another uploads a 1 MB PDF to show that the 64 KB default
+  doesn't apply to the upload route.
 
 Starting a process costs about 0.1–0.5 s per upload, which is acceptable for an action a user
 does rarely.

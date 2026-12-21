@@ -98,6 +98,15 @@ def test_the_text_goes_to_the_llm_only_when_asked(client: TestClient, llm: FakeL
     assert {"python", "django", "docker"} <= {s["name"] for s in body["profile"]["skills"]}
 
 
+def test_a_resume_larger_than_the_json_limit_is_accepted(client: TestClient) -> None:
+    """Other routes refuse bodies over 64 KB; the upload route has its own, larger limit."""
+    data = make_pdf(RESUME_LINES, padding=1024 * 1024)
+    assert len(data) > 16 * 64 * 1024
+    response = upload(client, data)
+    assert response.status_code == 200, response.text
+    assert response.json()["profile"]["skills"]
+
+
 def test_bad_files_get_422_and_oversized_requests_413(client: TestClient) -> None:
     response = upload(client, b"not a resume")
     assert response.status_code == 422

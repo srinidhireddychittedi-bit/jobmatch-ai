@@ -12,14 +12,14 @@ pretrained models only; nothing has been trained. It runs locally and is not pro
 | 0 | Project setup, configuration, logging, health check | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open, and only 50 of 1,213 postings are extracted so far |
+| 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open, and only 68 of 1,212 visible postings are extracted so far |
 | 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
 | 4A | Résumé parsing, candidate profiles | Done. Checked on invented résumés only |
 | 4B | Recommendations | Done. Evaluated on invented candidates with AI labels only |
 | 5 | Tool-using assistant, memory | Done. Tested with a scripted model; a 9-conversation live smoke test only |
 | 6A | Sign-in and web app | Done. Browser-tested with made-up jobs and a scripted assistant |
 | 6B | Feedback, admin statistics, rate limits, error format, security headers | Done. Tested locally; not load-tested or security-reviewed |
-| 6C | Next phase (see the roadmap) | Not started |
+| 6C | Reliability audit: agent guard, grounding and eval-check fixes, injection tests, coverage snapshot | Done. Scripted tests only; the live agent check was not rerun |
 | 7 | Evaluation | Planned |
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
@@ -144,10 +144,13 @@ asked to, and drafts cover letters. The model chooses the tools; the code checks
 - if the model fails after a save, the reply still confirms the save, read back from the
   database. The original project showed an error in that case.
 
-Tested with a scripted model (101 tests). A live smoke test with `openai/gpt-oss-20b` passed 8 of
-9 scenarios after fixes, at 1 to 2 seconds and about 3,000 tokens per simple turn. That's 18
-conversations in all, which doesn't measure accuracy
-([results](docs/agent.md#live-check-2026-12-21)). `POST /me/agent/sessions/{id}/stream` sends the
+Tested with a scripted model (151 tests, 12 of them with a model that obeys injected
+instructions). A live smoke test with `openai/gpt-oss-20b` passed 8 of 9 scenarios after fixes,
+at 1 to 2 seconds and about 3,000 tokens per simple turn. That's 18 conversations in all, which
+doesn't measure accuracy ([results](docs/agent.md#live-check-2026-12-21)). Reading those runs
+again in Phase 6C showed that two of the passes were false (the checks didn't look at which job
+or what changed); the checks and five defects were fixed and tested, but the live check hasn't
+been run again. `POST /me/agent/sessions/{id}/stream` sends the
 steps and the reply as Server-Sent Events, which the web app shows as they arrive. Details:
 [docs/agent.md](docs/agent.md).
 

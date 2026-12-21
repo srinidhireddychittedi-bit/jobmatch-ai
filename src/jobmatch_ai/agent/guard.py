@@ -16,7 +16,7 @@ for them. The rules are English only.
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from jobmatch_ai import grounding
@@ -30,6 +30,7 @@ class Request:
     message: str  # the user's own words this turn
     shown: list[int] = field(default_factory=list)  # jobs in the last reply, in order
     pending: str | None = None  # a write the user asked for last turn without saying which job
+    earlier: str = ""  # the user's own words in the last few turns, for search constraints
 
 
 @dataclass
@@ -79,6 +80,24 @@ _FIRST_N = re.compile(r"\b(?:first|top)\s+(two|three|four|five|[2-9])\b", re.I)
 _ORDINAL = re.compile(rf"\b(?:{'|'.join(_ORDINALS)})\b|\bnumber\s+(\d{{1,2}})\b", re.I)
 _ALL = re.compile(r"\b(?:all|both|these|those|them|every|each|ones)\b", re.I)
 _ANY = re.compile(r"\b(?:any|one of them|whichever)\b", re.I)
+# Other ways to ask for a save, rewritten as "save ..." before the rules below run.
+_SAVE_PHRASES = [
+    re.compile(
+        r"\b(?:add|put)\s+(.{1,60}?)\s+(?:to|on|in)\s+(?:my\s+)?"
+        r"(?:saved(?:\s+(?:jobs|list))?|list|shortlist|favou?rites)\b",
+        re.I,
+    ),
+    re.compile(r"\bmark\s+(.{1,60}?)\s+as\s+(?:saved|a\s+favou?rite)\b", re.I),
+    re.compile(r"\bkeep\s+(.{1,60}?)\s+for\s+later\b", re.I),
+]
+_FROM_SAVED = re.compile(
+    r"\bremove\b.{0,60}?\bfrom\s+(?:my\s+)?(?:saved|shortlist|bookmarks|favou?rites|list)", re.I
+)
+# Jobs after these words are left out: "save #2, not #3", "save all except the last one".
+_EXCEPT = re.compile(r"\b(?:not|except|excluding|other than|apart from|besides)\b", re.I)
+# With an id in the request, an ordinal counts only as a reference: "#1 and the third one",
+# not "save #3 first".
+_LISTED_ORDINAL = re.compile(rf"(?:\bthe|\band|,)\s+(?:{_ORDINAL.pattern})", re.I)
 _PLAIN_WORDS = {
     "the", "a", "an", "this", "that", "it", "one", "job", "jobs", "role", "position", "posting",
     "please", "for", "me", "and", "too", "also", "as", "well", "to", "my", "list", "in", "at",
@@ -94,8 +113,28 @@ def job_action(tool: str, request: Request, listed: list[int], describe: Describ
     mean that list if there is one, else the jobs of the last reply.
     """
     words = request.message
+    if tool == "dismiss_job" and _FROM_SAVED.search(words):
+        return Decision(
+            False,
+            "Taking a job off the saved list isn't a dismissal. Tell the user they can unsave "
+            "it on the Saved page. Don't retry.",
+        )
+    if tool == "save_job":
+        for phrase in _SAVE_PHRASES:
+            words = phrase.sub(r"save \1", words)
     in_view = listed or request.shown
-    scopes = _scopes(tool, words)
+    scopes, withdrawn = _scopes(tool, words)
+    excluded: list[int] = []
+    for scope in withdrawn if scopes else []:
+        named = [int(i) for i in _ID.findall(scope)]
+        named += _positions(_ORDINAL.finditer(scope), in_view) or []
+        if not named:  # "Save the first one. Actually, don't save it."
+            return Decision(
+                False,
+                "The user asked for this and also took it back. Ask them what they want.",
+                ambiguous=True,
+            )
+        excluded += named
     if not scopes:
         short = len(grounding.tokens(words)) <= 8
         if request.pending == tool and short:
@@ -112,34 +151,73 @@ def job_action(tool: str, request: Request, listed: list[int], describe: Describ
                 "The user asked for this, but it isn't clear which job. Ask them which one.",
                 ambiguous=True,
             )
-        ids += [job_id for job_id in found[0] if job_id not in ids]
+        ids += [job_id for job_id in found[0] if job_id not in ids and job_id not in excluded]
         limit += found[1]
-    return Decision(True, job_ids=ids, limit=limit)
+    if not ids:
+        return Decision(False, "The user's message doesn't ask for this. Don't retry.")
+    return Decision(True, job_ids=ids, limit=min(limit, len(ids)))
 
 
-def _scopes(tool: str, words: str) -> list[str]:
-    """For each request of this action, the part of the message it refers to."""
+def _scopes(tool: str, words: str) -> tuple[list[str], list[str]]:
+    """For each request of this action, the part of the message it refers to; and the same
+    for each negated one ("don't save #2")."""
     verb = re.compile(rf"\b(?:{VERBS[tool]})\b", re.I)
     stop = re.compile(rf"\b(?:{'|'.join(VERBS.values())}|{_OTHER_VERBS})\b|[.!?;]", re.I)
-    scopes = []
+    scopes, withdrawn = [], []
     for match in verb.finditer(words):
         sentence_start = max(words.rfind(c, 0, match.start()) for c in ".!?;\n") + 1
         before = words[sentence_start : match.start()]
-        if _NEGATED.search(before) or _QUESTION.search(before):
-            continue
         after = stop.search(words, match.end())
         scope = words[match.end() : after.start() if after else len(words)]
+        if _NEGATED.search(before):
+            withdrawn.append(scope)
+            continue
+        if _QUESTION.search(before):
+            continue
         if not (_ID.search(scope) or _ORDINAL.search(scope) or _ALL.search(scope)):
             scope = before + " " + scope  # "#12 looks good, save it"
         scopes.append(scope)
-    return scopes
+    return scopes, withdrawn
 
 
 def _targets(
     scope: str, words: str, in_view: list[int], describe: DescribeJobs
 ) -> tuple[list[int], int] | None:
     """(allowed job ids, how many may be acted on), or None if unclear."""
+    excluded: list[int] = []
+    if match := _EXCEPT.search(scope):
+        left_out = scope[match.start() :]
+        scope = scope[: match.start()]
+        positions = _positions(_ORDINAL.finditer(left_out), in_view)
+        excluded = [int(i) for i in _ID.findall(left_out)] + (positions or [])
+        words = words.replace(left_out, " ")
+    found = _chosen(scope, words, in_view, describe)
+    if found is None:
+        return None
+    ids = [job_id for job_id in found[0] if job_id not in excluded]
+    return (ids, min(found[1], len(ids))) if ids else None
+
+
+def _positions(matches: Iterable[re.Match[str]], in_view: list[int]) -> list[int] | None:
+    """The jobs that ordinals point at, or None if one points past the list."""
+    jobs: list[int] = []
+    for match in matches:
+        number = match.group(match.lastindex) if match.lastindex else None
+        word = re.sub(r"^(?:the|and|,)\s+", "", match.group(0).lower())
+        index = int(number) - 1 if number else _ORDINALS[word]
+        if not -len(in_view) <= index < len(in_view):
+            return None
+        if in_view[index] not in jobs:
+            jobs.append(in_view[index])
+    return jobs
+
+
+def _chosen(
+    scope: str, words: str, in_view: list[int], describe: DescribeJobs
+) -> tuple[list[int], int] | None:
     if ids := [int(i) for i in _ID.findall(scope)]:
+        more = _positions(_LISTED_ORDINAL.finditer(scope), in_view) or []
+        ids += [job_id for job_id in more if job_id not in ids]
         return ids, len(ids)
     unattached = [int(i) for i in _ID.findall(words)]
     if len(unattached) == 1:  # "tell me about #12 and save it"
@@ -147,9 +225,9 @@ def _targets(
     if match := _FIRST_N.search(scope):
         count = _COUNTS.get(match.group(1).lower()) or int(match.group(1))
         return (in_view[:count], count) if len(in_view) >= count else None
-    if match := _ORDINAL.search(scope):
-        index = int(match.group(1)) - 1 if match.group(1) else _ORDINALS[match.group(0).lower()]
-        return ([in_view[index]], 1) if -len(in_view) <= index < len(in_view) else None
+    if _ORDINAL.search(scope):
+        jobs = _positions(_ORDINAL.finditer(scope), in_view)
+        return (jobs, len(jobs)) if jobs else None
     if _ANY.search(scope) and in_view:
         return in_view, 1
     if _ALL.search(scope) and in_view:

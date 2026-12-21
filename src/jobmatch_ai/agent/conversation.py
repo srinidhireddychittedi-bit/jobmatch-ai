@@ -102,10 +102,17 @@ def request_for(session: Session, chat: AgentSession, message: str) -> guard.Req
     )
     replies = [data for row in rows if (data := _final(row)) is not None]
     shown: list[int] = next((r["job_ids"] for r in replies if r.get("job_ids")), [])
+    earlier = session.scalars(
+        select(AgentMessage.content)
+        .where(AgentMessage.session_id == chat.id, AgentMessage.role == "user")
+        .order_by(AgentMessage.id.desc())
+        .limit(4)
+    )
     return guard.Request(
         message=guard.own_words(message),
         shown=[int(i) for i in shown],
         pending=replies[0].get("pending") if replies else None,
+        earlier=" ".join(guard.own_words(text) for text in earlier if text),
     )
 
 

@@ -387,6 +387,21 @@ work come from simple word rules and are only rough. Any first part of the plan 
 **First batch, 2026-12-20:** 10 of 10 extracted, 2,466 tokens on average
 ([report](../evals/results/extraction_backfill_20261220_121105_d849825-dirty.md)).
 
+**Second batch, 2026-12-21:** 18 of 18 extracted, 0 failed, 44,332 tokens (2,463 on average);
+82 requests were left that day for development, and the script allowed no more
+([report](../evals/results/extraction_backfill_20261221_180557_c768773-dirty.md)). 28 of the
+200 planned postings are done; at 45 a day the rest takes about 4 more days.
+
+**Coverage snapshot** (`uv run python -m jobmatch_ai.evals.coverage`, no API calls): counts the
+visible active jobs with each kind of data, the backfill's progress, and how many reserved
+postings were extracted, which must stay 0. Phase 7B compares recommendations before and after
+the backfill, and these snapshots record how much data changed between the two. On 2026-12-21
+([report](../evals/results/coverage_20261221_181335_c768773-dirty.md)): 1,212 jobs, all
+embedded; 68 LLM-extracted (5.6%); 56 with required skills, 25 with preferred skills, 63 with
+any; no salary 1,027 (84.7%), no seniority 615 (50.7%), remote type unknown 827 (68.2%),
+employment type unknown 311 (25.7%); ingest runs 6 succeeded, 3 skipped, 0 failed postings;
+reserved postings extracted: 0 of 60.
+
 ### Reserved for the final test
 
 60 postings are [set aside](../evals/data/extraction_holdout.json) for the final extraction test in phase 7. They were
@@ -469,7 +484,8 @@ records and re-embedded, so no new requests were made.
 
 ### Data quality limits
 
-Counts are from the end of the pilot. Every backfill batch changes them a little.
+Counts are from the end of the pilot. Every backfill batch changes them a little; the coverage
+snapshot above has the latest.
 
 - **It's a recent sample, not the job market.** Arbeitnow and Jobicy stop at
   the page cap, which covered about 3 days and 2 days of postings. Remotive

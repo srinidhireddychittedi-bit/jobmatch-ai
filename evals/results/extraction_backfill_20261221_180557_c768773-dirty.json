@@ -1,0 +1,188 @@
+{
+  "suite": "extraction_backfill",
+  "generated_at": "2026-12-21T18:05:57+00:00",
+  "commit": "c768773-dirty",
+  "model": "openai/gpt-oss-20b",
+  "stopped_because": "batch finished",
+  "totals": {
+    "extracted": 18,
+    "failed": 0,
+    "from_cache": 0,
+    "tokens": 44332,
+    "requests": 18,
+    "requests_left_today": 82,
+    "postings_left_in_plan": 172
+  },
+  "postings": [
+    {
+      "key": "arbeitnow:sales-representative-all-genders-zurich-156223",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1783,
+      "dropped": [
+        "required_skills: outbound sales (not in the posting)",
+        "required_skills: cold calling (not in the posting)",
+        "required_skills: scheduling (not in the posting)",
+        "required_skills: phone (not in the posting)",
+        "required_skills: in-person (not in the posting)",
+        "required_skills: German (not in the posting)",
+        "required_skills: English (not in the posting)",
+        "required_skills: driving license B (not in the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:deputy-director-middle-east-and-north-africa-london-251176",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3362,
+      "dropped": [
+        "required_skills: project management (not in the posting)",
+        "required_skills: budgeting (not in the posting)",
+        "required_skills: media relations (not in the posting)",
+        "required_skills: strategic thinking (not in the posting)",
+        "required_skills: team supervision (not in the posting)",
+        "required_skills: cross-cultural collaboration (not in the posting)",
+        "required_skills: risk management (not in the posting)",
+        "seniority: senior (the quote doesn't say so)",
+        "remote_type: onsite (the quote doesn't say so)",
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-data-analyst-customer-value-germany-234710",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1886,
+      "dropped": []
+    },
+    {
+      "key": "jobicy:169944",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3115,
+      "dropped": [
+        "employment_type: full_time (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:creative-technologist-london-443765",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2362,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:systeemontwikkelaar-medior-dnw-infocenter-marknesse-125430",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2656,
+      "dropped": []
+    },
+    {
+      "key": "jobicy:150889",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2759,
+      "dropped": [
+        "required_skills: high-volume pipeline management (not in the posting)",
+        "required_skills: objection handling (not in the posting)",
+        "required_skills: rapport building (not in the posting)",
+        "required_skills: coachability (not in the posting)",
+        "remote_type: hybrid (the quote doesn't say so)",
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-java-fullstack-developer-hamburg-322009",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2098,
+      "dropped": [
+        "nice_to_have_skills: test-driven development (not in the posting)",
+        "remote_type: hybrid (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:product-engineer-cards-london-356440",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2085,
+      "dropped": [
+        "seniority: senior (the quote names several levels)",
+        "remote_type: onsite (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:head-of-infrastructure-gpu-fleet-berlin-10962",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2280,
+      "dropped": [
+        "required_skills: negotiation (not in the posting)",
+        "required_skills: team building (not in the posting)"
+      ]
+    },
+    {
+      "key": "jobicy:163262",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2876,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-solutions-sales-engineer-london-284266",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2186,
+      "dropped": []
+    },
+    {
+      "key": "remotive:2091171",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2198,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:stage-data-consultant-paris-9th-arrondissement-of-paris-75009-paris-254151",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2585,
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:163110",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3104,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:junior-marketing-manager-60-100-zurich-226511",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2134,
+      "dropped": [
+        "remote_type: hybrid (no quote from the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:principal-threat-intel-incident-commander-145705",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2914,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-sales-manager-dutch-market-houten-255230",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1949,
+      "dropped": []
+    }
+  ]
+}
