@@ -12,13 +12,12 @@ from sqlalchemy.orm import Session
 
 from jobmatch_ai.api.app import create_app
 from jobmatch_ai.api.deps import get_embedder, get_resume_llm
-from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import ProfileEmbedding, User, UserProfile, UserSkill
 from jobmatch_ai.db.session import get_session
 from jobmatch_ai.ingest.skills import sync_vocabulary
 from jobmatch_ai.profile.models import CandidateProfile
 from jobmatch_ai.profile.store import profile_text
-from tests.factories import make_user
+from tests.factories import make_user, sign_up
 from tests.fakes import FakeEmbedder, FakeLLM
 from tests.resume_files import PERSONAL, RESUME_LINES, make_docx, make_pdf
 from tests.test_resume_extraction import answer
@@ -44,7 +43,9 @@ def client(db: Session, llm: FakeLLM, embedder: FakeEmbedder) -> TestClient:
     app.dependency_overrides[get_session] = use_test_session
     app.dependency_overrides[get_resume_llm] = lambda: llm
     app.dependency_overrides[get_embedder] = lambda: embedder
-    return TestClient(app)
+    client = TestClient(app)
+    sign_up(client)
+    return client
 
 
 def upload(client: TestClient, data: bytes, **form: str) -> Any:
@@ -189,16 +190,6 @@ def test_no_resume_text_in_any_log(
     assert "/me/resume" in logged
     for value in [*PERSONAL, "beispiel", "flurbnetics", "invented university"]:
         assert value not in logged
-
-
-def test_profile_endpoints_do_not_exist_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("JOBMATCH_ENVIRONMENT", "production")
-    get_settings.cache_clear()
-    try:
-        assert TestClient(create_app()).get("/me/profile").status_code == 404
-        assert "/me/profile" not in create_app().openapi()["paths"]
-    finally:
-        get_settings.cache_clear()
 
 
 def test_profile_text_leaves_out_level_and_person() -> None:

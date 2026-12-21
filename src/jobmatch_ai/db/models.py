@@ -349,6 +349,32 @@ class User(Base):
     )
 
 
+class AuthSession(Base):
+    """One sign-in. The token in the browser names this row, so signing out on the server
+    (revoked_at) ends it even though the token itself hasn't expired."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)  # random, in the token's "sid"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = created_at_column()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LoginFailure(Base):
+    """A failed sign-in, counted to slow down password guessing. The email is stored only as
+    a hash: a mistyped address may be someone else's."""
+
+    __tablename__ = "login_failures"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    email_hash: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_column()
+
+    __table_args__ = (Index("ix_login_failures_email_hash_created_at", "email_hash", "created_at"),)
+
+
 class UserProfile(Base):
     """One per user. The reviewed profile as JSONB, plus the fields we filter
     and rank on pulled out into real columns."""

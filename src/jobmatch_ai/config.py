@@ -8,9 +8,9 @@ depends on a file that might be left lying around.
 """
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from jobmatch_ai.recommendations.weights import DEFAULT_WEIGHTS
@@ -88,6 +88,23 @@ class Settings(BaseSettings):
     # --- Career assistant ----------------------------------------------------------
     # The model that chooses tools and writes answers. Empty = extraction_model.
     agent_model: str = ""
+
+    # --- Sign-in -----------------------------------------------------------------
+    # Signs the session tokens. Required in production: at least 32 characters, e.g. from
+    # `openssl rand -hex 32`. Elsewhere, if empty, a random one is made at each start.
+    jwt_secret: SecretStr | None = None
+    session_hours: int = Field(default=8, ge=1, le=720)
+    # Web pages at these origins may send changes with the session cookie. Others get 403.
+    web_origins: list[str] = ["http://localhost:3000"]
+
+    @model_validator(mode="after")
+    def check_production(self) -> Self:
+        """The app doesn't start in production without its own signing secret."""
+        if self.environment == "production":
+            secret = self.jwt_secret.get_secret_value() if self.jwt_secret else ""
+            if len(secret) < 32:
+                raise ValueError("JOBMATCH_JWT_SECRET must be set, at least 32 characters")
+        return self
 
     # --- Ingestion -------------------------------------------------------------
     # Jobs without an explicit expiry are expired this many days after posting.

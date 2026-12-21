@@ -17,9 +17,12 @@ learning.** The only learned part is the pretrained embedding model, which is us
 | `GET /me/saved` | Saved and applied jobs |
 | `GET /me/skill-gaps` | Skills that the saved jobs ask for and the profile lacks |
 
-Errors: 409 without a saved profile, 404 for an unknown job, 422 for invalid input. There is no sign-in yet
-(phase 6A), so all of them belong to one local user and **don't exist in production**. The user is never
-taken from the request.
+Errors: 409 without a saved profile, 404 for an unknown job, 422 for invalid input. All of them need
+sign-in ([auth.md](auth.md)). The user is never taken from the request.
+
+Added in 6A: `GET /me/interactions` (the history of saves and dismissals, newest first) and
+`GET`/`PUT /me/preferences` (stated preferences, plus how many decisions personalisation has
+seen, reported separately as inferred).
 
 ## From profile to list
 

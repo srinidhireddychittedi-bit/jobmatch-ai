@@ -49,6 +49,7 @@ def read_resume_file(
     file: Annotated[UploadFile, File(description="PDF or DOCX, at most 5 MB")],
     db: DbSession,
     llm: ResumeLLM,
+    user_id: CurrentUserId,  # signed in only: reading a résumé can use the LLM quota
     use_ai: Annotated[bool, Form()] = False,
 ) -> DraftResponse:
     """Read a résumé and return a draft profile to review. Nothing is saved.

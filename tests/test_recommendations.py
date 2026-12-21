@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 from jobmatch_ai.api.app import create_app
 from jobmatch_ai.api.deps import get_current_user_id, get_embedder, get_resume_llm
-from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import (
     Interaction,
     Job,
@@ -390,16 +389,6 @@ def test_without_a_profile_the_api_says_what_to_do(client: TestClient) -> None:
         response = client.get(url)
         assert response.status_code == 409
         assert "Save a profile" in response.json()["detail"]
-
-
-def test_not_available_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("JOBMATCH_ENVIRONMENT", "production")
-    get_settings.cache_clear()
-    try:
-        paths = create_app().openapi()["paths"]
-        assert not [path for path in paths if path.startswith("/me")]
-    finally:
-        get_settings.cache_clear()
 
 
 def test_old_jobs_rank_below_new_ones(world: World, db: Session) -> None:

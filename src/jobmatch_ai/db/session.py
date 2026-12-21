@@ -9,7 +9,8 @@ contained change in this file and the endpoints.
 Docs: https://docs.sqlalchemy.org/en/20/orm/session_basics.html
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
 from functools import lru_cache
 
 from pgvector.psycopg import register_vector
@@ -49,6 +50,12 @@ def get_engine() -> Engine:
 @lru_cache
 def _session_factory() -> sessionmaker[Session]:
     return sessionmaker(bind=get_engine(), expire_on_commit=False)
+
+
+def get_session_opener() -> Callable[[], AbstractContextManager[Session]]:
+    """FastAPI dependency for work that outlives the request (an assistant turn keeps running
+    if the browser disconnects): a way to open its own session. Tests replace it."""
+    return _session_factory()
 
 
 def get_session() -> Iterator[Session]:

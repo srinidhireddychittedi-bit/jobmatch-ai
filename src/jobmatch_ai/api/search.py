@@ -7,7 +7,8 @@ the same choice for their search APIs.)
 
 from fastapi import APIRouter
 
-from jobmatch_ai.api.deps import DbSession, SearchServicesDep
+from jobmatch_ai.api.deps import DbSession, OptionalUserId, SearchServicesDep
+from jobmatch_ai.profile.store import load_profile
 from jobmatch_ai.search.service import SearchRequest, SearchResponse, search
 
 router = APIRouter(tags=["search"])
@@ -15,7 +16,7 @@ router = APIRouter(tags=["search"])
 
 @router.post("/search", response_model=SearchResponse)
 def search_jobs(
-    request: SearchRequest, db: DbSession, services: SearchServicesDep
+    request: SearchRequest, db: DbSession, services: SearchServicesDep, user_id: OptionalUserId
 ) -> SearchResponse:
     """Search active jobs by text and filters.
 
@@ -26,7 +27,15 @@ def search_jobs(
     - `rerank`: rescore the top 50 with a cross-encoder (slower, first call loads the model).
 
     Each result says how it was found (`scores`) and credits its source (`attribution`).
+    Works without an account. When signed in, the words you excluded in your preferences
+    apply too, as they do in recommendations and in the assistant.
     """
+    stored = load_profile(db, user_id, services.embedder.model_name) if user_id else None
+    if stored and stored.profile.excluded_keywords:
+        words = list(dict.fromkeys([*request.filters.exclude_keywords,
+                                    *stored.profile.excluded_keywords]))  # fmt: skip
+        filters = request.filters.model_copy(update={"exclude_keywords": words})
+        request = request.model_copy(update={"filters": filters})
     response = search(db, request, services)
     db.commit()  # keep the query_log row
     return response

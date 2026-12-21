@@ -1,5 +1,6 @@
 """From text to draft: what the checks keep, what they remove, dates, the rules."""
 
+import logging
 from datetime import date
 from typing import Any
 
@@ -234,7 +235,13 @@ def test_llm_failure_falls_back_without_logging_the_resume(
 
     assert result.method == "rules"
     assert "didn't answer" in result.notes[0]
-    logged = " ".join(str(record.__dict__) for record in caplog.records)
+    # The message and the fields our code adds; not timestamps or thread ids, which can
+    # contain "0000" by chance.
+    standard = vars(logging.makeLogRecord({}))
+    logged = " ".join(
+        f"{record.getMessage()} {[v for k, v in vars(record).items() if k not in standard]}"
+        for record in caplog.records
+    )
     assert "résumé extraction failed" in logged
     assert not any(value in logged.lower() for value in PERSONAL)
 

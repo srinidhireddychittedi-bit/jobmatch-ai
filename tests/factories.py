@@ -8,6 +8,7 @@ import hashlib
 from datetime import UTC, datetime
 from typing import Any
 
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from jobmatch_ai.db.models import Company, Job, Skill, Source, User
@@ -83,3 +84,14 @@ def make_raw(**overrides: object) -> RawJob:
     }
     values.update(overrides)
     return RawJob(**values)  # type: ignore[arg-type]
+
+
+PASSWORD = "correct horse battery"
+
+
+def sign_up(client: TestClient, email: str | None = None) -> int:
+    """Register through the API, so the client holds a real session cookie. Returns the id."""
+    email = email or f"person{_next()}@example.com"
+    response = client.post("/auth/register", json={"email": email, "password": PASSWORD})
+    assert response.status_code == 201, response.text
+    return int(response.json()["id"])

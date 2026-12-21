@@ -170,8 +170,8 @@ quota check counts the assistant's calls too.
 
 ## API
 
-Only outside production until sign-in exists (phase 6A). The user is the local development
-user.
+All endpoints need sign-in ([auth.md](auth.md)); a conversation or memory of another user
+answers 404.
 
 | Method and path | Purpose |
 |---|---|
@@ -179,13 +179,16 @@ user.
 | `GET /me/agent/sessions` | list conversations |
 | `DELETE /me/agent/sessions/{id}` | delete a conversation and its messages |
 | `POST /me/agent/sessions/{id}/messages` | send a message (`message`, optional `client_message_id`) |
+| `POST /me/agent/sessions/{id}/stream` | the same, answered as Server-Sent Events (`step`, then `reply` or `error`); `client_message_id` required |
 | `GET /me/agent/sessions/{id}/messages` | history |
 | `GET /me/memories` | list remembered sentences |
 | `PUT /me/memories/{id}` | correct one |
 | `DELETE /me/memories/{id}`, `DELETE /me/memories` | delete one or all |
 
-The loop is a generator (`stream_turn`) that yields each tool step and then the reply, so
-streaming in 6A only needs an endpoint that forwards them as server-sent events.
+The loop is a generator (`stream_turn`) that yields each tool step and then the reply. The
+stream endpoint runs it in a thread with its own database session, so a turn finishes and is
+stored even if the browser disconnects; steps carry only tool, status and time. Details:
+[web.md](web.md#streaming-the-assistant).
 
 ## Live check, 2026-12-21
 

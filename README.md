@@ -4,8 +4,8 @@ A job search and recommendation system built on PostgreSQL, pgvector and
 FastAPI. It is being built in phases. **So far it collects real job postings,
 removes duplicates, searches them by keyword and by meaning, turns a résumé into a
 profile that the user reviews, recommends jobs with reasons, and has a chat assistant that can
-use these through tools. There is no web interface yet.** It uses
-pretrained models only; nothing has been trained.
+use these through tools. A Next.js web app with accounts puts it all in the browser.** It uses
+pretrained models only; nothing has been trained. It runs locally and is not production-ready.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -17,7 +17,8 @@ pretrained models only; nothing has been trained.
 | 4A | Résumé parsing, candidate profiles | Done. Checked on invented résumés only |
 | 4B | Recommendations | Done. Evaluated on invented candidates with AI labels only |
 | 5 | Tool-using assistant, memory | Done. Tested with a scripted model; a 9-conversation live smoke test only |
-| 6 | Authentication and web interface | Planned |
+| 6A | Sign-in and web app | Done. Browser-tested with made-up jobs and a scripted assistant |
+| 6B | Feedback, admin statistics, limits | Planned |
 | 7 | Evaluation | Planned |
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
@@ -42,6 +43,17 @@ Then open <http://localhost:8000/docs>, or check the two status endpoints:
 - `/ready` returns 200 when the database answers and 503 when it doesn't.
 
 The defaults work without a `.env` file. To change them, copy `.env.example` to `.env`.
+
+For the web app, in a second terminal (Node.js 24):
+
+```bash
+cd web
+npm ci
+npm run dev                      # http://localhost:3000
+```
+
+It forwards `/api/*` to the API on port 8000. Search works without an account; everything about
+you needs one. See [docs/web.md](docs/web.md) and [docs/auth.md](docs/auth.md).
 
 `docker compose down` stops the database and keeps its data.
 
@@ -93,8 +105,8 @@ range of chance, and reranking showed no gain. See [docs/search.md](docs/search.
 `POST /me/resume` reads a PDF or DOCX and returns a draft; `PUT /me/profile` saves it after the user
 has corrected it, and stores its embedding. Values that the résumé doesn't state are removed and
 listed. The résumé goes to an LLM only if the request says `use_ai=true`, and the file is never stored.
-There is no sign-in yet, so these endpoints belong to one local user and are switched off in
-production. See [docs/profiles.md](docs/profiles.md).
+These endpoints need sign-in. In the web app, sending the résumé to the AI needs a ticked
+consent box. See [docs/profiles.md](docs/profiles.md).
 
 ## Recommendations
 
@@ -130,8 +142,17 @@ asked to, and drafts cover letters. The model chooses the tools; the code checks
 Tested with a scripted model (101 tests). A live smoke test with `openai/gpt-oss-20b` passed 8 of
 9 scenarios after fixes, at 1 to 2 seconds and about 3,000 tokens per simple turn. That's 18
 conversations in all, which doesn't measure accuracy
-([results](docs/agent.md#live-check-2026-12-21)). Available outside production only, until
-sign-in exists (6A). Details: [docs/agent.md](docs/agent.md).
+([results](docs/agent.md#live-check-2026-12-21)). `POST /me/agent/sessions/{id}/stream` sends the
+steps and the reply as Server-Sent Events, which the web app shows as they arrive. Details:
+[docs/agent.md](docs/agent.md).
+
+## Accounts
+
+Passwords are hashed with Argon2id. A signed token (JWT) in an `HttpOnly`, `SameSite=Strict`
+cookie names a session row, so signing out ends it on the server. Five failed sign-ins for an
+email within 15 minutes are refused for a while. Production refuses to start without
+`JOBMATCH_JWT_SECRET`. Every `/me` endpoint is tested against a second user. Not reviewed by a
+security professional. Details: [docs/auth.md](docs/auth.md).
 
 ## Run the checks
 
@@ -142,7 +163,15 @@ uv run ruff check .
 uv run ruff format --check .
 uv run mypy src tests experiments
 uv run alembic check             # fails if models and migrations differ
+uv lock --check
+
+cd web
+npm run lint && npm run typecheck && npm test && npm run build
+npm run e2e                      # browser tests: needs the Docker database and Chrome
 ```
+
+The browser tests recreate a database called `jobmatch_e2e_test` with five made-up jobs and use
+a scripted assistant: they call no AI service.
 
 The test run drops and recreates `jobmatch_test`. It refuses any database whose
 name doesn't end in `_test`. Without the variable, the database tests are skipped.
@@ -153,7 +182,8 @@ name doesn't end in `_test`. Without the variable, the database tests are skippe
 src/jobmatch_ai/
   config.py            settings from JOBMATCH_* environment variables
   logging_config.py    JSON logs with a request ID on every line
-  api/                 FastAPI app, middleware, dependencies
+  accounts.py          passwords, sessions, slowing down sign-in guesses
+  api/                 FastAPI app, sign-in, middleware, dependencies
   db/
     models.py          all tables, constraints and indexes
     session.py         engine and one session per request
@@ -168,7 +198,8 @@ src/jobmatch_ai/
   llm/                 LLM and embedding clients behind small interfaces
   evals/               measures search, extraction, recommendations and the assistant; saves results
 experiments/           one-off comparisons and small educational scripts
-tests/                 unit tests, and database tests against real PostgreSQL
+tests/                 unit tests, database tests against real PostgreSQL, the browser tests' API
+web/                   Next.js web app: pages, components, API client, Playwright tests
 docs/                  design documents, and a learning guide per phase
 ```
 

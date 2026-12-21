@@ -1,4 +1,4 @@
-"""Request-ID and access-log middleware.
+"""Request-ID, access-log and same-origin middleware.
 
 For every HTTP request this:
   - reuses the caller's X-Request-ID header if it looks safe, otherwise makes a new one,
@@ -14,7 +14,9 @@ import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
+from fastapi.responses import JSONResponse
 
+from jobmatch_ai.config import get_settings
 from jobmatch_ai.logging_config import request_id_var
 
 logger = logging.getLogger("jobmatch.access")
@@ -53,3 +55,24 @@ async def request_id_middleware(
             },
         )
         request_id_var.reset(token)
+
+
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+async def same_origin_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Refuse changes sent by a page of another site (cross-site request forgery).
+
+    Browsers always send `Origin` with a POST, PUT or DELETE from a script or form, and a page
+    can't fake it. Requests without it come from tools such as curl, which can't use a
+    visitor's cookie anyway. The session cookie is also SameSite=Strict; this is the second lock.
+    """
+    origin = request.headers.get("origin")
+    if request.method not in SAFE_METHODS and origin is not None:
+        own = f"{request.url.scheme}://{request.url.netloc}"
+        if origin != own and origin not in get_settings().web_origins:
+            logger.warning("cross-site request refused", extra={"path": request.url.path})
+            return JSONResponse({"detail": "Cross-site request refused."}, status_code=403)
+    return await call_next(request)

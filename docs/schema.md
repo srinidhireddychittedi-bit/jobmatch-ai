@@ -25,6 +25,7 @@ erDiagram
     users ||--o{ agent_sessions : chats
     agent_sessions ||--o{ agent_messages : contains
     users ||--o{ agent_memories : remembers
+    users ||--o{ auth_sessions : "signs in"
     users |o--o{ query_log : searches
     users ||--o{ feedback : gives
     jobs |o--o{ feedback : about
@@ -184,6 +185,16 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
 - `recommendation_impressions`: one row per recommended job shown to a user, with its `position`, the
   `ranking` (`vector` or `weighted`) and whether it was `personalised`. Joined with `interactions`, it gives
   click rates per position. Append-only, and deleted with the user or the job. See [recommendations.md](recommendations.md).
+
+### Added for sign-in (Phase 6A, migration `13bcf1f824d1`)
+- `auth_sessions`: one row per sign-in. `id` is the random session id inside the token, then
+  `user_id`, `created_at`, `expires_at` and `revoked_at` (set by sign-out). A token is accepted
+  only while its row exists, isn't revoked and hasn't expired. Deleted with the user.
+- `login_failures`: `email_hash` (SHA-256 of the lowercased email, not the email) and
+  `created_at`, indexed together. Five in 15 minutes block sign-in for that email; a success
+  deletes them, and rows older than a day are removed. No foreign key: failures for emails
+  without an account are counted too.
+- `users.password_hash` already existed; it now holds an Argon2id hash. See [auth.md](auth.md).
 
 ## Indexes and the queries they serve
 

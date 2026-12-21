@@ -68,3 +68,16 @@ def forget(session: Session, user_id: int, job_id: int) -> None:
     session.execute(
         delete(Interaction).where(Interaction.user_id == user_id, Interaction.job_id.in_(copies))
     )
+
+
+def history(session: Session, user_id: int, limit: int) -> list[Interaction]:
+    """The user's decisions, newest first. Views are left out: there are many, and they
+    aren't opinions."""
+    return list(
+        session.scalars(
+            select(Interaction)
+            .where(Interaction.user_id == user_id, Interaction.type.in_(DECISIONS))
+            .order_by(Interaction.created_at.desc(), Interaction.id.desc())
+            .limit(limit)
+        )
+    )

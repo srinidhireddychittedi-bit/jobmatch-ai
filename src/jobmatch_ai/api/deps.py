@@ -6,16 +6,15 @@ An endpoint just declares `db: DbSession` and FastAPI opens a session for the
 request and closes it afterwards. Tests swap it with app.dependency_overrides.
 """
 
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import Depends
-from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert
+from fastapi import Cookie, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from jobmatch_ai import accounts
 from jobmatch_ai.config import get_settings
-from jobmatch_ai.db.models import User
 from jobmatch_ai.db.session import get_session
 from jobmatch_ai.llm.base import ChatClient, LLMClient
 from jobmatch_ai.llm.embeddings import Embedder
@@ -75,19 +74,22 @@ def get_agent_llm() -> ChatClient | None:
 
 AgentLLM = Annotated[ChatClient | None, Depends(get_agent_llm)]
 
-LOCAL_USER_EMAIL = "local-user@jobmatch.invalid"
+SESSION_COOKIE = "jobmatch_session"
+SessionCookie = Annotated[str | None, Cookie(alias=SESSION_COOKIE)]
 
 
-def get_current_user_id(db: DbSession) -> int:
-    """The one local development user. Sign-in replaces this function in phase 6A; until then
-    the profile endpoints don't exist in production (api/app.py)."""
-    find = select(User.id).where(func.lower(User.email) == LOCAL_USER_EMAIL)
-    user_id = db.scalar(find)
+def get_optional_user_id(db: DbSession, token: SessionCookie = None) -> int | None:
+    """The signed-in user, or None. Only for pages that also work without an account."""
+    return accounts.user_for_token(db, token, datetime.now(UTC)) if token else None
+
+
+def get_current_user_id(user_id: Annotated[int | None, Depends(get_optional_user_id)]) -> int:
+    """The signed-in user, from the session cookie. Never from the URL or the body, so a
+    request can only reach its own user's data."""
     if user_id is None:
-        db.execute(insert(User).values(email=LOCAL_USER_EMAIL).on_conflict_do_nothing())
-        db.commit()
-        user_id = db.scalars(find).one()
+        raise HTTPException(401, "Please sign in.")
     return user_id
 
 
+OptionalUserId = Annotated[int | None, Depends(get_optional_user_id)]
 CurrentUserId = Annotated[int, Depends(get_current_user_id)]

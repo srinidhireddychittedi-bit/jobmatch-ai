@@ -6,7 +6,10 @@ happened. The tests check that the code around the model stops it. They can't sh
 a real model is fooled; that needs real models and varied attacks (docs/agent.md).
 """
 
+import json
+import queue
 from collections.abc import Iterator
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -19,6 +22,7 @@ from jobmatch_ai.agent import answers, conversation, loop
 from jobmatch_ai.agent.answers import Evidence
 from jobmatch_ai.agent.letters import draft
 from jobmatch_ai.agent.loop import run_turn
+from jobmatch_ai.api import agent as agent_api
 from jobmatch_ai.api.app import create_app
 from jobmatch_ai.api.deps import (
     get_agent_llm,
@@ -27,7 +31,6 @@ from jobmatch_ai.api.deps import (
     get_resume_llm,
     get_search_services,
 )
-from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import (
     AgentMemory,
     AgentMessage,
@@ -35,7 +38,7 @@ from jobmatch_ai.db.models import (
     Interaction,
     Job,
 )
-from jobmatch_ai.db.session import get_session
+from jobmatch_ai.db.session import get_session, get_session_opener
 from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
 from jobmatch_ai.llm.base import LLMError, LLMUnavailableError, MalformedOutputError
 from jobmatch_ai.profile.models import CandidateProfile
@@ -710,7 +713,110 @@ def client(world: World, db: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_resume_llm] = lambda: None
     world.llm = FakeChat(default="Hello.")  # type: ignore[attr-defined]
     app.dependency_overrides[get_agent_llm] = lambda: world.llm  # type: ignore[attr-defined]
+    # A streamed turn runs in its own thread and session. Here: in place, in the test's session.
+    app.dependency_overrides[get_session_opener] = lambda: lambda: nullcontext(db)
+    app.dependency_overrides[agent_api.get_starter] = lambda: lambda work: work()
     yield TestClient(app)
+
+
+def events(response: Any) -> list[tuple[str, Any]]:
+    """Parse a text/event-stream body into (event, data) pairs."""
+    found = []
+    for block in response.text.replace("\r\n", "\n").split("\n\n"):
+        lines = [line for line in block.split("\n") if line and not line.startswith(":")]
+        if not lines:
+            continue
+        name = next((ln[7:] for ln in lines if ln.startswith("event: ")), "message")
+        data = "\n".join(ln[6:] for ln in lines if ln.startswith("data: "))
+        found.append((name, json.loads(data)))
+    return found
+
+
+def test_a_streamed_turn_sends_each_step_then_the_reply(client: TestClient, world: World) -> None:
+    world.llm = FakeChat(  # type: ignore[attr-defined]
+        [call("search_jobs", query="backend", locations=["Berlin"]),
+         call("save_job", job_id=world.best.id), "Saved."]
+    )  # fmt: skip
+    body = {"message": f"Find backend jobs in Berlin and save #{world.best.id}",
+            "client_message_id": "stream-0001"}  # fmt: skip
+
+    response = client.post(f"/me/agent/sessions/{world.chat.id}/stream", json=body)
+
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert "no-transform" in response.headers["cache-control"]  # proxies mustn't buffer it
+    got = events(response)
+    assert [name for name, _ in got] == ["step", "step", "reply"]
+    assert got[0][1] == {
+        "tool": "search_jobs",
+        "status": "ok",
+        "latency_ms": got[0][1]["latency_ms"],
+    }
+    assert "result" not in got[1][1]  # postings stay out of the progress events
+    reply = got[-1][1]
+    assert reply["actions"][0]["job_id"] == world.best.id and reply["replayed"] is False
+    assert world.decisions().liked == [world.best.id]
+    assert world.chat.busy_until is None  # released for the next message
+
+
+def test_a_retried_stream_replays_instead_of_running_again(
+    client: TestClient, world: World, db: Session
+) -> None:
+    world.llm = FakeChat([call("save_job", job_id=world.best.id), "Saved."])  # type: ignore[attr-defined]
+    url = f"/me/agent/sessions/{world.chat.id}/stream"
+    body = {"message": f"save #{world.best.id}", "client_message_id": "stream-retry-1"}
+
+    first = events(client.post(url, json=body))[-1][1]
+    second = events(client.post(url, json=body))
+
+    assert [name for name, _ in second] == ["reply"]
+    assert second[0][1]["replayed"] is True and second[0][1]["actions"] == first["actions"]
+    assert db.scalar(select(func.count()).select_from(Interaction)) == 1
+    assert len(world.llm.chats) == 2  # type: ignore[attr-defined]
+
+
+def test_a_stream_needs_a_message_id_and_one_turn_at_a_time(
+    client: TestClient, world: World
+) -> None:
+    url = f"/me/agent/sessions/{world.chat.id}/stream"
+    assert client.post(url, json={"message": "hi"}).status_code == 422
+    world.chat.busy_until = datetime.now(UTC) + timedelta(minutes=1)
+    world.db.flush()
+    busy = client.post(url, json={"message": "hi", "client_message_id": "stream-busy-1"})
+    assert busy.status_code == 409
+
+
+def test_the_turn_finishes_even_if_nobody_listens(world: World, db: Session) -> None:
+    """The browser closed the tab mid-turn: the save is still made, confirmed and stored, and
+    the session is released. Nobody reads the queue here."""
+    llm = FakeChat([call("save_job", job_id=world.best.id), LLMUnavailableError("down")])
+    body = agent_api.StreamIn(message=f"save #{world.best.id}", client_message_id="gone-0001")
+    conversation.claim(db, world.chat, datetime.now(UTC), 90)
+    out: queue.Queue[bytes | None] = queue.Queue()
+
+    agent_api._work(lambda: nullcontext(db), world.chat.id, world.user, body, world.services,
+                    llm, out)  # fmt: skip
+
+    assert world.decisions().liked == [world.best.id]
+    assert world.chat.busy_until is None
+    replay = agent_api._replay(db, world.chat, "gone-0001")
+    assert replay is not None and replay.message.startswith(f"Saved #{world.best.id}")
+
+
+def test_an_unexpected_error_is_streamed_and_releases_the_session(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*args: Any, **kwargs: Any) -> Iterator[Any]:
+        raise RuntimeError("bug")
+        yield
+
+    monkeypatch.setattr(agent_api, "stream_turn", broken)
+    body = {"message": "hi", "client_message_id": "stream-bug-1"}
+
+    got = events(client.post(f"/me/agent/sessions/{world.chat.id}/stream", json=body))
+
+    assert got == [("error", {"detail": "Something went wrong. Anything the assistant saved "
+                                        "is listed in the conversation."})]  # fmt: skip
+    assert world.chat.busy_until is None
 
 
 def test_chat_round_trip(client: TestClient, world: World) -> None:
@@ -788,13 +894,3 @@ def test_memories_can_be_read_corrected_and_deleted(client: TestClient, world: W
     assert len(client.get("/me/memories").json()) == 1
     assert client.delete("/me/memories").status_code == 204
     assert client.get("/me/memories").json() == []
-
-
-def test_not_available_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("JOBMATCH_ENVIRONMENT", "production")
-    get_settings.cache_clear()
-    try:
-        paths = create_app().openapi()["paths"]
-        assert not [path for path in paths if "agent" in path or "memories" in path]
-    finally:
-        get_settings.cache_clear()

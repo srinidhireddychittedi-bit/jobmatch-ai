@@ -13,8 +13,8 @@ PDF / DOCX ─ read text ─ remove contact details ─ extract ─ check ─►
 | `GET /me/profile` | Returns the saved profile, its known skills, and whether it has a vector |
 | `DELETE /me/profile` | Deletes the profile, its skills and its vector |
 
-There is no sign-in yet. All four use one local development user, and they don't exist when
-`JOBMATCH_ENVIRONMENT=production`. Phase 6A replaces `get_current_user_id` in `api/deps.py`.
+All four need sign-in (phase 6A, [auth.md](auth.md)); the user always comes from the session.
+The web page for them is `/profile` ([web.md](web.md)): it asks for consent before `use_ai`.
 
 ## Reading files (`profile/documents.py`)
 

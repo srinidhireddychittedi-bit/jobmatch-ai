@@ -1,0 +1,592 @@
+/* One stylesheet for the whole app: plain CSS, a few variables, mobile first. */
+
+:root {
+  --text: #1c2430;
+  --muted: #5b6676;
+  --line: #d9dee5;
+  --surface: #ffffff;
+  --page: #f5f7fa;
+  --accent: #1f5fbf;
+  --accent-dark: #174a96;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --ok: #1e6b3a;
+  --ok-bg: #e7f4ec;
+  --warn-bg: #fff4d6;
+  --radius: 8px;
+  --focus: 3px solid #f2a900;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--page);
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0.5rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.25rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+/* Header and navigation */
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.nav-links {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  width: 100%;
+  flex-direction: column;
+}
+
+.nav-links.open {
+  display: flex;
+}
+
+.nav-links a,
+.nav-links .link-button {
+  display: block;
+  padding: 0.6rem 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+
+.nav-links a[aria-current="page"] {
+  background: var(--page);
+  font-weight: 600;
+}
+
+.menu-button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .menu-button {
+    display: none;
+  }
+  .nav-links,
+  .nav-links.open {
+    display: flex;
+    flex-direction: row;
+    width: auto;
+    gap: 0.1rem;
+    padding: 0;
+  }
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Controls */
+
+button,
+.button {
+  font: inherit;
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  background: var(--accent-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--page);
+}
+
+button.danger {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+button.link-button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 0.6rem 0.5rem;
+  text-align: left;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #9aa5b4;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.2rem;
+  min-height: 1.2rem;
+  margin: 0 0.5rem 0 0;
+  vertical-align: middle;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+label.inline {
+  font-weight: normal;
+  display: flex;
+  align-items: flex-start;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.2rem 0 0;
+  font-weight: normal;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.narrow {
+  max-width: 420px;
+}
+
+/* Cards and job facts */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.company {
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.facts dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.snippet {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.source {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.75rem 0 0;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  margin: 0 0.25rem 0.25rem 0;
+}
+
+.badge.warning {
+  background: var(--warn-bg);
+}
+
+.chips {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.chips li {
+  font-size: 0.85rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--page);
+  border: 1px solid var(--line);
+}
+
+.chips.good li {
+  background: var(--ok-bg);
+}
+
+.chips.bad li {
+  background: var(--danger-bg);
+}
+
+.score {
+  font-weight: 700;
+}
+
+/* Status messages */
+
+.status {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.error p {
+  margin: 0 0 0.25rem;
+}
+
+.notice {
+  background: var(--warn-bg);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.success {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.empty {
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  color: var(--muted);
+}
+
+/* Assistant */
+
+.chat-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 800px) {
+  .chat-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+.conversations {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.conversations button {
+  flex: 1;
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+  margin-bottom: 0.25rem;
+}
+
+.conversations button[aria-current="true"] {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.user {
+  background: #e6eefb;
+  margin-left: 2rem;
+}
+
+.message.assistant {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-right: 1rem;
+}
+
+.message .job-card {
+  white-space: normal;
+}
+
+.steps {
+  font-size: 0.9rem;
+  color: var(--muted);
+  list-style: none;
+  padding: 0;
+}
+
+details {
+  margin-top: 0.5rem;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  background: var(--page);
+  padding: 0.5rem;
+  border-radius: var(--radius);
+}
+
+/* Tables and form rows */
+
+.history {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.95rem;
+}
+
+.history th,
+.history td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.skill-row {
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.skill-row input,
+.skill-row select {
+  flex: 1 1 8rem;
+  width: auto;
+}
+
+.why ul {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+.why h4 {
+  margin: 0.5rem 0 0;
+}
+
+.concerns {
+  list-style: none;
+  padding-left: 0 !important;
+}
+
+.decision {
+  margin-top: 0.5rem;
+}
+
+.conversations button.danger {
+  flex: 0 0 auto;
+  border-color: var(--danger);
+  color: var(--danger);
+}

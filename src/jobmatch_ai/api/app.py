@@ -18,8 +18,10 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from jobmatch_ai import __version__
 from jobmatch_ai.api.agent import router as agent_router
+from jobmatch_ai.api.auth import router as auth_router
 from jobmatch_ai.api.deps import DbSession
-from jobmatch_ai.api.middleware import request_id_middleware
+from jobmatch_ai.api.jobs import router as jobs_router
+from jobmatch_ai.api.middleware import request_id_middleware, same_origin_middleware
 from jobmatch_ai.api.profile import router as profile_router
 from jobmatch_ai.api.recommendations import router as recommendations_router
 from jobmatch_ai.api.search import router as search_router
@@ -54,12 +56,13 @@ def create_app() -> FastAPI:
     configure_logging(settings.log_level)
 
     app = FastAPI(title="jobmatch", version=__version__, lifespan=lifespan)
+    # The last one added runs first: the request id exists before the origin check logs.
+    app.middleware("http")(same_origin_middleware)
     app.middleware("http")(request_id_middleware)
-    app.include_router(search_router)
-    if settings.environment != "production":  # until there is sign-in (phase 6A)
-        app.include_router(profile_router)
-        app.include_router(recommendations_router)
-        app.include_router(agent_router)
+    # Search and job pages work without an account; everything under /me needs sign-in.
+    for router in (auth_router, search_router, jobs_router, profile_router,
+                   recommendations_router, agent_router):  # fmt: skip
+        app.include_router(router)
 
     @app.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:
