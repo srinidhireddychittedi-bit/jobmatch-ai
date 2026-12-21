@@ -4,31 +4,27 @@
   memory, so a stolen hash is expensive to guess.
 - A sign-in creates an `auth_sessions` row and a JWT that names it ("sid"). The JWT proves the
   token came from us and says when it expires; the row lets us end it early (sign-out).
-- After MAX_FAILURES wrong passwords for one email within FAILURE_WINDOW, sign-in for that
-  email pauses until the oldest failure is older than the window.
+- Wrong passwords are counted per email and address, per email overall, and per known device
+  (ratelimit.py; the rules are in api/auth.py and docs/auth.md). A "device" is a browser that
+  signed in successfully before: it gets a long-lived signed cookie naming a random device id.
 
 Docs followed: https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/ (pwdlib, PyJWT).
 """
 
-import hashlib
-import logging
 import secrets
 from datetime import datetime, timedelta
 
 import jwt
 from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from jobmatch_ai.config import get_settings
-from jobmatch_ai.db.models import AuthSession, LoginFailure
-
-logger = logging.getLogger(__name__)
+from jobmatch_ai.db.models import AuthSession
 
 ALGORITHM = "HS256"
-MAX_FAILURES = 5
-FAILURE_WINDOW = timedelta(minutes=15)
+DEVICE_DAYS = 180
 
 password_hash = PasswordHash.recommended()  # Argon2id
 # Checked when the email is unknown, so that "no such user" takes as long as "wrong password"
@@ -98,30 +94,27 @@ def end_session(session: Session, token: str, now: datetime) -> None:
         row.revoked_at = row.revoked_at or now
 
 
-def _email_hash(email: str) -> str:
-    return hashlib.sha256(email.strip().lower().encode()).hexdigest()
+def account_key(email: str) -> str:
+    """Who a sign-in attempt is for, as the rate limiter counts it (it stores only a hash)."""
+    return "email:" + email.strip().lower()
 
 
-def wait_before_login(session: Session, email: str, now: datetime) -> int | None:
-    """Seconds to wait if this email had too many recent failures, else None."""
-    since = now - FAILURE_WINDOW
-    times = session.scalars(
-        select(LoginFailure.created_at)
-        .where(LoginFailure.email_hash == _email_hash(email), LoginFailure.created_at > since)
-        .order_by(LoginFailure.created_at.desc())
-        .limit(MAX_FAILURES)
-    ).all()
-    if len(times) < MAX_FAILURES:
+def device_token(user_id: int, now: datetime) -> str:
+    """Marks this browser as one the user signed in from. Not a session: it opens nothing."""
+    claims = {"sub": str(user_id), "did": secrets.token_urlsafe(16), "typ": "device",
+              "iat": now, "exp": now + timedelta(days=DEVICE_DAYS)}  # fmt: skip
+    return jwt.encode(claims, _secret(), algorithm=ALGORITHM)
+
+
+def device_of(token: str | None) -> tuple[int, str] | None:
+    """(user id, device id) from a valid device cookie."""
+    if not token:
         return None
-    # Free again when the MAX_FAILURES-th most recent failure leaves the window.
-    return max(1, int((times[-1] + FAILURE_WINDOW - now).total_seconds()) + 1)
-
-
-def record_failure(session: Session, email: str, now: datetime) -> None:
-    session.add(LoginFailure(email_hash=_email_hash(email), created_at=now))
-    session.execute(delete(LoginFailure).where(LoginFailure.created_at < now - timedelta(days=1)))
-    logger.info("sign-in failed")  # no email in the log
-
-
-def clear_failures(session: Session, email: str) -> None:
-    session.execute(delete(LoginFailure).where(LoginFailure.email_hash == _email_hash(email)))
+    try:
+        claims = jwt.decode(token, _secret(), algorithms=[ALGORITHM], options={"require": ["exp"]})
+    except InvalidTokenError:
+        return None
+    sub, did = claims.get("sub"), claims.get("did")
+    if claims.get("typ") != "device" or not isinstance(sub, str) or not isinstance(did, str):
+        return None
+    return (int(sub), did) if sub.isdigit() else None

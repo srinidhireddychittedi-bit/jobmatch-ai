@@ -590,3 +590,73 @@ pre {
   border-color: var(--danger);
   color: var(--danger);
 }
+
+/* Phase 6B: classes instead of inline styles, so the content security policy can forbid
+   inline styles (proxy.ts). */
+.row.nowrap,
+.row.conversation {
+  flex-wrap: nowrap;
+}
+.row.conversation {
+  gap: 0.25rem;
+}
+.spaced {
+  margin-top: 0.75rem;
+}
+.flush {
+  margin-top: 0;
+}
+.block {
+  display: block;
+}
+.prewrap {
+  white-space: pre-wrap;
+}
+.memory-text {
+  margin: 0 0 0.25rem;
+}
+.narrow-input {
+  width: 5.5rem;
+}
+.grow-input {
+  flex: 1 1 10rem;
+  width: auto;
+}
+#new-conversation {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.feedback {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.feedback button[aria-pressed="true"] {
+  font-weight: 700;
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.feedback details {
+  margin-top: 0.5rem;
+}
+
+.metrics {
+  width: 100%;
+  border-collapse: collapse;
+}
+.metrics th,
+.metrics td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.metrics td.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.table-scroll {
+  overflow-x: auto;
+}

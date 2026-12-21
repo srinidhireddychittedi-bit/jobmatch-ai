@@ -22,7 +22,10 @@ export function Nav() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  const links = user ? [...PUBLIC, ...PRIVATE] : PUBLIC;
+  // The admin link is only a convenience: /admin/stats checks the role on the server.
+  const links = user
+    ? [...PUBLIC, ...PRIVATE, ...(user.is_admin ? [{ href: "/admin", label: "Admin" }] : [])]
+    : PUBLIC;
 
   async function onSignOut() {
     try {

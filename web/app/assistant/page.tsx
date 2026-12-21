@@ -6,11 +6,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { FeedbackButtons } from "@/components/FeedbackButtons";
 import { JobCard } from "@/components/JobCard";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Empty, ErrorMessage, Loading } from "@/components/Status";
 import { api, ApiError, newMessageId, stream } from "@/lib/api";
-import type { AgentReply, Conversation, StoredMessage } from "@/lib/types";
+import type { AgentReply, Conversation, Feedback, StoredMessage } from "@/lib/types";
 
 type Step = { tool: string; status: string; latency_ms?: number };
 type Turn = {
@@ -63,7 +64,7 @@ function toTurns(messages: StoredMessage[]): Turn[] {
     } else if (message.role === "tool" && typeof data.name === "string") {
       turns.at(-1)!.steps.push({ tool: data.name, status: String(data.status) });
     } else if (message.role === "assistant" && data.final && data.reply) {
-      turns.at(-1)!.reply = data.reply as AgentReply;
+      turns.at(-1)!.reply = { ...(data.reply as AgentReply), message_id: message.id };
     }
   }
   for (const turn of turns) {
@@ -72,7 +73,7 @@ function toTurns(messages: StoredMessage[]): Turn[] {
   return turns;
 }
 
-function Reply({ reply }: { reply: AgentReply }) {
+function Reply({ reply, feedback }: { reply: AgentReply; feedback?: Feedback | null }) {
   const [copied, setCopied] = useState(false);
   return (
     <>
@@ -85,7 +86,7 @@ function Reply({ reply }: { reply: AgentReply }) {
         </ul>
       )}
       {reply.jobs.length > 0 && (
-        <ul className="cards" style={{ marginTop: "0.75rem" }}>
+        <ul className="cards spaced">
           {reply.jobs.map((job) => (
             <li key={job.id}>
               <JobCard job={job} />
@@ -144,11 +145,27 @@ function Reply({ reply }: { reply: AgentReply }) {
           </ul>
         </details>
       )}
+      {reply.message_id != null && (
+        <FeedbackButtons
+          kind="answer"
+          targetId={reply.message_id}
+          about="this answer"
+          initial={feedback ?? null}
+        />
+      )}
     </>
   );
 }
 
-function TurnView({ turn, onRetry }: { turn: Turn; onRetry?: () => void }) {
+function TurnView({
+  turn,
+  onRetry,
+  feedback,
+}: {
+  turn: Turn;
+  onRetry?: () => void;
+  feedback?: Feedback | null;
+}) {
   const done = turn.steps.filter((s) => WRITES.has(s.tool) && s.status === "ok");
   return (
     <>
@@ -159,7 +176,7 @@ function TurnView({ turn, onRetry }: { turn: Turn; onRetry?: () => void }) {
       <li className="message assistant" aria-busy={turn.waiting}>
         <span className="visually-hidden">Assistant: </span>
         {turn.reply ? (
-          <Reply reply={turn.reply} />
+          <Reply reply={turn.reply} feedback={feedback} />
         ) : (
           <>
             {turn.steps.length > 0 && (
@@ -199,6 +216,7 @@ function Assistant() {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loadingTurns, setLoadingTurns] = useState(false);
+  const [feedback, setFeedback] = useState<Map<number, Feedback>>(new Map());
   const controller = useRef<AbortController | null>(null);
   const busy = turns.some((turn) => turn.waiting);
 
@@ -219,7 +237,12 @@ function Assistant() {
     setError(null);
     setLoadingTurns(true);
     try {
-      setTurns(toTurns(await api<StoredMessage[]>(`/me/agent/sessions/${id}/messages`)));
+      const [messages, given] = await Promise.all([
+        api<StoredMessage[]>(`/me/agent/sessions/${id}/messages`),
+        api<Feedback[]>("/me/feedback").catch(() => [] as Feedback[]),
+      ]);
+      setFeedback(new Map(given.filter((f) => f.message_id).map((f) => [f.message_id!, f])));
+      setTurns(toTurns(messages));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load the conversation.");
     } finally {
@@ -325,7 +348,7 @@ function Assistant() {
         <button
           type="button"
           className="secondary"
-          style={{ width: "100%", marginBottom: "0.5rem" }}
+          id="new-conversation"
           disabled={busy}
           onClick={() => {
             setActive(null);
@@ -339,7 +362,7 @@ function Assistant() {
         ) : (
           <ul className="conversations">
             {chats.map((chat) => (
-              <li key={chat.id} className="row" style={{ flexWrap: "nowrap", gap: "0.25rem" }}>
+              <li key={chat.id} className="row conversation">
                 <button
                   type="button"
                   aria-current={chat.id === active}
@@ -389,6 +412,7 @@ function Assistant() {
                 key={turn.key}
                 turn={turn}
                 onRetry={turn.clientId && !turn.waiting ? () => retry(turn) : undefined}
+                feedback={turn.reply?.message_id ? feedback.get(turn.reply.message_id) : null}
               />
             ))}
           </ol>

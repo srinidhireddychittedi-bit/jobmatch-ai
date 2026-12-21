@@ -341,6 +341,8 @@ class User(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     email: Mapped[str] = mapped_column(Text)
     password_hash: Mapped[str | None] = mapped_column(Text)  # NULL for OAuth-only users
+    # Set only from the command line (python -m jobmatch_ai.admin), never through the API.
+    is_admin: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     created_at: Mapped[datetime] = created_at_column()
 
     __table_args__ = (
@@ -362,17 +364,21 @@ class AuthSession(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
-class LoginFailure(Base):
-    """A failed sign-in, counted to slow down password guessing. The email is stored only as
-    a hash: a mistyped address may be someone else's."""
+class RateLimitCounter(Base):
+    """Requests counted in one fixed time window, for one limit and one client.
 
-    __tablename__ = "login_failures"
+    `key` is a hash of who is counted (a user id, an address, an email), never the value
+    itself. Rows of past windows are deleted as new ones are counted, so the table stays small.
+    """
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    email_hash: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = created_at_column()
+    __tablename__ = "rate_limit_counters"
 
-    __table_args__ = (Index("ix_login_failures_email_hash_created_at", "email_hash", "created_at"),)
+    name: Mapped[str] = mapped_column(Text, primary_key=True)  # which limit, e.g. "search_ip"
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer)
+
+    __table_args__ = (Index("ix_rate_limit_counters_window_start", "window_start"),)
 
 
 class UserProfile(Base):
@@ -582,7 +588,11 @@ class QueryLog(Base):
 
 
 class Feedback(Base):
-    """Explicit thumbs up/down on a job recommendation or an agent message."""
+    """What a user said on purpose: is this recommended job relevant to me, was this answer
+    helpful. Saves, dismissals, views and impressions are implicit signals, stored elsewhere.
+
+    One row per user and target: sending feedback again changes it (`updated_at`).
+    """
 
     __tablename__ = "feedback"
 
@@ -593,12 +603,25 @@ class Feedback(Base):
         ForeignKey("agent_messages.id", ondelete="CASCADE")
     )
     rating: Mapped[int] = mapped_column(SmallInteger)  # -1 = thumbs down, 1 = thumbs up
+    reason: Mapped[str | None] = mapped_column(Text)  # one of a fixed list (api/feedback.py)
     comment: Mapped[str | None] = mapped_column(Text)
+    # For a job: the latest time it was shown in the user's recommendations before the
+    # feedback, with its position and ranking. Lets later evaluations relate the two.
+    impression_id: Mapped[int | None] = mapped_column(
+        ForeignKey("recommendation_impressions.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         CheckConstraint("rating IN (-1, 1)", name="rating_allowed"),
         # Exactly one target: either a job or a message, never both or neither.
         CheckConstraint("num_nonnulls(job_id, message_id) = 1", name="exactly_one_target"),
+        CheckConstraint("char_length(comment) <= 500", name="comment_length"),
+        CheckConstraint("reason ~ '^[a-z_]{1,40}$'", name="reason_format"),
         Index("ix_feedback_user_id", "user_id"),
-    )
+        Index("uq_feedback_user_job", "user_id", "job_id", unique=True,
+              postgresql_where=text("job_id IS NOT NULL")),
+        Index("uq_feedback_user_message", "user_id", "message_id", unique=True,
+              postgresql_where=text("message_id IS NOT NULL")),
+    )  # fmt: skip

@@ -158,7 +158,8 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
   table seed the search-relevance eval set (Phase 7).
 - `feedback` is an explicit thumbs up/down (`rating IN (-1, 1)`) on either a job or an
   agent message. `CHECK (num_nonnulls(job_id, message_id) = 1)` enforces
-  *exactly one* target in the database, not just in application code.
+  *exactly one* target in the database, not just in application code. Phase 6B added the
+  reason, the link to the impression and one row per user and target (below).
 
 ### Added for ingestion (Phase 2, second migration)
 - `jobs.source_payload JSONB`: the normalised source record. Final column
@@ -195,6 +196,32 @@ Indexed on `(user_id, created_at DESC)` for "this user's recent activity" and
   deletes them, and rows older than a day are removed. No foreign key: failures for emails
   without an account are counted too.
 - `users.password_hash` already existed; it now holds an Argon2id hash. See [auth.md](auth.md).
+
+### Phase 6B (migration `cd3bd580839a`)
+- `users.is_admin BOOLEAN NOT NULL DEFAULT false`. Set only by `python -m jobmatch_ai.admin`,
+  never through the API. See [auth.md](auth.md#the-admin-role).
+- `feedback` gained:
+  - `reason TEXT`, a code from a fixed list in `api/feedback.py`; the database also checks its
+    form (`reason ~ '^[a-z_]{1,40}$'`), so free text can't hide there;
+  - `comment` limited to 500 characters by a check constraint, not only by the API;
+  - `impression_id` → `recommendation_impressions` (`ON DELETE SET NULL`): for a job, the last
+    time it was shown to that user before the feedback. With it, a later evaluation can relate
+    a judgement to the position and ranking the job had, which learning-to-rank needs;
+  - `updated_at`, set when the user changes their feedback;
+  - unique partial indexes `uq_feedback_user_job (user_id, job_id) WHERE job_id IS NOT NULL`
+    and `uq_feedback_user_message (user_id, message_id) WHERE message_id IS NOT NULL`. One row
+    per user and target: a second click updates it (`INSERT ... ON CONFLICT DO UPDATE`), so
+    double clicks or two tabs can't create duplicates.
+- `rate_limit_counters (name, key, window_start)` primary key and `count`, indexed on
+  `window_start` for the clean-up. `key` is a truncated SHA-256 of who is counted (an address,
+  user or email), never the value itself. Replaces `login_failures`. See [security.md](security.md#rate-limits).
+- `login_failures` was dropped: its job moved into `rate_limit_counters`. The downgrade
+  recreates it (empty).
+
+Explicit and implicit feedback are kept apart on purpose. `feedback` holds what a user said
+("relevant", "not helpful"). `interactions` and `recommendation_impressions` hold what a user
+did or was shown (saw, saved, dismissed, opened the employer's page). A click is not a
+relevance judgement, and neither table records whether anyone applied or was hired.
 
 ## Indexes and the queries they serve
 

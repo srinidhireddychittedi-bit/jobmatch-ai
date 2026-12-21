@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { NOT_STATED, label, safeUrl, salary, splitList, workplace } from "./format.ts";
+import { NOT_STATED, label, safeNextPath, safeUrl, salary, splitList, workplace } from "./format.ts";
 
 const pay = (min: number | null, max: number | null, currency: string | null = "EUR") => ({
   salary_min: min,
@@ -44,4 +44,27 @@ test("only http and https links are allowed", () => {
 test("lists split on commas and lines, without blanks or repeats", () => {
   assert.deepEqual(splitList("Berlin, Lisbon\n\nBerlin ,"), ["Berlin", "Lisbon"]);
   assert.deepEqual(splitList("   "), []);
+});
+
+test("only paths on this site are followed after sign-in", () => {
+  assert.equal(safeNextPath("/saved?tab=1#top"), "/saved?tab=1#top");
+  for (const bad of [
+    null,
+    "",
+    "https://evil.example/",
+    "//evil.example/x",
+    "/\\evil.example",
+    "/\\/evil.example",
+    "/ok\u0000",
+    "javascript:alert(1)",
+  ]) {
+    assert.equal(safeNextPath(bad), "/recommendations", String(bad));
+  }
+});
+
+test("job links must be plain web addresses without a user name", () => {
+  assert.equal(safeUrl("https://jobs.example/1"), "https://jobs.example/1");
+  assert.equal(safeUrl("javascript:alert(1)"), null);
+  assert.equal(safeUrl("data:text/html,hi"), null);
+  assert.equal(safeUrl("https://bank.example@evil.example/"), null);
 });

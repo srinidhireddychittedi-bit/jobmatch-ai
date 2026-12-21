@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DecisionButtons } from "@/components/DecisionButtons";
+import { FeedbackButtons } from "@/components/FeedbackButtons";
 import { JobCard } from "@/components/JobCard";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Empty, ErrorMessage, Loading } from "@/components/Status";
-import type { Explanation, Recommendations } from "@/lib/types";
+import type { Explanation, Feedback, Recommendations } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
 function SkillList({ title, items, tone }: { title: string; items: string[]; tone?: string }) {
@@ -61,6 +62,11 @@ function RecommendationList() {
     `/me/recommendations?limit=20&hide_mismatches=${hideMismatches}`,
   );
 
+  // Earlier feedback, so the buttons show what was said before. Not essential: without it
+  // the buttons start empty and still work.
+  const { data: feedback } = useApi<Feedback[]>("/me/feedback");
+  const given = new Map((feedback ?? []).filter((f) => f.job_id).map((f) => [f.job_id!, f]));
+
   if (status === 409) {
     return (
       <Empty>
@@ -112,6 +118,14 @@ function RecommendationList() {
                 </p>
                 <Why explanation={job.explanation} />
                 <DecisionButtons jobId={job.id} title={job.title} />
+                {feedback && (
+                  <FeedbackButtons
+                    kind="job"
+                    targetId={job.id}
+                    about={job.title}
+                    initial={given.get(job.id) ?? null}
+                  />
+                )}
               </JobCard>
             </li>
           ))}

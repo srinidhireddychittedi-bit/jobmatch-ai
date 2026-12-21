@@ -8,39 +8,53 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** The backend's stable error code, e.g. "rate_limited" (docs/security.md). */
+    public code: string = "",
   ) {
     super(message);
   }
 }
 
-/** Says what went wrong in plain words; never a stack trace or a server internal. */
-export async function errorMessage(response: Response): Promise<string> {
+/** Sent on window when the backend says the session is gone; AuthProvider listens. */
+export const SIGNED_OUT_EVENT = "jobmatch:signed-out";
+
+/** Reads the backend's error: {"detail": "...", "code": "..."}. Never a stack trace. */
+export async function readError(response: Response): Promise<ApiError> {
+  let detail = "";
+  let code = "";
   try {
     const body = await response.json();
-    if (typeof body.detail === "string") return body.detail;
-    if (Array.isArray(body.detail) && body.detail.length > 0) {
-      return body.detail
-        .map((item: { loc?: unknown[]; msg?: string }) => {
-          const field = item.loc?.filter((part) => part !== "body").join(" ");
-          const text = (item.msg ?? "is not valid").replace(/^Value error, /, "");
-          return field ? `${field}: ${text}` : text;
-        })
-        .join("; ");
-    }
+    if (typeof body.detail === "string") detail = body.detail;
+    if (typeof body.code === "string") code = body.code;
   } catch {
-    // not JSON
+    // not JSON, e.g. a proxy's own error page
   }
-  return friendlyStatus(response.status);
+  return new ApiError(response.status, detail || friendlyStatus(response.status), code);
+}
+
+export async function errorMessage(response: Response): Promise<string> {
+  return (await readError(response)).message;
 }
 
 export function friendlyStatus(status: number): string {
   if (status === 401) return "Please sign in.";
   if (status === 403) return "This request was refused.";
   if (status === 404) return "Not found.";
-  if (status === 413) return "The file is too large.";
+  if (status === 413) return "This is too large to send.";
   if (status === 429) return "Too many attempts. Please wait a little and try again.";
+  if (status === 502 || status === 503 || status === 504) {
+    return "The server isn't reachable right now. Please try again in a moment.";
+  }
   if (status >= 500) return "The server had a problem. Please try again in a moment.";
   return `The request failed (${status}).`;
+}
+
+/** A sign-in that ended (expired, or signed out elsewhere) while the page was open. */
+function noticeSignOut(path: string, error: ApiError): void {
+  const ended = error.code === "session_expired" || error.code === "not_signed_in";
+  if (error.status === 401 && ended && !path.startsWith("/auth/") && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(SIGNED_OUT_EVENT, { detail: error.code }));
+  }
 }
 
 type Options = { method?: string; json?: unknown; form?: FormData; signal?: AbortSignal };
@@ -70,7 +84,11 @@ async function send(path: string, options: Options): Promise<Response> {
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const response = await send(path, options);
-  if (!response.ok) throw new ApiError(response.status, await errorMessage(response));
+  if (!response.ok) {
+    const error = await readError(response);
+    noticeSignOut(path, error);
+    throw error;
+  }
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
 }
 
@@ -83,12 +101,16 @@ export async function stream(
 ): Promise<void> {
   const response = await send(path, { method: "POST", json, signal });
   if (!response.ok || !response.body) {
-    throw new ApiError(response.status, await errorMessage(response));
+    const error = await readError(response);
+    noticeSignOut(path, error);
+    throw error;
   }
   await readEvents(response.body, onEvent);
 }
 
-/** A random id for a message, so a retried request is recognised and not run twice. */
+/** A random id for a message, so a retried request is recognised and not run twice.
+ * getRandomValues, unlike randomUUID, also works on plain http other than localhost. */
 export function newMessageId(): string {
-  return crypto.randomUUID().replaceAll("-", "");
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }

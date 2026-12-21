@@ -96,7 +96,7 @@ export default function SearchPage() {
         </div>
         <details>
           <summary>More filters</summary>
-          <div className="grid" style={{ marginTop: "0.75rem" }}>
+          <div className="grid spaced">
             <div className="field">
               <label htmlFor="locations">Locations</label>
               <input

@@ -1,10 +1,12 @@
-"""Request-ID, access-log and same-origin middleware.
+"""Request-ID, access-log, error, security-header and same-origin middleware.
 
 For every HTTP request this:
   - reuses the caller's X-Request-ID header if it looks safe, otherwise makes a new one,
   - puts it in a ContextVar so every log line during the request carries it,
   - returns it in the X-Request-ID response header (so a user can quote it in a bug report),
-  - logs one "request finished" line with method, path, status and latency.
+  - logs one "request finished" line with method, path, status and latency,
+  - turns an unexpected exception into a safe 500 answer that quotes the request id, and
+  - adds the standard security headers to every answer.
 """
 
 import logging
@@ -16,6 +18,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 
+from jobmatch_ai.api import errors
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.logging_config import request_id_var
 
@@ -26,6 +29,16 @@ REQUEST_ID_HEADER = "X-Request-ID"
 # Only accept short, plain IDs from clients, so nobody can inject
 # newlines or huge strings into our logs through this header.
 _SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+# The API only returns JSON and event streams, so it can forbid everything a page could do.
+# The web app's pages get their own policy (web/proxy.ts).
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
 
 
 async def request_id_middleware(
@@ -39,8 +52,19 @@ async def request_id_middleware(
     start = time.perf_counter()
     status_code = 500  # assume failure until we get a response
     try:
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            # The full error goes to the log; the client gets an id to quote, no internals.
+            logger.exception("unhandled error", extra={"path": request.url.path})
+            response = JSONResponse(
+                errors.body(500, errors.INTERNAL, request_id=request_id), status_code=500
+            )
         status_code = response.status_code
+        if status_code == 413 and response.media_type != "application/json":
+            # The body-size limit answers in plain text, before any handler; same shape here.
+            response = JSONResponse(errors.body(413, errors.FRIENDLY[413]), status_code=413)
+        response.headers.update(SECURITY_HEADERS)
         response.headers[REQUEST_ID_HEADER] = request_id
         return response
     finally:
@@ -69,10 +93,20 @@ async def same_origin_middleware(
     can't fake it. Requests without it come from tools such as curl, which can't use a
     visitor's cookie anyway. The session cookie is also SameSite=Strict; this is the second lock.
     """
+    if request.method in SAFE_METHODS:
+        return await call_next(request)
     origin = request.headers.get("origin")
-    if request.method not in SAFE_METHODS and origin is not None:
-        own = f"{request.url.scheme}://{request.url.netloc}"
-        if origin != own and origin not in get_settings().web_origins:
-            logger.warning("cross-site request refused", extra={"path": request.url.path})
-            return JSONResponse({"detail": "Cross-site request refused."}, status_code=403)
+    own = f"{request.url.scheme}://{request.url.netloc}"
+    foreign = origin is not None and origin != own and origin not in get_settings().web_origins
+    # Browsers also say where a request comes from in Sec-Fetch-Site, which pages can't set.
+    if foreign or request.headers.get("sec-fetch-site") == "cross-site":
+        # The origin helps find a misconfiguration: a web app on a port or host name that
+        # JOBMATCH_WEB_ORIGINS doesn't list (it is a site address, not personal data).
+        logger.warning(
+            "cross-site request refused",
+            extra={"path": request.url.path, "origin": (origin or "")[:100]},
+        )
+        return JSONResponse(
+            errors.body(403, "Cross-site request refused.", "cross_site"), status_code=403
+        )
     return await call_next(request)

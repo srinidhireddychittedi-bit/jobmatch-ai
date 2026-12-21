@@ -95,7 +95,30 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr | None = None
     session_hours: int = Field(default=8, ge=1, le=720)
     # Web pages at these origins may send changes with the session cookie. Others get 403.
-    web_origins: list[str] = ["http://localhost:3000"]
+    # Port 3100 (web/package.json), not Next's default 3000: Next moves to another port when
+    # 3000 is taken, and changes from that unlisted origin would all be refused.
+    web_origins: list[str] = ["http://localhost:3100", "http://127.0.0.1:3100"]
+    # Addresses of proxies whose X-Forwarded-For header we believe (docs/security.md). Empty:
+    # the client's address is the connection's. Never list a proxy that passes on what
+    # browsers send, such as Next.js on its own.
+    trusted_proxies: list[str] = []
+
+    # --- Limits (docs/security.md) ---------------------------------------------------
+    rate_limits_enabled: bool = True
+    # Overrides of ratelimit.DEFAULT_LIMITS as {"name": [count, seconds]}.
+    rate_limits: dict[str, tuple[int, int]] = {}
+    # Assistant answers one user may have running at the same time, over all conversations.
+    max_concurrent_turns: int = Field(default=2, ge=1, le=10)
+    # Reading one résumé file; a slow or hostile file is stopped after this.
+    resume_parse_seconds: float = Field(default=10.0, gt=0, le=120)
+
+    @field_validator("rate_limits")
+    @classmethod
+    def positive_limits(cls, value: dict[str, tuple[int, int]]) -> dict[str, tuple[int, int]]:
+        for name, (count, seconds) in value.items():
+            if count < 1 or not 1 <= seconds <= 7 * 86400:
+                raise ValueError(f"rate limit {name}: count >= 1, seconds between 1 and 604800")
+        return value
 
     @model_validator(mode="after")
     def check_production(self) -> Self:

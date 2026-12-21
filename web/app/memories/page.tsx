@@ -90,7 +90,7 @@ function MemoryItem({
         </form>
       ) : (
         <>
-          <p style={{ margin: "0 0 0.25rem" }}>{memory.content}</p>
+          <p className="memory-text">{memory.content}</p>
           <p className="hint">
             {memory.kind === "preference" ? "Preference" : "Fact"} · remembered{" "}
             {date(memory.created_at)}

@@ -102,6 +102,7 @@ class AgentReply(BaseModel):
     cost_usd: float  # estimate from the price list in llm/pricing.py
     latency_ms: int
     replayed: bool = False  # the same client_message_id was sent before
+    message_id: int | None = None  # the stored answer, e.g. for feedback on it
 
 
 def run_turn(
@@ -283,12 +284,13 @@ def stream_turn(
     )
     pending = next((s.tool for s in trace if s.status == "blocked" and isinstance(s.result, dict)
                     and s.result.get("ask")), None)  # fmt: skip
-    conversation.store(
+    stored = conversation.store(
         session, chat, "assistant", final,
         tool_calls={"final": True, "job_ids": job_ids, "pending": pending,
                     "reply": reply.model_dump(mode="json")},
     )  # fmt: skip
     session.commit()
+    reply.message_id = stored.id
     if llm is not None and time.monotonic() < deadline - 15:
         conversation.summarise_if_long(session, chat, llm)
     yield reply

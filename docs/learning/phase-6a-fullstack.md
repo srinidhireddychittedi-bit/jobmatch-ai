@@ -15,7 +15,7 @@ ideas from the beginning, using this project's code as the example.
 │  └──────────────┬────────────────┘                                      │
 │                 │ fetch("/api/me/saved")  + cookie added by the browser │
 │                 ▼                                                       │
-│  Next.js server :3000  ── rewrites /api/* ──▶  FastAPI :8000            │
+│  Next.js server :3100  ── rewrites /api/* ──▶  FastAPI :8000            │
 │  (serves the pages)                            │ checks the session     │
 │                                                │ runs search, ranking,  │
 │                                                │ the assistant          │
@@ -276,7 +276,7 @@ uv run uvicorn jobmatch_ai.api.app:app --reload          # terminal 1
 cd web && npm ci && npm run dev                            # terminal 2
 ```
 
-Open <http://localhost:3000>, create an account with a made-up email, then open the browser's
+Open <http://localhost:3100> (3000 before Phase 6B), create an account with a made-up email, then open the browser's
 developer tools. Under Application → Cookies you see `jobmatch_session` marked HttpOnly; in the
 Console, `document.cookie` doesn't show it. Under Network, send an assistant message and click the
 `stream` request to watch the events arrive.

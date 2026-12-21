@@ -4,7 +4,7 @@ The browser interface. Next.js 16, React 19, TypeScript, plain CSS.
 
 ```bash
 npm ci
-npm run dev          # http://localhost:3000, forwards /api/* to API_URL (default http://127.0.0.1:8000)
+npm run dev          # http://localhost:3100, forwards /api/* to API_URL (default http://127.0.0.1:8000)
 npm run lint && npm run typecheck && npm test && npm run build
 npm run e2e          # Playwright browser tests (needs the Docker database and Chrome)
 ```

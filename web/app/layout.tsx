@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 
 import { AuthProvider } from "@/components/AuthProvider";
 import { Nav } from "@/components/Nav";
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Rendered per request, so each page gets a fresh script nonce (proxy.ts).
+  await connection();
   return (
     <html lang="en">
       <body>

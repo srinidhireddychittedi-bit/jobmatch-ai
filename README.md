@@ -18,7 +18,8 @@ pretrained models only; nothing has been trained. It runs locally and is not pro
 | 4B | Recommendations | Done. Evaluated on invented candidates with AI labels only |
 | 5 | Tool-using assistant, memory | Done. Tested with a scripted model; a 9-conversation live smoke test only |
 | 6A | Sign-in and web app | Done. Browser-tested with made-up jobs and a scripted assistant |
-| 6B | Feedback, admin statistics, limits | Planned |
+| 6B | Feedback, admin statistics, rate limits, error format, security headers | Done. Tested locally; not load-tested or security-reviewed |
+| 6C | Next phase (see the roadmap) | Not started |
 | 7 | Evaluation | Planned |
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
@@ -34,10 +35,12 @@ You need [uv](https://docs.astral.sh/uv/) and Docker.
 uv sync                          # install Python 3.12 and the locked dependencies
 docker compose up -d db --wait   # start PostgreSQL 17 with pgvector
 uv run alembic upgrade head      # create the tables
-uv run uvicorn jobmatch_ai.api.app:app --reload
+uv run uvicorn jobmatch_ai.api.app:app --reload --no-proxy-headers
 ```
 
-Then open <http://localhost:8000/docs>, or check the two status endpoints:
+`--no-proxy-headers` keeps uvicorn from believing an `X-Forwarded-For` header from 127.0.0.1,
+which is where the web app's server runs; the rate limits need the real address
+([docs/security.md](docs/security.md#which-address-is-the-client)). Then open <http://localhost:8000/docs>, or check the two status endpoints:
 
 - `/health` returns 200 while the process is running. It never touches the database.
 - `/ready` returns 200 when the database answers and 503 when it doesn't.
@@ -49,11 +52,13 @@ For the web app, in a second terminal (Node.js 24):
 ```bash
 cd web
 npm ci
-npm run dev                      # http://localhost:3000
+npm run dev                      # http://localhost:3100
 ```
 
 It forwards `/api/*` to the API on port 8000. Search works without an account; everything about
-you needs one. See [docs/web.md](docs/web.md) and [docs/auth.md](docs/auth.md).
+you needs one. The port is fixed at 3100 because the API only accepts changes from the web
+addresses it knows, and Next.js would silently move to another port if 3000 were taken. See
+[docs/web.md](docs/web.md) and [docs/auth.md](docs/auth.md).
 
 `docker compose down` stops the database and keeps its data.
 
@@ -149,10 +154,32 @@ steps and the reply as Server-Sent Events, which the web app shows as they arriv
 ## Accounts
 
 Passwords are hashed with Argon2id. A signed token (JWT) in an `HttpOnly`, `SameSite=Strict`
-cookie names a session row, so signing out ends it on the server. Five failed sign-ins for an
-email within 15 minutes are refused for a while. Production refuses to start without
-`JOBMATCH_JWT_SECRET`. Every `/me` endpoint is tested against a second user. Not reviewed by a
-security professional. Details: [docs/auth.md](docs/auth.md).
+cookie names a session row, so signing out ends it on the server. Failed sign-ins are limited
+per address, per email and per browser; a browser that signed in before keeps working while
+an attacker's guesses pause the account elsewhere. Production refuses to start without
+`JOBMATCH_JWT_SECRET`. Every `/me` endpoint is tested against a second user. Email
+verification and password reset are not built yet. Not reviewed by a security professional.
+Details: [docs/auth.md](docs/auth.md).
+
+The administrator role is given only on the command line, to an existing account:
+
+```bash
+uv run python -m jobmatch_ai.admin grant you@example.com   # also: revoke, list
+```
+
+An admin sees counts at `/admin` in the web app (`GET /admin/stats`): jobs, coverage, syncs,
+users, impressions, saves, feedback and assistant use, each with its definition. Nothing
+private is in it.
+
+## Feedback, limits and errors
+
+Recommended jobs and assistant answers have 👍/👎 with an optional reason. This *explicit*
+feedback is stored apart from saves and dismissals and isn't used for ranking yet
+([docs/recommendations.md](docs/recommendations.md#explicit-feedback-phase-6b)). Every
+expensive endpoint has a rate limit counted in PostgreSQL (429 with `Retry-After`), request
+bodies and inputs have size limits, résumé files are read in a separate process with a time
+limit, and every error has the form `{"detail": ..., "code": ...}`. Pages get a content security
+policy with a fresh nonce. Details and their limits: [docs/security.md](docs/security.md).
 
 ## Run the checks
 
@@ -182,8 +209,10 @@ name doesn't end in `_test`. Without the variable, the database tests are skippe
 src/jobmatch_ai/
   config.py            settings from JOBMATCH_* environment variables
   logging_config.py    JSON logs with a request ID on every line
-  accounts.py          passwords, sessions, slowing down sign-in guesses
-  api/                 FastAPI app, sign-in, middleware, dependencies
+  accounts.py          passwords, sessions, device cookies
+  admin.py             command line for the admin role
+  ratelimit.py         rate limits counted in PostgreSQL
+  api/                 FastAPI app, sign-in, feedback, admin stats, errors, middleware
   db/
     models.py          all tables, constraints and indexes
     session.py         engine and one session per request
@@ -203,7 +232,8 @@ web/                   Next.js web app: pages, components, API client, Playwrigh
 docs/                  design documents, and a learning guide per phase
 ```
 
-Read [docs/schema.md](docs/schema.md) for the design decisions and
+Read [docs/schema.md](docs/schema.md) for the design decisions,
+[docs/security.md](docs/security.md) for limits, errors and headers, and
 [docs/queries.md](docs/queries.md) for the SQL. The guides in
 [docs/learning/](docs/learning/) explain the concepts behind each phase.
 

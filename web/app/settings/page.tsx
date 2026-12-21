@@ -96,7 +96,7 @@ function PreferencesForm({ initial }: { initial: PreferencesResponse }) {
           </div>
           <div className="field">
             <label htmlFor="salary">Minimum yearly salary</label>
-            <div className="row" style={{ flexWrap: "nowrap" }}>
+            <div className="row nowrap">
               <input
                 id="salary"
                 type="number"
@@ -108,7 +108,7 @@ function PreferencesForm({ initial }: { initial: PreferencesResponse }) {
               <input
                 aria-label="Currency"
                 maxLength={3}
-                style={{ width: "5.5rem" }}
+                className="narrow-input"
                 placeholder="EUR"
                 value={form.salary_currency ?? ""}
                 onChange={(e) => setForm({ ...form, salary_currency: e.target.value.toUpperCase() })}

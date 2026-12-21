@@ -206,3 +206,37 @@ def test_profile_text_leaves_out_level_and_person() -> None:
 
     assert profile_text(profile) == "Data Engineer\nSkills: python"
     assert profile_text(CandidateProfile()) == ""
+
+
+def test_what_reaches_the_llm_has_no_name_or_contact_details(
+    client: TestClient, llm: FakeLLM
+) -> None:
+    lines = [*RESUME_LINES[:3], "Example Street 12, 10115 Berlin", *RESUME_LINES[3:]]
+    body = upload(client, make_docx(lines), use_ai="true").json()
+
+    sent = " ".join(str(m["content"]) for m in llm.calls[0])
+    for gone in ("Mira", "Testperson", "example.com", "0000", "1993", "Example Street", "10115"):
+        assert gone not in sent
+    assert "Berlin" in sent and "Python" in sent  # what matching needs stays
+    assert any("possible name" in item for item in body["redacted"])
+    assert any("email" in item for item in body["redacted"])
+
+
+def test_resume_uploads_are_limited_per_user(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from jobmatch_ai.config import get_settings
+
+    monkeypatch.setenv("JOBMATCH_RATE_LIMITS", '{"resume_user": [1, 3600]}')
+    get_settings.cache_clear()
+    try:
+        assert upload(client, make_pdf(RESUME_LINES)).status_code == 200
+        refused = upload(client, make_pdf(RESUME_LINES))
+        assert (refused.status_code, refused.json()["code"]) == (429, "rate_limited")
+    finally:
+        get_settings.cache_clear()
+
+
+def test_a_bad_file_has_a_code_the_page_can_use(client: TestClient) -> None:
+    body = upload(client, b"not a resume").json()
+    assert body == {"detail": "Please upload a PDF or DOCX file.", "code": "invalid_file"}

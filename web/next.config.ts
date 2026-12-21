@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Other sites' windows can't hold a reference to ours (window.opener).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // The Content-Security-Policy is set per request in proxy.ts (it needs a nonce).
         ],
       },
     ];

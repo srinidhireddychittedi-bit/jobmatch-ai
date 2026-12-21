@@ -257,7 +257,7 @@ export function ProfileEditor({ initial, saving, submitLabel, onSave, onCancel }
                 onChange={(e) =>
                   update<Education>("education", index, { ...school, [key]: e.target.value || null })
                 }
-                style={{ flex: "1 1 10rem", width: "auto" }}
+                className="grow-input"
               />
             ))}
             <button type="button" className="danger" onClick={() => remove("education", index)}>

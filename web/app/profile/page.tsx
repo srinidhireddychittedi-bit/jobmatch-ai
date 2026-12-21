@@ -43,7 +43,7 @@ function Upload({ onDraft }: { onDraft: (draft: Draft) => void }) {
 
   return (
     <form className="card" onSubmit={onSubmit}>
-      <h2 style={{ marginTop: 0 }}>Read a résumé</h2>
+      <h2 className="flush">Read a résumé</h2>
       <div className="field">
         <label htmlFor="resume">Résumé file (PDF or DOCX, at most 5 MB)</label>
         <input id="resume" ref={input} type="file" accept=".pdf,.docx" />
@@ -52,10 +52,12 @@ function Upload({ onDraft }: { onDraft: (draft: Draft) => void }) {
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>
           Send the résumé text to the AI provider to read it.
-          <span className="hint" style={{ display: "block" }}>
-            Emails, phone numbers, links and labelled personal details are removed first, but a
-            name or an unlabelled address may remain. Without this, simple rules on our server
-            find known skills and stated years only.
+          <span className="hint block">
+            What is sent: the text of your résumé, without emails, phone numbers, links,
+            labelled personal lines (such as date of birth), street addresses, postcodes and a
+            name at the top. These are removed by rules, so something personal written in an
+            unusual way can remain. The file itself is never sent. Without this box, simple
+            rules on our server find known skills and stated years, and nothing leaves it.
           </span>
         </span>
       </label>
@@ -90,6 +92,12 @@ function DraftWarnings({ draft }: { draft: Draft }) {
             ))}
           </ul>
         </details>
+      )}
+      {draft.redacted.length > 0 && (
+        <p>
+          Removed before reading{draft.method === "llm" ? " (not sent to the AI provider)" : ""}:{" "}
+          {draft.redacted.join(", ")}.
+        </p>
       )}
       {draft.unmatched_skills.length > 0 && (
         <p>

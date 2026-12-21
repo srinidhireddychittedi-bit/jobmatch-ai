@@ -136,6 +136,26 @@ ranking. Weights are scaled to add up to 1; unknown names and negative numbers a
 - Unknown values are left out. Otherwise the weights would learn which postings happen to be complete.
 - `personalised=false` turns it off. The answer shows `weight_factors`, so the effect is visible.
 
+## Explicit feedback (Phase 6B)
+
+Saves and dismissals are *implicit* signals: they show what someone did, not why. A save can
+mean "apply later" or "show a friend"; a dismissal can mean "wrong city" or "seen it already".
+Phase 6B adds *explicit* feedback: "Is this job relevant to you?" with 👍/👎, an optional reason
+from a fixed list (`skills_match`, `wrong_location`, `wrong_seniority`, ...) and an optional
+comment ([api/feedback.py](../src/jobmatch_ai/api/feedback.py)).
+
+The two are stored apart and never mixed: feedback is not turned into a save, and a save is
+not counted as "relevant". Each feedback row points at the latest impression of that job for
+that user (`impression_id`), so it carries the position and the ranking (`weighted` or
+`vector`) the job had when it was judged. That is what a future evaluation needs to measure,
+for example, whether jobs judged relevant were ranked higher, and what a learning-to-rank model
+would train on, with position bias in mind (jobs at the top are looked at more).
+
+Nothing uses the feedback yet: the ranking, its weights and the personalisation are unchanged
+in 6B, and there is not enough feedback to train or evaluate anything. Feedback from the
+assistant ("Was this answer helpful?", reasons such as `incorrect` or `missed_request`) is meant
+for the assistant's evaluation in the same way.
+
 ## Variety and skill gaps
 
 At most two jobs per company, unless there aren't enough others. Jobs without a company aren't capped.

@@ -95,3 +95,26 @@ def sign_up(client: TestClient, email: str | None = None) -> int:
     response = client.post("/auth/register", json={"email": email, "password": PASSWORD})
     assert response.status_code == 201, response.text
     return int(response.json()["id"])
+
+
+def make_test_app(db: Session, embedder: Any = None) -> Any:
+    """The real app on the test's database session, with a fake embedder and no LLM."""
+    from jobmatch_ai.api.app import create_app
+    from jobmatch_ai.api.deps import (
+        get_agent_llm,
+        get_embedder,
+        get_resume_llm,
+        get_search_services,
+    )
+    from jobmatch_ai.db.session import get_session
+    from jobmatch_ai.search.service import SearchServices
+    from tests.fakes import FakeEmbedder
+
+    embedder = embedder or FakeEmbedder()
+    app = create_app()
+    app.dependency_overrides[get_session] = lambda: (yield db)
+    app.dependency_overrides[get_embedder] = lambda: embedder
+    app.dependency_overrides[get_search_services] = lambda: SearchServices(embedder, None, None)
+    app.dependency_overrides[get_resume_llm] = lambda: None
+    app.dependency_overrides[get_agent_llm] = lambda: None
+    return app

@@ -815,7 +815,8 @@ def test_an_unexpected_error_is_streamed_and_releases_the_session(
     got = events(client.post(f"/me/agent/sessions/{world.chat.id}/stream", json=body))
 
     assert got == [("error", {"detail": "Something went wrong. Anything the assistant saved "
-                                        "is listed in the conversation."})]  # fmt: skip
+                                        "is listed in the conversation.",
+                                        "code": "turn_failed"})]  # fmt: skip
     assert world.chat.busy_until is None
 
 

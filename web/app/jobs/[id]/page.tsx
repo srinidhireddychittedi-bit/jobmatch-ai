@@ -62,7 +62,7 @@ export default function JobPage() {
         posting is the reference.
       </p>
       <h2>Description</h2>
-      <div className="card" style={{ whiteSpace: "pre-wrap" }}>
+      <div className="card prewrap">
         {job.description}
       </div>
     </>

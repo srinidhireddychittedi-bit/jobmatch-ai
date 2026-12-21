@@ -3,10 +3,11 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from jobmatch_ai.api.deps import CurrentUserId, DbSession, EmbedderDep, ResumeLLM
+from jobmatch_ai.api.deps import CurrentUserId, DbSession, EmbedderDep, ResumeLLM, limit_user
+from jobmatch_ai.api.errors import ApiError
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import Job
 from jobmatch_ai.ingest.skills import SkillMatcher
@@ -31,11 +32,13 @@ from jobmatch_ai.recommendations.service import (
 router = APIRouter(prefix="/me", tags=["recommendations"])
 
 JobId = Annotated[int, Path(ge=1, le=2**63 - 1)]
-NO_PROFILE = HTTPException(409, "Save a profile first, so that jobs can be compared with it.")
-NO_JOB = HTTPException(404, "This job doesn't exist.")
+NO_PROFILE = ApiError(
+    409, "Save a profile first, so that jobs can be compared with it.", "no_profile"
+)
+NO_JOB = ApiError(404, "This job doesn't exist.", "job_not_found")
 
 
-@router.get("/recommendations")
+@router.get("/recommendations", dependencies=[Depends(limit_user("recommendations_user"))])
 def get_recommendations(
     db: DbSession,
     user_id: CurrentUserId,
@@ -80,7 +83,10 @@ class SummaryResponse(BaseModel):
     explanation: Explanation
 
 
-@router.get("/recommendations/{job_id}/summary")
+@router.get(
+    "/recommendations/{job_id}/summary",
+    dependencies=[Depends(limit_user("recommendations_user"))],
+)
 def get_summary(
     job_id: JobId,
     db: DbSession,
@@ -116,7 +122,9 @@ class InteractionResponse(BaseModel):
     id: int
 
 
-@router.post("/interactions", status_code=201)
+@router.post(
+    "/interactions", status_code=201, dependencies=[Depends(limit_user("interactions_user"))]
+)
 def add_interaction(
     body: InteractionRequest, db: DbSession, user_id: CurrentUserId
 ) -> InteractionResponse:
@@ -128,7 +136,10 @@ def add_interaction(
     return InteractionResponse(id=interaction.id)
 
 
-@router.delete("/interactions/{job_id}", status_code=204)
+@router.delete(
+    "/interactions/{job_id}", status_code=204,
+    dependencies=[Depends(limit_user("interactions_user"))],
+)  # fmt: skip
 def remove_interactions(job_id: JobId, db: DbSession, user_id: CurrentUserId) -> None:
     """Forget what you did with this job, so that it can be recommended again."""
     if db.get(Job, job_id) is None:
@@ -243,7 +254,7 @@ def put_preferences(
     try:
         updated = CandidateProfile.model_validate({**profile.model_dump(), **body.model_dump()})
     except ValueError as exc:  # e.g. a salary without a currency
-        raise HTTPException(422, str(exc).splitlines()[-1]) from None
+        raise ApiError(422, str(exc).splitlines()[-1], "invalid_input") from None
     save_profile(db, user_id, updated, embedder)
     db.commit()
     return _preferences(db, user_id, embedder)

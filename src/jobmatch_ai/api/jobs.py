@@ -3,10 +3,11 @@ openly, and some of them (Remotive) ask that the listings aren't put behind a si
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, Depends, Path
 from sqlalchemy import select
 
-from jobmatch_ai.api.deps import DbSession
+from jobmatch_ai.api.deps import DbSession, limit_ip
+from jobmatch_ai.api.errors import ApiError
 from jobmatch_ai.db.models import Job, JobSkill, Skill
 from jobmatch_ai.recommendations.service import JobCard, load_cards
 
@@ -23,14 +24,14 @@ class JobDetails(JobCard):
     preferred_skills: list[str] | None
 
 
-@router.get("/jobs/{job_id}")
+@router.get("/jobs/{job_id}", dependencies=[Depends(limit_ip("job_ip"))])
 def get_job(job_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: DbSession) -> JobDetails:
     """A job with its posting text and the skills read from it. Expired jobs are still shown,
     marked by `status`, because a saved job can expire."""
     job = db.get(Job, job_id)
     cards = load_cards(db, [job_id])
     if job is None or not cards:
-        raise HTTPException(404, "This job doesn't exist.")
+        raise ApiError(404, "This job doesn't exist.", "job_not_found")
     required: list[str] | None = None
     preferred: list[str] | None = None
     if job.extraction_hash is not None:

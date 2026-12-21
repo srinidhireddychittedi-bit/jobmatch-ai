@@ -6,15 +6,18 @@ An endpoint just declares `db: DbSession` and FastAPI opens a session for the
 request and closes it afterwards. Tests swap it with app.dependency_overrides.
 """
 
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import Cookie, Depends, HTTPException
+from fastapi import Cookie, Depends, Request
 from sqlalchemy.orm import Session
 
-from jobmatch_ai import accounts
+from jobmatch_ai import accounts, ratelimit
+from jobmatch_ai.api.errors import ApiError
 from jobmatch_ai.config import get_settings
+from jobmatch_ai.db.models import User
 from jobmatch_ai.db.session import get_session
 from jobmatch_ai.llm.base import ChatClient, LLMClient
 from jobmatch_ai.llm.embeddings import Embedder
@@ -83,13 +86,59 @@ def get_optional_user_id(db: DbSession, token: SessionCookie = None) -> int | No
     return accounts.user_for_token(db, token, datetime.now(UTC)) if token else None
 
 
-def get_current_user_id(user_id: Annotated[int | None, Depends(get_optional_user_id)]) -> int:
+def get_current_user_id(db: DbSession, token: SessionCookie = None) -> int:
     """The signed-in user, from the session cookie. Never from the URL or the body, so a
     request can only reach its own user's data."""
-    if user_id is None:
-        raise HTTPException(401, "Please sign in.")
+    if not token:
+        raise ApiError(401, "Please sign in.", "not_signed_in")
+    user_id = accounts.user_for_token(db, token, datetime.now(UTC))
+    if user_id is None:  # expired, signed out elsewhere, or not ours
+        raise ApiError(401, "Your session has ended. Please sign in again.", "session_expired")
     return user_id
 
 
 OptionalUserId = Annotated[int | None, Depends(get_optional_user_id)]
 CurrentUserId = Annotated[int, Depends(get_current_user_id)]
+
+
+def get_admin_user_id(user_id: CurrentUserId, db: DbSession) -> int:
+    """Read from the database on every request, so taking the role away works at once."""
+    user = db.get(User, user_id)
+    if user is None or not user.is_admin:
+        raise ApiError(403, "This page is for administrators only.", "admin_only")
+    return user_id
+
+
+AdminUserId = Annotated[int, Depends(get_admin_user_id)]
+
+
+def client_ip(request: Request) -> str:
+    """The client's address. X-Forwarded-For is believed only from a configured proxy, and
+    then the last address in it that isn't one of our proxies: a client can put anything
+    at the start of that header, but each proxy appends what it saw."""
+    peer = request.client.host if request.client else "unknown"
+    trusted = get_settings().trusted_proxies
+    if peer not in trusted:
+        return peer
+    forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",")]
+    return next((a for a in reversed(forwarded) if a and a not in trusted), peer)
+
+
+def limit_ip(name: str) -> Callable[..., None]:
+    """A dependency that counts the request against limit `name` for the client's address."""
+
+    def dependency(request: Request, db: DbSession) -> None:
+        ratelimit.hit(db, name, f"ip:{client_ip(request)}")
+        db.commit()  # counted even if the request fails later
+
+    return dependency
+
+
+def limit_user(name: str) -> Callable[..., None]:
+    """A dependency that counts the request against limit `name` for the signed-in user."""
+
+    def dependency(user_id: CurrentUserId, db: DbSession) -> None:
+        ratelimit.hit(db, name, f"user:{user_id}")
+        db.commit()
+
+    return dependency

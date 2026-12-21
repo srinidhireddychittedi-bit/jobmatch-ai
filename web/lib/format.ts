@@ -45,7 +45,9 @@ export function safeUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : null;
+    const web = parsed.protocol === "https:" || parsed.protocol === "http:";
+    // A link with a user name in it ("https://bank.example@evil.example") misleads the reader.
+    return web && !parsed.username && !parsed.password ? parsed.toString() : null;
   } catch {
     return null;
   }
@@ -58,4 +60,18 @@ export function splitList(text: string): string[] {
     .map((item) => item.trim())
     .filter(Boolean);
   return [...new Set(items)];
+}
+
+/** Where to go after signing in: only a path on this site, never another website.
+ * "//evil.example" and "/\\evil.example" are read by browsers as other sites, so they and
+ * anything with control characters fall back to the default. */
+export function safeNextPath(next: string | null, fallback = "/recommendations"): string {
+  if (!next || !next.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(next)) return fallback;
+  try {
+    const base = "https://this.site.invalid";
+    const url = new URL(next, base);
+    return url.origin === base ? url.pathname + url.search + url.hash : fallback;
+  } catch {
+    return fallback;
+  }
 }

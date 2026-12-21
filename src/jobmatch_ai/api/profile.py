@@ -8,17 +8,20 @@ Two steps, so nothing is stored that the user hasn't seen:
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel
 
-from jobmatch_ai.api.deps import CurrentUserId, DbSession, EmbedderDep, ResumeLLM
+from jobmatch_ai.api.deps import CurrentUserId, DbSession, EmbedderDep, ResumeLLM, limit_user
+from jobmatch_ai.api.errors import ApiError
+from jobmatch_ai.config import get_settings
 from jobmatch_ai.ingest.skills import SkillMatcher
 from jobmatch_ai.profile.documents import (
     MAX_FILE_BYTES,
     MAX_TEXT_CHARS,
+    ResumeBusy,
     ResumeError,
-    read_resume,
-    remove_contact_details,
+    read_resume_bounded,
+    redact,
 )
 from jobmatch_ai.profile.extraction import draft_profile
 from jobmatch_ai.profile.models import CandidateProfile
@@ -32,6 +35,7 @@ class DraftResponse(BaseModel):
     method: str
     unmatched_skills: list[str]
     removed: list[str]
+    redacted: list[str]  # what was taken out before extraction, e.g. "1 × email address"
     notes: list[str]
 
 
@@ -44,7 +48,11 @@ class ProfileResponse(BaseModel):
 
 # The limit counts the whole request, so it leaves some room around the file. It stops an
 # oversized upload while it arrives; read_resume then checks the file itself.
-@router.post("/resume", max_body_size=MAX_FILE_BYTES + 100_000)
+@router.post(
+    "/resume",
+    max_body_size=MAX_FILE_BYTES + 100_000,
+    dependencies=[Depends(limit_user("resume_user"))],
+)
 def read_resume_file(
     file: Annotated[UploadFile, File(description="PDF or DOCX, at most 5 MB")],
     db: DbSession,
@@ -54,17 +62,25 @@ def read_resume_file(
 ) -> DraftResponse:
     """Read a résumé and return a draft profile to review. Nothing is saved.
 
-    With `use_ai`, the text is sent to the configured LLM provider. Email, phone, links and
-    labelled personal details are removed first, but a name or an unlabelled address may remain.
-    Without it, simple rules run on this server and only find known skills and stated years.
+    With `use_ai`, the text is sent to the configured LLM provider. Emails, phone numbers,
+    links, labelled personal lines, street addresses, postcodes and a name line at the top are
+    removed first (rules, so something personal may remain). Without it, simple rules run on
+    this server and only find known skills and stated years. The file is read in a separate
+    process with a time limit, so a hostile file can't hold the server.
     """
     try:
-        resume = read_resume(file.file.read())
+        resume = read_resume_bounded(file.file.read(), get_settings().resume_parse_seconds)
+    except ResumeBusy:
+        raise ApiError(
+            503,
+            "Many résumés are being read right now. Please try again shortly.",
+            "busy",
+            headers={"Retry-After": "5"},
+        ) from None
     except ResumeError as exc:
-        raise HTTPException(422, str(exc)) from exc
-    draft = draft_profile(
-        remove_contact_details(resume.text), SkillMatcher(db), llm if use_ai else None
-    )
+        raise ApiError(422, str(exc), "invalid_file") from exc
+    redacted = redact(resume.text)
+    draft = draft_profile(redacted.text, SkillMatcher(db), llm if use_ai else None)
     if use_ai and llm is None:
         draft.notes.append("No AI service is configured, so simple rules were used.")
     if resume.truncated:
@@ -74,6 +90,7 @@ def read_resume_file(
         method=draft.method,
         unmatched_skills=draft.unmatched_skills,
         removed=draft.removed,
+        redacted=redacted.summary(),
         notes=draft.notes,
     )
 
@@ -103,5 +120,5 @@ def remove_profile(db: DbSession, user_id: CurrentUserId) -> None:
 def _stored(db: DbSession, user_id: int, embedder: EmbedderDep) -> ProfileResponse:
     stored = load_profile(db, user_id, embedder.model_name)
     if stored is None:
-        raise HTTPException(404, "There is no profile yet. Upload a résumé or enter one.")
+        raise ApiError(404, "There is no profile yet. Upload a résumé or enter one.", "no_profile")
     return ProfileResponse.model_validate(stored, from_attributes=True)

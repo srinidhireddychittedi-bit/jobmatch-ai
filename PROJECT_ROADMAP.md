@@ -15,8 +15,8 @@ Each phase starts only after it is approved.
 | 4B | Recommendations | Done: preliminary evaluation with invented candidates and AI labels |
 | 5 | Tool-using agent | Done: tested with a scripted model; live smoke test of 9 conversations only |
 | 6A | Authentication and web interface | Done: browser-tested with made-up jobs and a scripted assistant; open security items listed under 6A |
-| 6B | Feedback, admin statistics, limits, friendly errors | Next, not started |
-| 6C | Agent and extraction hardening | Partial: extraction done; the agent fixes listed for 6C were done in 5 and need repeated live runs |
+| 6B | Feedback, admin statistics, limits, friendly errors | Done: tested locally; password reset and email check wait for approval of an email service |
+| 6C | Agent and extraction hardening | Next. Partial: extraction done; the agent fixes listed for 6C were done in 5 and need repeated live runs |
 | 7A | One evaluation command, human labelling, versioned datasets | Partial |
 | 7B | Larger search and recommendation benchmarks | Pending |
 | 7C | Larger extraction and agent evaluations | Blocked by the API quota and human labels |
@@ -39,8 +39,8 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 | Search | Full-text, vector, hybrid, rerank | Done, plus checked filters and a total time limit for query parsing. `exclude_keywords` added in 5 |
 | Résumé, profile, recommendations | Built. The recommender didn't beat plain similarity (NDCG@10 0.592 and 0.624 against 0.692) | Résumé and profile done, with evidence checks and less personal data sent out ([comparison](docs/learning/phase-4a-profiles.md#what-the-original-did-and-what-changed)). Recommendations done: ahead of plain similarity if place and level count (0.659 against 0.332), behind on the kind of work alone (0.648 against 0.781) ([why the original lost](docs/recommendations.md#why-did-the-original-lose-to-plain-similarity)) |
 | Agent | Built. 10 of 11 test scenarios passed; "save on request" failed | Done: 11 tools, deterministic permission guard, answer checks, deterministic fallback, memory API ([docs/agent.md](docs/agent.md)). Live smoke test: 8 of 9 scenarios after fixes, the save-after-outage case included; 18 conversations in all, not an accuracy figure |
-| API | 21 endpoints, sign-in | Sign-up, sign-in, sign-out, `/auth/me`; public `/search`, `/jobs/{id}`, `/health`, `/ready`; signed-in `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions` (and history), `/me/saved`, `/me/skill-gaps`, `/me/preferences`, `/me/agent/sessions` (messages and a stream), `/me/memories` |
-| Web interface | Next.js app | Done in 6A: ten pages, streamed assistant, 16 browser tests ([docs/web.md](docs/web.md)) |
+| API | 21 endpoints, sign-in | Sign-up, sign-in, sign-out, `/auth/me`; public `/search`, `/jobs/{id}`, `/health`, `/ready`; signed-in `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions` (and history), `/me/saved`, `/me/skill-gaps`, `/me/preferences`, `/me/agent/sessions` (messages and a stream), `/me/memories`; 6B: `/me/feedback` (and options), admin-only `/admin/stats` |
+| Web interface | Next.js app | Done in 6A: ten pages, streamed assistant. 6B: feedback, admin page, CSP; 23 browser tests ([docs/web.md](docs/web.md)) |
 | Evaluation | Four separate commands, all labels made by an AI assistant | Search, extraction and recommendation suites, dataset versions, human review page for extraction |
 | CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | Pending: 7D, 8A, 8B |
 
@@ -49,8 +49,8 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 | Gap | Phase |
 |---|---|
 | Recommendation impressions aren't recorded, so click rates can't be computed | Recorded since 4B. Click rates need real users: 8B |
-| No rate limit on sign-in, no sign-out on the server, no password reset or email check, token in `sessionStorage` | 6A: limit per email, sign-out on the server, HttpOnly cookie. Password reset and email check: 6B |
-| The `feedback` table is never written; no admin dashboard | 6B, 8B |
+| No rate limit on sign-in, no sign-out on the server, no password reset or email check, token in `sessionStorage` | 6A: sign-out on the server, HttpOnly cookie. 6B: limits per address, email and device. Password reset and email check: need an email service (approval) |
+| The `feedback` table is never written; no admin dashboard | 6B: feedback on jobs and answers, admin statistics page. Full dashboard: 8B |
 | Résumé upload in a browser, mobile layout and accessibility never tested | 6A: browser tests for upload, a 390 px screen and keyboard-only sign-in. No screen-reader audit |
 | The agent saves a job and then shows an error, because its last message is malformed JSON | Fixed in 5 (writes confirmed before the answer; tested for malformed output, outage, timeout, rate limit) |
 | The prompt-injection scenarios never reached the safety check | Fixed in 5: a scripted model that obeys the injection is blocked for every write tool. Real-model attacks: 7C |
@@ -143,13 +143,14 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
   when the AI fails. No real AI was called in these tests. Details: [docs/auth.md](docs/auth.md),
   [docs/web.md](docs/web.md).
 - **Open security and privacy items** (none blocks local use; all block a public deployment):
-  - no limit per IP address on sign-in; locking per email lets anyone block an account's
-    sign-in for 15 minutes (8A, with the real client address behind a proxy);
-  - no email check, password reset, account deletion or "sign out everywhere" (6B, 8A);
-  - no Content-Security-Policy header: a strict one needs a nonce per request (8A);
-  - résumé redaction removes emails, phone numbers, links and labelled details, but a name or
-    an unlabelled address can still reach the AI provider when the user consents; PDF text
-    order can be wrong for multi-column layouts (8A privacy review);
+  - ~~no limit per IP address on sign-in; locking per email lets anyone block an account~~
+    done in 6B (per address, per email and address, per email, per device cookie);
+  - no email check, password reset, account deletion or "sign out everywhere" (email: needs an
+    email service; deletion: 8A);
+  - ~~no Content-Security-Policy header~~ done in 6B (nonce per request);
+  - résumé redaction: 6B also removes a name line at the top, street addresses and postcodes,
+    but it is rules, so unusual formats can still reach the AI provider when the user
+    consents; PDF text order can be wrong for multi-column layouts (8A privacy review);
   - streamed turns run in a thread of the API process: a restart in the middle loses the turn
     (the message stays, marked interrupted), and several API processes are untested (8A);
   - `GET /me/agent/sessions/{id}/messages` returns stored tool results, which hold the user's
@@ -165,6 +166,21 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 - **Accepted when:** repeated sign-in attempts are slowed down (done per email in 6A; per IP
   address still open); every input has a tested limit;
   no error shows internals; statistics need an admin role; LLM use is limited per user.
+- **Result (2026-12-21):** met, except password reset and email check (they need an external
+  email service, which needs approval). Built: explicit feedback on recommended jobs and
+  assistant answers, one row per user and target, linked to the latest impression, kept apart
+  from saves and dismissals; an admin role set only on the command line and checked on every
+  request; `/admin/stats` with definitions, denominators and "not recorded" where nothing is
+  measured; rate limits in PostgreSQL for every expensive endpoint (429 + `Retry-After`) with a
+  device cookie against lockouts; a trusted-proxy rule for client addresses; a 64 KB default
+  body limit; résumé parsing in a separate process with a time limit; one error format with
+  codes; a content security policy with a nonce per page view; more redaction; a fixed web port
+  (3100). 699 backend tests, 14 frontend unit tests, 23 Playwright tests (no real AI called).
+  Details: [docs/security.md](docs/security.md), [docs/auth.md](docs/auth.md).
+- **Open:** password reset and email check (approval); a CAPTCHA if shared addresses hit the
+  sign-in limit; load tests of the limits with several processes (8A); Redis for the counters
+  if the database write becomes a bottleneck (8A); account deletion and retention (8A); an
+  audit log of admin actions; the feedback isn't used for ranking yet (7, 9).
 
 ### 6C. Agent and extraction hardening
 

@@ -10,13 +10,17 @@ import { useAuth } from "./AuthProvider";
 import { Loading } from "./Status";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, endedReason } = useAuth();
   const path = usePathname();
   if (loading) return <Loading />;
   if (!user) {
     return (
       <div className="empty">
-        <p>This page shows your own data, so you need to sign in first.</p>
+        <p>
+          {endedReason === "session_expired"
+            ? "Your session has ended, so you were signed out. Please sign in again."
+            : "This page shows your own data, so you need to sign in first."}
+        </p>
         <p>
           <Link className="button" href={`/login?next=${encodeURIComponent(path)}`}>
             Sign in

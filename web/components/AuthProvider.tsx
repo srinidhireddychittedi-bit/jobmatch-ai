@@ -6,12 +6,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, SIGNED_OUT_EVENT } from "@/lib/api";
 import type { User } from "@/lib/types";
 
 type Auth = {
   user: User | null;
   loading: boolean;
+  /** Set when a session ended while the page was open: "session_expired" or "not_signed_in". */
+  endedReason: string;
   setUser: (user: User | null) => void;
   signOut: () => Promise<void>;
 };
@@ -21,6 +23,7 @@ const AuthContext = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [endedReason, setEndedReason] = useState("");
 
   useEffect(() => {
     api<User>("/auth/me")
@@ -32,13 +35,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // Any request that finds the session gone signs the page out, so it asks to sign in again
+  // instead of showing errors (RequireAuth explains why).
+  useEffect(() => {
+    const ended = (event: Event) => {
+      setUser(null);
+      setEndedReason((event as CustomEvent<string>).detail ?? "");
+    };
+    window.addEventListener(SIGNED_OUT_EVENT, ended);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, ended);
+  }, []);
+
   const signOut = useCallback(async () => {
     await api("/auth/logout", { method: "POST" });
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, setUser, signOut }}>
+    <AuthContext.Provider value={{ user, loading, endedReason, setUser, signOut }}>
       {children}
     </AuthContext.Provider>
   );

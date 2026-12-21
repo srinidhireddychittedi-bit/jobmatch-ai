@@ -9,12 +9,11 @@ import { useState } from "react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { api, ApiError } from "@/lib/api";
+import { safeNextPath } from "@/lib/format";
 import type { User } from "@/lib/types";
 
-/** Where to go after signing in: only a path on this site, never another website. */
 export function nextPath(search: string): string {
-  const next = new URLSearchParams(search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/recommendations";
+  return safeNextPath(new URLSearchParams(search).get("next"));
 }
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {

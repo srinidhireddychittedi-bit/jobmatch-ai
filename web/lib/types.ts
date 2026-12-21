@@ -1,7 +1,13 @@
 // The shapes the backend returns. Each mirrors a Pydantic model; the file next to each type
 // names it, so a change on one side is easy to follow to the other.
 
-export type User = { id: number; email: string; session_expires_at?: string | null };
+// api/auth.py: UserOut. is_admin only decides what the page offers; the API checks it again.
+export type User = {
+  id: number;
+  email: string;
+  is_admin: boolean;
+  session_expires_at?: string | null;
+};
 
 // recommendations/service.py: JobCard
 export type JobCard = {
@@ -120,6 +126,7 @@ export type Draft = {
   method: string;
   unmatched_skills: string[];
   removed: string[];
+  redacted: string[];
   notes: string[];
 };
 export type StoredProfile = {
@@ -151,6 +158,7 @@ export type AgentReply = {
   trace: TraceStep[];
   notes: string[];
   replayed: boolean;
+  message_id?: number | null;
 };
 export type StoredMessage = {
   id: number;
@@ -160,3 +168,31 @@ export type StoredMessage = {
   created_at: string;
 };
 export type Memory = { id: number; kind: "preference" | "fact"; content: string; created_at: string };
+
+// api/feedback.py: FeedbackOut
+export type Feedback = {
+  id: number;
+  job_id: number | null;
+  message_id: number | null;
+  rating: 1 | -1;
+  reason: string | null;
+  comment: string | null;
+  impression_id: number | null;
+  created_at: string;
+  updated_at: string | null;
+};
+
+// api/admin.py: Stats
+export type Metric = {
+  key: string;
+  group: string;
+  label: string;
+  value: number | null;
+  denominator: number | null;
+  definition: string;
+};
+export type AdminStats = {
+  generated_at: string;
+  metrics: Metric[];
+  jobs_by_source: { name: string; active: number; expired: number }[];
+};

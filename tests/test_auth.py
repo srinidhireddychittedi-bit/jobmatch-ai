@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from jobmatch_ai import accounts
+from jobmatch_ai import accounts, ratelimit
 from jobmatch_ai.api.app import create_app
 from jobmatch_ai.api.deps import SESSION_COOKIE, get_embedder, get_search_services
 from jobmatch_ai.config import Settings, get_settings
@@ -119,7 +119,11 @@ def test_wrong_password_and_unknown_email_look_the_same(client: TestClient, app:
     unknown = login(client, "nobody@example.com")
 
     assert wrong.status_code == unknown.status_code == 401
-    assert wrong.json() == unknown.json() == {"detail": "Incorrect email or password."}
+    assert (
+        wrong.json()
+        == unknown.json()
+        == {"detail": "Incorrect email or password.", "code": "invalid_credentials"}
+    )
     assert SESSION_COOKIE not in client.cookies
 
 
@@ -132,23 +136,108 @@ def test_a_user_without_a_password_cannot_sign_in(client: TestClient, db: Sessio
 def test_repeated_failures_pause_sign_in_for_that_email(client: TestClient, app: Any) -> None:
     sign_up(TestClient(app), "eve@example.com")
     sign_up(TestClient(app), "frank@example.com")
-    for _ in range(accounts.MAX_FAILURES):
+    for _ in range(ratelimit.limit_for("login_fail_account_ip").count):
         assert login(client, "eve@example.com", "guess guess").status_code == 401
 
     paused = login(client, "EVE@example.com")  # even the right password waits
 
     assert paused.status_code == 429
+    assert paused.json()["code"] == "login_paused"
     assert 0 < int(paused.headers["retry-after"]) <= 15 * 60
     assert login(client, "frank@example.com").status_code == 200  # other accounts unaffected
 
 
-def test_success_clears_earlier_failures(client: TestClient, app: Any, db: Session) -> None:
+def test_success_clears_earlier_failures(client: TestClient, app: Any) -> None:
     sign_up(TestClient(app), "gina@example.com")
-    for _ in range(accounts.MAX_FAILURES - 1):
+    limit = ratelimit.limit_for("login_fail_account_ip").count
+    for _ in range(limit - 1):
         login(client, "gina@example.com", "guess guess")
-
     assert login(client, "gina@example.com").status_code == 200
-    assert accounts.wait_before_login(db, "gina@example.com", datetime.now(UTC)) is None
+
+    for _ in range(limit - 1):  # a fresh allowance after the success
+        assert login(client, "gina@example.com", "guess guess").status_code == 401
+    assert login(client, "gina@example.com").status_code == 200
+
+
+def from_address(app: Any, address: str) -> TestClient:
+    return TestClient(app, client=(address, 50000))
+
+
+def test_an_attacker_cannot_lock_the_owner_out_of_their_own_browser(app: Any) -> None:
+    """Guessing from many addresses pauses the account everywhere except in browsers the owner
+    has signed in with before (they hold a device cookie)."""
+    owner = TestClient(app)
+    sign_up(owner, "hana@example.com")
+    owner.post("/auth/logout")
+    attempts = ratelimit.limit_for("login_fail_account").count
+    for i in range(attempts):
+        attacker = from_address(app, f"203.0.113.{i % 250 + 1}")  # a new address every time
+        assert login(attacker, "hana@example.com", "guess guess").status_code == 401
+
+    elsewhere = login(from_address(app, "198.51.100.7"), "hana@example.com")
+    assert elsewhere.status_code == 429
+    assert login(owner, "hana@example.com").status_code == 200
+
+
+def test_guessing_with_a_stolen_device_cookie_is_limited_too(app: Any) -> None:
+    browser = TestClient(app)
+    sign_up(browser, "ivan@example.com")
+    browser.post("/auth/logout")
+    for _ in range(ratelimit.limit_for("login_fail_device").count):
+        assert login(browser, "ivan@example.com", "guess guess").status_code == 401
+
+    assert login(browser, "ivan@example.com").status_code == 429
+
+
+def test_a_device_cookie_of_another_account_does_not_help(app: Any) -> None:
+    browser = TestClient(app)
+    sign_up(browser, "jo@example.com")
+    sign_up(TestClient(app), "kim@example.com")
+    for i in range(ratelimit.limit_for("login_fail_account").count):
+        login(from_address(app, f"203.0.113.{i + 1}"), "kim@example.com", "guess guess")
+
+    assert login(browser, "kim@example.com").status_code == 429
+
+
+def test_many_sign_ins_from_one_address_are_limited(app: Any) -> None:
+    client = from_address(app, "192.0.2.10")
+    for i in range(ratelimit.limit_for("login_ip").count):
+        login(client, f"nobody{i}@example.com", "guess guess")
+
+    refused = login(client, "someone@example.com")
+    assert refused.status_code == 429
+    assert refused.json()["code"] == "rate_limited"
+    assert int(refused.headers["retry-after"]) > 0
+    assert login(from_address(app, "192.0.2.11"), "someone@example.com").status_code == 401
+
+
+def test_a_forwarded_address_is_ignored_unless_it_comes_from_a_trusted_proxy(app: Any) -> None:
+    client = from_address(app, "192.0.2.20")
+    for i in range(ratelimit.limit_for("login_ip").count):
+        # A different made-up X-Forwarded-For each time must not give a new allowance.
+        client.post("/auth/login", json={"email": "x@example.com", "password": "guess guess"},
+                    headers={"X-Forwarded-For": f"10.0.0.{i + 1}"})  # fmt: skip
+    assert login(client, "x@example.com").status_code == 429
+
+
+def test_the_rightmost_untrusted_forwarded_address_counts(monkeypatch: Any) -> None:
+    from starlette.requests import Request
+
+    from jobmatch_ai.api.deps import client_ip
+
+    monkeypatch.setenv("JOBMATCH_TRUSTED_PROXIES", '["10.0.0.1"]')
+    get_settings.cache_clear()
+
+    def request(peer: str, forwarded: str) -> Request:
+        headers = [(b"x-forwarded-for", forwarded.encode())]
+        return Request({"type": "http", "client": (peer, 1), "headers": headers})
+
+    try:
+        assert client_ip(request("10.0.0.1", "1.1.1.1, 192.0.2.5")) == "192.0.2.5"
+        assert client_ip(request("10.0.0.1", "192.0.2.5, 10.0.0.1")) == "192.0.2.5"
+        assert client_ip(request("192.0.2.9", "1.1.1.1")) == "192.0.2.9"  # not our proxy
+    finally:
+        get_settings.cache_clear()
 
 
 # --- Tokens -------------------------------------------------------------------------------
@@ -181,7 +270,7 @@ def test_every_private_endpoint_needs_sign_in(client: TestClient, app: Any) -> N
     checked = 0
     for template, operations in paths.items():
         path = template.replace("{session_id}", "1").replace("{memory_id}", "1")
-        path = path.replace("{job_id}", "1")
+        path = path.replace("{job_id}", "1").replace("{feedback_id}", "1")
         for method in operations:
             response = client.request(method.upper(), path, json={})
             assert response.status_code == 401, (method, path, response.status_code)
@@ -240,7 +329,7 @@ def test_changes_from_other_sites_are_refused(client: TestClient) -> None:
     sign_up(client)
 
     evil = client.post("/me/agent/sessions", headers={"Origin": "https://evil.example"})
-    ours = client.post("/me/agent/sessions", headers={"Origin": "http://localhost:3000"})
+    ours = client.post("/me/agent/sessions", headers={"Origin": "http://localhost:3100"})
     reading = client.get("/me/agent/sessions", headers={"Origin": "https://evil.example"})
 
     assert evil.status_code == 403

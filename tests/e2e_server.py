@@ -9,6 +9,7 @@ The database named in JOBMATCH_E2E_DATABASE_URL is dropped and recreated on ever
 so its name must end in "_test".
 """
 
+import json
 import os
 import re
 import time
@@ -27,9 +28,13 @@ os.environ.update(
     JOBMATCH_ENVIRONMENT="test",
     JOBMATCH_LLM_PROVIDER="none",
     JOBMATCH_WEB_ORIGINS=f'["http://127.0.0.1:{WEB_PORT}", "http://localhost:{WEB_PORT}"]',
+    # Every browser test reaches the API through Next.js, so all of them share one address:
+    # the per-address limits are raised. The per-account sign-in limits stay as they are.
+    JOBMATCH_RATE_LIMITS=json.dumps(
+        {name: [5000, 60] for name in ("register_ip", "login_ip", "search_ip", "job_ip")}
+    ),
 )
 
-import json  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import uvicorn  # noqa: E402
@@ -38,6 +43,7 @@ from docx import Document  # noqa: E402
 from sqlalchemy import create_engine, make_url, select, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from jobmatch_ai.accounts import hash_password  # noqa: E402
 from jobmatch_ai.api.app import create_app  # noqa: E402
 from jobmatch_ai.api.deps import (  # noqa: E402
     get_agent_llm,
@@ -45,7 +51,7 @@ from jobmatch_ai.api.deps import (  # noqa: E402
     get_resume_llm,
     get_search_services,
 )
-from jobmatch_ai.db.models import JobSkill, Skill  # noqa: E402
+from jobmatch_ai.db.models import JobSkill, Skill, User  # noqa: E402
 from jobmatch_ai.ingest.skills import sync_vocabulary  # noqa: E402
 from jobmatch_ai.llm.base import ChatTurn, LLMUnavailableError, Message, Usage  # noqa: E402
 from jobmatch_ai.search.service import SearchServices  # noqa: E402
@@ -143,9 +149,15 @@ def seed(embedder: FakeEmbedder) -> None:
                 for name in [*spec["required"], *spec.get("preferred", [])]:
                     db.add(JobSkill(job_id=job.id, skill_id=skills[name],
                                     required=name in spec["required"]))  # fmt: skip
+        # The admin role is never given through the API; here it is set directly, as the
+        # command `python -m jobmatch_ai.admin grant` would.
+        db.add(User(email=ADMIN_EMAIL, password_hash=hash_password(ADMIN_PASSWORD), is_admin=True))
         db.commit()
     engine.dispose()
 
+
+ADMIN_EMAIL = "admin@example.com"
+ADMIN_PASSWORD = "e2e admin password"  # a made-up account in a throwaway test database
 
 GENERATED = Path(__file__).resolve().parents[1] / "web" / "e2e" / ".generated"
 
@@ -218,4 +230,7 @@ def build_app() -> Any:
 
 
 if __name__ == "__main__":
-    uvicorn.run(build_app(), host="127.0.0.1", port=API_PORT, log_level="warning")
+    # proxy_headers=False: uvicorn would otherwise believe X-Forwarded-For from 127.0.0.1,
+    # where Next.js runs, and Next.js passes on whatever the browser sent (docs/security.md).
+    uvicorn.run(build_app(), host="127.0.0.1", port=API_PORT, log_level="warning",
+                proxy_headers=False)  # fmt: skip

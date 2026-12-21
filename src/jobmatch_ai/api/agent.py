@@ -23,12 +23,13 @@ from contextlib import AbstractContextManager
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, Path
 from fastapi.sse import KEEPALIVE_COMMENT, EventSourceResponse, format_sse_event
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
+from jobmatch_ai import ratelimit
 from jobmatch_ai.agent import conversation
 from jobmatch_ai.agent.loop import (
     MAX_MESSAGE_CHARS,
@@ -40,6 +41,8 @@ from jobmatch_ai.agent.loop import (
 )
 from jobmatch_ai.agent.memory import embed, list_memories
 from jobmatch_ai.api.deps import AgentLLM, CurrentUserId, DbSession, SearchServicesDep
+from jobmatch_ai.api.errors import ApiError
+from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import AgentMemory, AgentMessage, AgentSession
 from jobmatch_ai.db.session import get_session_opener
 from jobmatch_ai.llm.base import ChatClient
@@ -88,10 +91,33 @@ class MemoryIn(BaseModel):
     kind: Literal["preference", "fact"]
 
 
+STILL_ANSWERING = ApiError(409, "The assistant is still answering the previous message.", "busy")
+
+
+def _admit(db: DbSession, user_id: int) -> None:
+    """Before a new turn: at most `max_concurrent_turns` running for one user at once (each
+    holds a thread and an LLM connection), then the per-user message limits. Replays of an
+    already answered message don't come here: a retry costs nothing."""
+    running = db.scalar(
+        select(func.count()).where(
+            AgentSession.user_id == user_id, AgentSession.busy_until > datetime.now(UTC)
+        )
+    )
+    if (running or 0) >= get_settings().max_concurrent_turns:
+        raise ApiError(
+            429, "Other conversations are still being answered. Wait for one to finish.",
+            "too_many_turns", headers={"Retry-After": "10"},
+        )  # fmt: skip
+    who = f"user:{user_id}"
+    ratelimit.hit(db, "agent_message_user", who)
+    ratelimit.hit(db, "agent_day_user", who)
+    db.commit()
+
+
 def _chat(db: DbSession, user_id: int, session_id: int) -> AgentSession:
     found = db.get(AgentSession, session_id)
     if found is None or found.user_id != user_id:
-        raise HTTPException(404, "Conversation not found.")
+        raise ApiError(404, "Conversation not found.", "not_found")
     return found
 
 
@@ -135,9 +161,9 @@ def send_message(
     chat = _chat(db, user_id, session_id)
     if body.client_message_id and (earlier := _replay(db, chat, body.client_message_id)):
         return earlier
-    now = datetime.now(UTC)
-    if not conversation.claim(db, chat, now, TURN_SECONDS + 30):
-        raise HTTPException(409, "The assistant is still answering the previous message.")
+    _admit(db, user_id)
+    if not conversation.claim(db, chat, datetime.now(UTC), TURN_SECONDS + 30):
+        raise STILL_ANSWERING
     try:
         return run_turn(
             db, chat.id, user_id, body.message, services, llm,
@@ -145,7 +171,7 @@ def send_message(
         )  # fmt: skip
     except IntegrityError:  # the same client_message_id arrived twice at once
         db.rollback()
-        raise HTTPException(409, "This message is already being answered.") from None
+        raise ApiError(409, "This message is already being answered.", "busy") from None
     finally:
         conversation.release(db, chat)
 
@@ -189,12 +215,14 @@ def _work(
                     out.put(_event("reply", item))
         except IntegrityError:  # the same client_message_id arrived twice at once
             session.rollback()
-            out.put(_event("error", {"detail": "This message is already being answered."}))
+            out.put(_event("error", {"detail": "This message is already being answered.",
+                                     "code": "busy"}))  # fmt: skip
         except Exception:
             logger.exception("assistant turn failed")
             session.rollback()
             out.put(_event("error", {"detail": "Something went wrong. Anything the assistant "
-                                     "saved is listed in the conversation."}))  # fmt: skip
+                                     "saved is listed in the conversation.",
+                                     "code": "turn_failed"}))  # fmt: skip
         finally:
             chat = session.get(AgentSession, chat_id)
             if chat is not None:
@@ -247,8 +275,9 @@ def stream_message(
     chat = _chat(db, user_id, session_id)
     if earlier := _replay(db, chat, body.client_message_id):
         return EventSourceResponse(iter([_event("reply", earlier)]), headers=SSE_HEADERS)
+    _admit(db, user_id)
     if not conversation.claim(db, chat, datetime.now(UTC), TURN_SECONDS + 30):
-        raise HTTPException(409, "The assistant is still answering the previous message.")
+        raise STILL_ANSWERING
     out: queue.Queue[bytes | None] = queue.Queue()
     start(lambda: _work(opener, chat.id, user_id, body, services, llm, out))
     return EventSourceResponse(_forward(out), headers=SSE_HEADERS)
@@ -272,13 +301,15 @@ def _replay(db: DbSession, chat: AgentSession, client_message_id: str) -> AgentR
     for row in later:
         data = row.tool_calls
         if isinstance(data, dict) and data.get("final"):
-            return AgentReply.model_validate({**data["reply"], "replayed": True})
+            return AgentReply.model_validate(
+                {**data["reply"], "replayed": True, "message_id": row.id}
+            )
     busy = chat.busy_until is not None and chat.busy_until > datetime.now(UTC)
     if busy:
-        raise HTTPException(409, "This message is still being answered. Try again shortly.")
+        raise ApiError(409, "This message is still being answered. Try again shortly.", "busy")
     # The server stopped in the middle (a restart). Whatever it saved is in the history.
-    raise HTTPException(409, "This message was interrupted. Check the conversation, then send "
-                        "it again.")  # fmt: skip
+    raise ApiError(409, "This message was interrupted. Check the conversation, then send it "
+                   "again.", "interrupted")  # fmt: skip
 
 
 @router.get("/agent/sessions/{session_id}/messages")
@@ -298,7 +329,7 @@ def get_memories(db: DbSession, user_id: CurrentUserId) -> list[MemoryOut]:
 def _memory(db: DbSession, user_id: int, memory_id: int) -> AgentMemory:
     found = db.get(AgentMemory, memory_id)
     if found is None or found.user_id != user_id:
-        raise HTTPException(404, "Memory not found.")
+        raise ApiError(404, "Memory not found.", "not_found")
     return found
 
 

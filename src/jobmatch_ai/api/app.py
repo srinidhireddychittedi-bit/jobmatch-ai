@@ -17,9 +17,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from jobmatch_ai import __version__
+from jobmatch_ai.api import errors
+from jobmatch_ai.api.admin import router as admin_router
 from jobmatch_ai.api.agent import router as agent_router
 from jobmatch_ai.api.auth import router as auth_router
 from jobmatch_ai.api.deps import DbSession
+from jobmatch_ai.api.feedback import router as feedback_router
 from jobmatch_ai.api.jobs import router as jobs_router
 from jobmatch_ai.api.middleware import request_id_middleware, same_origin_middleware
 from jobmatch_ai.api.profile import router as profile_router
@@ -29,6 +32,7 @@ from jobmatch_ai.config import get_settings
 from jobmatch_ai.logging_config import configure_logging
 
 logger = logging.getLogger("jobmatch")
+MAX_BODY_BYTES = 64_000
 
 
 class HealthResponse(BaseModel):
@@ -56,13 +60,18 @@ def create_app() -> FastAPI:
     configure_logging(settings.log_level)
 
     app = FastAPI(title="jobmatch", version=__version__, lifespan=lifespan)
+    errors.install(app)
     # The last one added runs first: the request id exists before the origin check logs.
     app.middleware("http")(same_origin_middleware)
     app.middleware("http")(request_id_middleware)
     # Search and job pages work without an account; everything under /me needs sign-in.
     for router in (auth_router, search_router, jobs_router, profile_router,
-                   recommendations_router, agent_router):  # fmt: skip
-        app.include_router(router)
+                   recommendations_router, agent_router, feedback_router,
+                   admin_router):  # fmt: skip
+        # Bodies over 64 KB are refused (413) before they are parsed. The résumé upload and
+        # the profile set their own, larger limits. Set per router, not on the app, so the
+        # 413 goes through the normal error handling (JSON body, security headers).
+        app.include_router(router, max_body_size=MAX_BODY_BYTES)
 
     @app.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:

@@ -129,3 +129,100 @@ def test_contact_details_are_removed() -> None:
 )
 def test_dates_and_ordinary_lines_are_kept(line: str) -> None:
     assert remove_contact_details(line) == line
+
+
+# --- Phase 6B: more redaction, bounded reading ------------------------------------------------
+
+
+def test_names_and_addresses_are_removed_but_the_city_stays() -> None:
+    redacted = documents.redact(
+        "Mira Testperson\nExample Street 12, 10115 Berlin\nName: Mira Testperson\n"
+        "Senior Python Developer, Beispiel GmbH, 2021 - Present\nBerlin, Germany"
+    )
+
+    assert "Testperson" not in redacted.text
+    assert "Example Street" not in redacted.text and "10115" not in redacted.text
+    assert "Berlin, Germany" in redacted.text
+    assert "Senior Python Developer, Beispiel GmbH, 2021 - Present" in redacted.text
+    assert set(redacted.removed) >= {"possible name", "street address", "postcode",
+                                     "labelled personal line"}  # fmt: skip
+    assert all("×" in item for item in redacted.summary())
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Senior Data Engineer",  # a job title at the top is not a name
+        "Curriculum Vitae",
+        "Built the way we deploy 3 services",
+        "Ring 5 of the stack",
+        "Worked at Dr. Oetker for 2 years",
+        "Python Django Docker Kubernetes",
+    ],
+)
+def test_professional_lines_are_not_taken_for_names_or_addresses(line: str) -> None:
+    assert documents.redact(line).text == line
+
+
+def test_a_name_further_down_is_left_alone() -> None:
+    """Only the top lines are checked: a reference or a company name later on stays."""
+    text = "Backend Engineer\nPython\nDocker\nJohn Example\nPostgres"
+    assert "John Example" in documents.redact(text).text
+
+
+def test_resume_lines_lose_the_name() -> None:
+    text = documents.redact("\n".join(RESUME_LINES)).text
+    assert "Mira" not in text and "Testperson" not in text
+    assert "Berlin, Germany" in text
+
+
+def test_docx_with_too_many_parts_is_refused() -> None:
+    data = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(make_docx(RESUME_LINES))) as source, \
+            zipfile.ZipFile(data, "w") as target:  # fmt: skip
+        for item in source.infolist():
+            target.writestr(item, source.read(item))
+        for i in range(documents.MAX_ZIP_ENTRIES):
+            target.writestr(f"extra/part{i}.xml", "<a/>")
+
+    with pytest.raises(ResumeError, match="too many parts"):
+        read_resume(data.getvalue())
+
+
+def test_a_highly_compressed_part_is_refused() -> None:
+    data = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(make_docx(RESUME_LINES))) as source, \
+            zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as target:  # fmt: skip
+        for item in source.infolist():
+            target.writestr(item, source.read(item))
+        target.writestr("word/media/padding.bin", b"\0" * (4 * 1024 * 1024))
+
+    with pytest.raises(ResumeError, match="too large once unpacked"):
+        read_resume(data.getvalue())
+
+
+def test_bounded_reading_gives_the_same_text() -> None:
+    assert (
+        documents.read_resume_bounded(make_docx(RESUME_LINES), 30).text
+        == read_resume(make_docx(RESUME_LINES)).text
+    )
+
+
+def test_bounded_reading_passes_on_the_files_own_problem() -> None:
+    with pytest.raises(ResumeError, match="PDF or DOCX"):
+        documents.read_resume_bounded(b"plain text", 30)
+
+
+def test_a_file_that_takes_too_long_is_stopped() -> None:
+    # A real slow file is hard to build; a limit too short to start a process stands in.
+    with pytest.raises(ResumeError, match="took too long"):
+        documents.read_resume_bounded(make_pdf(RESUME_LINES), 0.001)
+
+
+def test_too_many_files_at_once_are_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    monkeypatch.setattr(documents, "_slots", threading.BoundedSemaphore(1))
+    documents._slots.acquire()
+    with pytest.raises(documents.ResumeBusy):
+        documents.read_resume_bounded(make_pdf(RESUME_LINES), 0.01)
