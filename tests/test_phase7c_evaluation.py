@@ -191,3 +191,50 @@ def test_check_flags_an_unrequested_change(bench_world: Any, db: Session) -> Non
                               agent_bench.ScriptedChat(script), embedder, "t")  # fmt: skip
     assert not row["passed"]
     assert row["unauthorized_changes"] == 1
+
+
+def test_status_counts_progress_and_names_next_command(tmp_path, monkeypatch):
+    import json
+
+    from jobmatch_ai.evals import agent_bench, extraction_final, phase7c_status
+
+    answers = tmp_path / "a.json"
+    runs = tmp_path / "r.json"
+    answers.write_text(
+        json.dumps(
+            {
+                "answers": {
+                    "k1": {
+                        "at": "2026-12-23T01:00:00",
+                        "calls": [1, 2],
+                        "input_tokens": 10,
+                        "output_tokens": 5,
+                    }
+                }
+            }
+        )
+    )
+    runs.write_text(
+        json.dumps(
+            {
+                "runs": {
+                    "F01#1": {
+                        "split": "final",
+                        "passed": True,
+                        "at": "2026-12-23T02:00:00",
+                        "provider_requests": 3,
+                        "input_tokens": 7,
+                        "output_tokens": 1,
+                    }
+                }
+            }
+        )
+    )
+    monkeypatch.setattr(extraction_final, "CHECKPOINT", answers)
+    monkeypatch.setattr(agent_bench, "CHECKPOINT", runs)
+    status = phase7c_status.report(today="2026-12-23")
+    assert status["extraction"].startswith("1 of 60")
+    assert status["agent_final"].startswith("1 of 84 runs (1 passed)")
+    assert status["requests_logged_today_utc"] == 5
+    assert status["tokens_used_so_far"] == 23
+    assert status["next_command"] == phase7c_status.EXTRACT

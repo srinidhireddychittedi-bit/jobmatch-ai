@@ -1,8 +1,13 @@
 # Phase 7C report: LLM extraction, grounding and agent evaluation
 
-Status on 2026-12-22: **the infrastructure, the frozen protocol, the labels and the scenario
-set are done; the confirmatory runs are not.** The held-out extraction run and the final agent
-runs wait for a code-freeze commit (so that they run on committed code) and for API quota.
+Status on 2026-12-22: **the confirmatory runs have started on the code-freeze commit
+`8211686`.** 35 of the 60 held-out postings are answered (one batch, clean working tree);
+the other 25 and all 84 final agent runs continue over the next days within the free quota.
+The ordinary extraction backfill is paused until they finish. No result has been inspected or
+scored yet, and nothing has been changed in response to one.
+
+**All labels and expected outcomes in this phase were written by an AI assistant and have not
+been reviewed by a human.**
 Every number below comes from a saved file named next to it. Nothing here is a final result
 unless it says so.
 
@@ -70,9 +75,10 @@ to start without them and stores their hash with each session. They contain:
 - 14 stated salaries;
 - 5 stated contract types.
 
-## 3. Extraction results: not run yet
+## 3. Extraction results: in progress
 
-**No holdout answer exists.** The planned run is 60 postings, one request each (two if the
+35 of 60 held-out postings answered on 2026-12-22 (batch 1, commit `8211686`, clean tree);
+scoring waits for all 60. The planned run is 60 postings, one request each (two if the
 schema retry is needed), about 2,700 tokens per posting, so about 160k tokens.
 
 ## 4. Grounding ablation: not run yet
@@ -183,10 +189,36 @@ and resumes with the same command.
 | protocol freeze, holdout labels | done | – |
 | scripted agent scenarios | done (6/6) | `uv run python -m jobmatch_ai.evals.agent_bench scripted` |
 | development agent scenarios | done (8/8) | – |
-| holdout extraction | **not started** (waits for the commit) | `uv run python -m jobmatch_ai.evals.extraction_final run --max-requests 70 --reserve 10` |
+| holdout extraction | **35 of 60** (batch 1, 2026-12-22) | `uv run python -m jobmatch_ai.evals.extraction_final run --max-requests 70 --reserve 10` |
 | holdout scoring | after the run | `uv run python -m jobmatch_ai.evals.run --suite extraction_final` |
 | agent final, 3 repeats | **not started** | `uv run python -m jobmatch_ai.evals.agent_bench run --split final --repeats 3 --max-requests 80 --reserve 10` |
 | charts | agent charts from saved runs; extraction charts after scoring | `uv run python -m jobmatch_ai.evals.charts_7c --extraction evals/results/<extraction_final result>.json` |
+
+### Daily runbook (no Claude Code needed)
+
+Run from the project folder, once a day, with the database container up
+(`docker compose up -d db`). Each command stops on its own at its request cap or when Groq
+reports fewer than 10 requests left today, so it never spends the whole daily quota.
+
+```
+cd ~/Projects/jobmatch-ai
+uv run python -m jobmatch_ai.evals.phase7c_status      # progress, today's requests, next command
+<the next_command it prints>
+uv run python -m jobmatch_ai.evals.phase7c_status      # check again afterwards
+```
+
+Expected order: day 2 finishes the 25 postings (about 40 requests) and starts the agent runs;
+days 2–5 run the agent command until 84 of 84. When status prints the scoring command, run
+it; then the charts command above. Don't run the ordinary backfill
+(`jobmatch_ai.ingest.enrich`) until status shows both counts complete.
+
+**Stopping and resuming.** Both checkpoints are rewritten after every finished posting or
+scenario run, by writing a temporary file and renaming it, so a shutdown can't leave a
+half-written file. Rerunning the same command skips everything already saved. A request in
+flight at the moment of shutdown is lost: that one posting or scenario run is not saved and is
+sent again on resume (one to six extra requests at most). An interrupted agent run can leave
+its own fictional user in the separate `jobmatch_agent_eval` database; every run creates a new
+user, so it can't affect later runs.
 
 ## 11. Limitations
 

@@ -1,0 +1,1752 @@
+{
+ "answers": {
+  "arbeitnow:26031-senior-process-engineer-a-wetzikon-102607": {
+   "at": "2026-12-22T12:55:21+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Verfahrenstechnik",
+     "Anlagenbau",
+     "Prozessengineering",
+     "Risikoanalysen",
+     "Design Reviews",
+     "Abnahmetests",
+     "CE-Konformit\u00e4t",
+     "Hygienedesign"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Senior Process Engineer",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1480,
+   "output_tokens": 311,
+   "cost_usd": 0.00036356,
+   "seconds": 1.141,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.137,
+     "input_tokens": 1480,
+     "output_tokens": 311,
+     "messages_hash": "d83b4c686e42a8c8baa5bd56c8ae274136f0204e6a7005d4a8a0fafbbeab0013"
+    }
+   ]
+  },
+  "arbeitnow:account-manager-ski-paris-397108": {
+   "at": "2026-12-22T12:55:36+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "CRM",
+     "outils bureautiques",
+     "solutions digitales",
+     "intelligence artificielle",
+     "prospection",
+     "n\u00e9gociation",
+     "vente",
+     "communication",
+     "relation client",
+     "connaissance des Alpes fran\u00e7aises",
+     "connaissance des s\u00e9jours au ski"
+    ],
+    "nice_to_have_skills": [
+     "tourisme",
+     "\u00e9v\u00e9nementiel",
+     "anglais professionnel"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "travail hybride",
+    "remote_type": "hybrid",
+    "employment_type_quote": "Contrat : CDI, forfait jours",
+    "employment_type": "full_time",
+    "salary_quote": "Salaire fixe \u00e0 partir de 2 600 \u20ac brut par mois",
+    "salary_min": 2600.0,
+    "salary_max": null,
+    "salary_currency": "EUR",
+    "salary_period": "month"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2747,
+   "output_tokens": 377,
+   "cost_usd": 0.00060271,
+   "seconds": 1.177,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.171,
+     "input_tokens": 2747,
+     "output_tokens": 377,
+     "messages_hash": "ce11302d43ea933fb343e5369f0064b05624cb3aa4d21b864c4469279c34a25c"
+    }
+   ]
+  },
+  "arbeitnow:associate-account-director-pr-comms-43798": {
+   "at": "2026-12-22T12:56:00+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "client services",
+     "healthcare PR/Comms",
+     "pharmaceutical and/or biotech clients",
+     "global accounts",
+     "cross-functional teams",
+     "new business operations",
+     "industry regulations in the UK and across Europe",
+     "annual planning",
+     "resourcing",
+     "forecasting"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Associate Account Director",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2179,
+   "output_tokens": 267,
+   "cost_usd": 0.00046655000000000004,
+   "seconds": 1.06,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.053,
+     "input_tokens": 2179,
+     "output_tokens": 267,
+     "messages_hash": "803c38d2ebe4499f95873ca90f64deab63d0a72195292905b2b997d627e74ad2"
+    }
+   ]
+  },
+  "arbeitnow:business-operations-manager-freiburg-444542": {
+   "at": "2026-12-22T12:56:20+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "venture capital",
+     "growth equity",
+     "strategy and operations at a high-growth tech company",
+     "structured thinker",
+     "bias to action",
+     "strong financial and analytical skills",
+     "build a model from scratch"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "distributed team with real offices that people actually use",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "Salary: EUR 150K + equity",
+    "salary_min": 150000.0,
+    "salary_max": 150000.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1781,
+   "output_tokens": 342,
+   "cost_usd": 0.00042589000000000006,
+   "seconds": 1.021,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.014,
+     "input_tokens": 1781,
+     "output_tokens": 342,
+     "messages_hash": "44ffbad143df5cfdc1a58fbdb6585826549b99dfb6030f76187e1f37214871c0"
+    }
+   ]
+  },
+  "arbeitnow:director-of-agronomy-les-ulis-129311": {
+   "at": "2026-12-22T12:56:37+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "propagation",
+     "nursery production",
+     "field trials",
+     "clonal multiplication",
+     "tissue culture",
+     "SOPs",
+     "playbooks",
+     "data analysis",
+     "biosafety",
+     "regulatory compliance"
+    ],
+    "nice_to_have_skills": [
+     "industrial forestry plantations",
+     "bioenergy and biomass crops",
+     "non-crop, wild or regulated plant systems"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "headquarters-based",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2444,
+   "output_tokens": 322,
+   "cost_usd": 0.0005314,
+   "seconds": 1.16,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.155,
+     "input_tokens": 2444,
+     "output_tokens": 322,
+     "messages_hash": "bedf21fb6bc8e005ed2811437cba9a9ff6120cb31b6a1b0738727b78af1f0ba6"
+    }
+   ]
+  },
+  "arbeitnow:enterprise-account-executive-332607": {
+   "at": "2026-12-22T12:56:59+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "SaaS subscription sales",
+     "MEDDPICC",
+     "technical & cloud fluency",
+     "executive negotiation",
+     "value storytelling",
+     "relationship building",
+     "forecasting",
+     "AI mindset",
+     "open-source appreciation"
+    ],
+    "nice_to_have_skills": [
+     "prior experience at an open-source or developer\u2011centric infrastructure company",
+     "familiarity with observability (logs, metrics, traces) or security analytics (SIEM/XDR) use cases"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "\u20ac162.300\u2014\u20ac256.700 EUR",
+    "salary_min": 162300.0,
+    "salary_max": 256700.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2711,
+   "output_tokens": 366,
+   "cost_usd": 0.0005926300000000001,
+   "seconds": 1.568,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.562,
+     "input_tokens": 2711,
+     "output_tokens": 366,
+     "messages_hash": "bbab1e359e8838dbd09c9286162ff30694bc5d856dd01e5eacafba3b78a99341"
+    }
+   ]
+  },
+  "arbeitnow:enterprise-sales-director-new-business-germany-hamburg-31191": {
+   "at": "2026-12-22T12:57:23+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "MEDDPICC",
+     "full-cycle enterprise sales",
+     "SaaS",
+     "martech",
+     "loyalty",
+     "retail media technology"
+    ],
+    "nice_to_have_skills": [
+     "network of decision-makers in retail",
+     "network of decision-makers in telecoms",
+     "network of decision-makers in travel",
+     "network of decision-makers in loyalty programs",
+     "experience speaking at conferences"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "Hamburg office",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2180,
+   "output_tokens": 268,
+   "cost_usd": 0.00046708000000000003,
+   "seconds": 0.878,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.873,
+     "input_tokens": 2180,
+     "output_tokens": 268,
+     "messages_hash": "b54c50853fbac51194276a009d5467f9b09d720f4a983fd37ea2b8dc4a3d1377"
+    }
+   ]
+  },
+  "arbeitnow:fahrzeugservice-pflege-in-der-camperbranche-erftstadt-279096": {
+   "at": "2026-12-22T12:57:43+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "handwerkliches Geschick",
+     "F\u00fchrerschein Klasse B"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "Das Gehaltsband f\u00fcr diese Position liegt zwischen 32.400 EUR und 34.800 EUR brutto j\u00e4hrlich",
+    "salary_min": 32400.0,
+    "salary_max": 34800.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1779,
+   "output_tokens": 172,
+   "cost_usd": 0.00036435000000000005,
+   "seconds": 0.887,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.883,
+     "input_tokens": 1779,
+     "output_tokens": 172,
+     "messages_hash": "265b4fed8c84c2cecea31c290d3acb4231920825a99d46ae765c51215a4f2935"
+    }
+   ]
+  },
+  "arbeitnow:forward-deployed-engineer-full-stack-amsterdam-488717": {
+   "at": "2026-12-22T12:57:58+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Python",
+     "Scala",
+     "JavaScript/TypeScript",
+     "Apache Spark\u2122",
+     "CI/CD",
+     "MLOps",
+     "ML/AI models",
+     "AI APIs",
+     "data engineering",
+     "data platforms",
+     "analytics",
+     "software engineering",
+     "cloud ecosystems",
+     "AWS",
+     "Azure",
+     "GCP",
+     "distributed computing",
+     "performance",
+     "data pipelines",
+     "user-facing interfaces",
+     "technical project delivery",
+     "documentation",
+     "white-boarding",
+     "enterprise clients",
+     "conflict management",
+     "technical areas",
+     "travel"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2139,
+   "output_tokens": 224,
+   "cost_usd": 0.00044427000000000003,
+   "seconds": 1.033,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.029,
+     "input_tokens": 2139,
+     "output_tokens": 224,
+     "messages_hash": "aedf79d7f0e77a497c06e1e915dbae9b00ba2a51b78f4d9755977b80030e11aa"
+    }
+   ]
+  },
+  "arbeitnow:founders-associate-london-4637": {
+   "at": "2026-12-22T12:58:17+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [],
+    "nice_to_have_skills": [
+     "German",
+     "Experience in tech",
+     "Experience in financial services",
+     "Experience in enterprise products",
+     "Time spent at an early-stage or high-growth startup"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "Working onsite with the team in our London office",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1854,
+   "output_tokens": 249,
+   "cost_usd": 0.00040482,
+   "seconds": 0.861,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.857,
+     "input_tokens": 1854,
+     "output_tokens": 249,
+     "messages_hash": "d805e66bd263f7e7ac55bb19fd393ce4cf61cddb6c32da6f2c9a22996cf4e556"
+    }
+   ]
+  },
+  "arbeitnow:growth-manager-london-246538": {
+   "at": "2026-12-22T12:58:34+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "user acquisition",
+     "affiliate",
+     "CPA",
+     "offerwall",
+     "rewarded",
+     "paid social",
+     "app",
+     "MMP",
+     "fraud",
+     "cohort",
+     "conversion",
+     "AI workflows"
+    ],
+    "nice_to_have_skills": [
+     "user referral scheme",
+     "AI workflows",
+     "user acquisition across North American and European regulatory environments"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "located in Berlin, Germany or London, UK",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2385,
+   "output_tokens": 265,
+   "cost_usd": 0.0005008500000000001,
+   "seconds": 1.013,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.006,
+     "input_tokens": 2385,
+     "output_tokens": 265,
+     "messages_hash": "dc945691ebeee101f160e27589d15c26f6ba770b208ee11533cc449718df172b"
+    }
+   ]
+  },
+  "arbeitnow:implementation-manager-cheffe-de-projet-deploiement-technique-e-sante-paris-102324": {
+   "at": "2026-12-22T12:58:54+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Windows Server",
+     "r\u00e9seaux (TCP/IP, VPN, SFTP)",
+     "s\u00e9curit\u00e9",
+     "int\u00e9gration applicative",
+     "logs",
+     "incidents techniques",
+     "coordination de d\u00e9ploiements logiciels",
+     "gestion de projet technique",
+     "HL7"
+    ],
+    "nice_to_have_skills": [
+     "connaissance du secteur de la sant\u00e9"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "Compensation: \u20ac44K \u2013 \u20ac47K",
+    "salary_min": 44000.0,
+    "salary_max": 47000.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2267,
+   "output_tokens": 325,
+   "cost_usd": 0.00050239,
+   "seconds": 1.073,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.067,
+     "input_tokens": 2267,
+     "output_tokens": 325,
+     "messages_hash": "3db0c7557a794936210467e0e014cf07c5871fc416ca8dd3d00379262254fa6d"
+    }
+   ]
+  },
+  "arbeitnow:industry-40-co-founder-head-of-engineering-100-remote-chemnitz-300215": {
+   "at": "2026-12-22T12:59:15+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "100 % remote",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1509,
+   "output_tokens": 128,
+   "cost_usd": 0.00030261000000000003,
+   "seconds": 0.781,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.78,
+     "input_tokens": 1509,
+     "output_tokens": 128,
+     "messages_hash": "6d326db16007de0cb8064249caab34712710fcc63d95fe5263dc79492f84913b"
+    }
+   ]
+  },
+  "arbeitnow:ingenieur-integration-logicielle-h-f-valbonne-370120": {
+   "at": "2026-12-22T12:59:28+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "PACS",
+     "DICOM",
+     "RIS",
+     "VNA",
+     "HL7",
+     "Jira",
+     "Xray",
+     "Confluence",
+     "Git",
+     "Kubernetes",
+     "Docker",
+     "Azure",
+     "scripting",
+     "validation",
+     "integration testing",
+     "software development",
+     "risk management",
+     "ISO 14971",
+     "IEC 62304",
+     "ISO 13485",
+     "MDR",
+     "FDA"
+    ],
+    "nice_to_have_skills": [
+     "applications d'imagerie m\u00e9dicale bas\u00e9es sur l\u2019IA",
+     "connaissance des plateformes sant\u00e9 cloud"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2246,
+   "output_tokens": 329,
+   "cost_usd": 0.0005002600000000001,
+   "seconds": 1.049,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.043,
+     "input_tokens": 2246,
+     "output_tokens": 329,
+     "messages_hash": "583d5ec742e31f7ba5c7adae271860f9af1728a83f61502258828a964a1ed4af"
+    }
+   ]
+  },
+  "arbeitnow:intescia-responsable-commercial-account-executive-tertiaire-h-f-cdi-carquefou-52676": {
+   "at": "2026-12-22T12:59:48+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "prospection",
+     "d\u00e9veloppement commercial",
+     "n\u00e9gociation",
+     "closing",
+     "comprendre les enjeux m\u00e9tiers",
+     "esprit d'\u00e9quipe",
+     "travailler avec des interlocuteurs techniques",
+     "curiosit\u00e9",
+     "autonomie",
+     "esprit d'initiative"
+    ],
+    "nice_to_have_skills": [
+     "connaissance du march\u00e9 des acteurs du B2B"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": "CDI",
+    "employment_type": null,
+    "salary_quote": "La r\u00e9mun\u00e9ration annuelle fixe sur ce poste sera de 38K \u00e0 55K\u20ac",
+    "salary_min": 38000.0,
+    "salary_max": 55000.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1888,
+   "output_tokens": 313,
+   "cost_usd": 0.00043364000000000006,
+   "seconds": 0.974,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.969,
+     "input_tokens": 1888,
+     "output_tokens": 313,
+     "messages_hash": "42614dd153ba2c910b59c50566638032cc03ba7f976aee4f3a45e112e358d467"
+    }
+   ]
+  },
+  "arbeitnow:it-projektleiterin-test-und-service-management-zurich-127331": {
+   "at": "2026-12-22T13:00:06+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Projektmanagement",
+     "PMI",
+     "Testmanagement",
+     "anonymisierte Testdaten",
+     "synthetische Testdaten",
+     "Risk-Based Testing",
+     "Testautomatisierung",
+     "Service Management",
+     "ITIL-Prozesse",
+     "Stakeholdermanagement"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1515,
+   "output_tokens": 328,
+   "cost_usd": 0.00037563,
+   "seconds": 1.075,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.072,
+     "input_tokens": 1515,
+     "output_tokens": 328,
+     "messages_hash": "91eaaf39c09c4aaa66aed364109ef80f91c83840c30ddd75bb4e69ca34678f0e"
+    }
+   ]
+  },
+  "arbeitnow:junior-product-manager-it-fulfillment-amsterdam-38246": {
+   "at": "2026-12-22T13:00:21+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Claude",
+     "Cursor",
+     "data models",
+     "interfaces",
+     "user stories",
+     "backlog"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Junior",
+    "seniority": "junior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1912,
+   "output_tokens": 236,
+   "cost_usd": 0.00041,
+   "seconds": 0.867,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.864,
+     "input_tokens": 1912,
+     "output_tokens": 236,
+     "messages_hash": "9e40cf299598e4a4d5e4e285f8f7f0a157b14fc478cc7b599a6e497cf25a09a1"
+    }
+   ]
+  },
+  "arbeitnow:lab-technician-research-associate-protein-expression-purification-lausanne-376875": {
+   "at": "2026-12-22T13:00:38+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "recombinant protein expression",
+     "purification",
+     "cell-free expression",
+     "liquid handlers",
+     "plate-based formats",
+     "automated purification",
+     "AI tools",
+     "protocols"
+    ],
+    "nice_to_have_skills": [
+     "cell-free expression",
+     "liquid handlers",
+     "plate-based formats",
+     "automated purification"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "on-site",
+    "remote_type": "onsite",
+    "employment_type_quote": "Full time",
+    "employment_type": "full_time",
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1645,
+   "output_tokens": 223,
+   "cost_usd": 0.00035993000000000006,
+   "seconds": 0.956,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.953,
+     "input_tokens": 1645,
+     "output_tokens": 223,
+     "messages_hash": "fba917609f5de129c6f4981469c8634f9cc3c6e2fcf917838cb4c03e665fcfae"
+    }
+   ]
+  },
+  "arbeitnow:landwirt-feldbau-manager-teamleiter-pflanzenproduktion-im-gemuseanbau-kothen-anhalt-ot-arensdorf-461502": {
+   "at": "2026-12-22T13:00:53+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Landwirtschaft",
+     "Landwirt",
+     "Landwirtschaftsmeister",
+     "Agrartechniker- Landbau",
+     "Pflanzenproduktion",
+     "Bestandsf\u00fchrung",
+     "F\u00fchrungserfahrung",
+     "Technisches Verst\u00e4ndnis",
+     "Landtechnik",
+     "F\u00fchrerschein Klasse B und T"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1577,
+   "output_tokens": 252,
+   "cost_usd": 0.00035881000000000004,
+   "seconds": 0.927,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.924,
+     "input_tokens": 1577,
+     "output_tokens": 252,
+     "messages_hash": "e6ca6dcaddf8352a63a839ec66d6dfacf46c53e359d77d662c2895055a6d9447"
+    }
+   ]
+  },
+  "arbeitnow:lead-robotics-engineer-paris-324056": {
+   "at": "2026-12-22T13:01:07+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "robotics",
+     "motion planning",
+     "real-time control",
+     "Python",
+     "C++",
+     "kinematics",
+     "frames",
+     "transformations",
+     "industrial robot arms"
+    ],
+    "nice_to_have_skills": [
+     "industrial robot brands",
+     "3D vision",
+     "point clouds",
+     "ROS",
+     "deployments on customer sites"
+    ],
+    "seniority_quote": "Lead Robotics Engineer",
+    "seniority": "senior",
+    "remote_type_quote": "This position is Paris, France based.",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2398,
+   "output_tokens": 292,
+   "cost_usd": 0.00051278,
+   "seconds": 1.067,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.062,
+     "input_tokens": 2398,
+     "output_tokens": 292,
+     "messages_hash": "332b2dfd57ff88811acafa154d4a727aff2408a19d430fc3e6bb96df40015e6a"
+    }
+   ]
+  },
+  "arbeitnow:post-doctorante-en-suivi-sans-contact-des-signes-vitaux-par-ondes-radio-cdd-12-mois-palaiseau-387838": {
+   "at": "2026-12-22T13:01:29+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "traitement num\u00e9rique du signal",
+     "estimation statistique",
+     "analyse de s\u00e9ries temporelles bruit\u00e9es",
+     "extraction de signaux p\u00e9riodiques de faible amplitude",
+     "Python",
+     "MATLAB",
+     "langage de programmation scientifique \u00e9quivalent",
+     "conception d\u2019exp\u00e9riences reproductibles",
+     "quantifier les erreurs de mesure"
+    ],
+    "nice_to_have_skills": [
+     "analyse des informations sur l\u2019\u00e9tat du canal Wi\u2011Fi (CSI)",
+     "signaux respiratoires",
+     "ECG",
+     "donn\u00e9es physiologiques",
+     "synchronisation de plusieurs capteurs",
+     "\u00e9valuation de la qualit\u00e9 des donn\u00e9es",
+     "apprentissage automatique appliqu\u00e9 aux s\u00e9ries temporelles",
+     "traitement du signal en temps r\u00e9el"
+    ],
+    "seniority_quote": "Post-Doctorant",
+    "seniority": "senior",
+    "remote_type_quote": "t\u00e9l\u00e9travail possible",
+    "remote_type": "hybrid",
+    "employment_type_quote": "CDD de 12 mois",
+    "employment_type": "contract",
+    "salary_quote": "35.542 - 38.000 euros bruts annuels",
+    "salary_min": 35542.0,
+    "salary_max": 38000.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2490,
+   "output_tokens": 535,
+   "cost_usd": 0.0006159,
+   "seconds": 1.277,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.271,
+     "input_tokens": 2490,
+     "output_tokens": 535,
+     "messages_hash": "15ff35f804bf955b41ecf1cb487e5c063a0d6a35c7b41401431361c1a6edfb0a"
+    }
+   ]
+  },
+  "arbeitnow:praktikant-im-bereich-touristische-medien-projekte-konstanz-296173": {
+   "at": "2026-12-22T13:01:53+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "instagram",
+     "facebook",
+     "content creation",
+     "video production",
+     "social media",
+     "content research",
+     "storytelling",
+     "analytics",
+     "communication"
+    ],
+    "nice_to_have_skills": [
+     "F\u00fchrerschein der Klasse B"
+    ],
+    "seniority_quote": "Praktikant",
+    "seniority": "intern",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "bis zu 750 EUR brutto pro Monat",
+    "salary_min": 750.0,
+    "salary_max": 750.0,
+    "salary_currency": "EUR",
+    "salary_period": "month"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2015,
+   "output_tokens": 301,
+   "cost_usd": 0.00045091,
+   "seconds": 1.164,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.159,
+     "input_tokens": 2015,
+     "output_tokens": 301,
+     "messages_hash": "d6df2505fd2e93be6409e69d7af9634c42b86a6007851a7933e2aceecddab5c0"
+    }
+   ]
+  },
+  "arbeitnow:product-manager-artificial-intelligence-362096": {
+   "at": "2026-12-22T13:02:11+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "product management",
+     "technology consulting",
+     "innovation management",
+     "generative AI",
+     "large language models",
+     "agentic AI",
+     "business case",
+     "stakeholder management",
+     "product development",
+     "AI-enabled delivery",
+     "go-to-market",
+     "commercialisation",
+     "AI governance",
+     "responsible AI",
+     "agile product development"
+    ],
+    "nice_to_have_skills": [
+     "finance industry experience",
+     "consulting experience",
+     "digital product development",
+     "AI product portfolio",
+     "AI governance",
+     "responsible AI",
+     "integration of AI solutions",
+     "international cross-functional teams",
+     "agile product development processes"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "(Hybrid)",
+    "remote_type": "hybrid",
+    "employment_type_quote": "Type: Permanent",
+    "employment_type": "full_time",
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2443,
+   "output_tokens": 445,
+   "cost_usd": 0.00057551,
+   "seconds": 1.661,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.656,
+     "input_tokens": 2443,
+     "output_tokens": 445,
+     "messages_hash": "84c3240bedff9e50ec1560e8779bcd41541701d9d95dffa7bdd0aa2881f6408a"
+    }
+   ]
+  },
+  "arbeitnow:projectsecretaresse-business-data-solutions-utrecht-465020": {
+   "at": "2026-12-22T13:02:34+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Microsoft 365"
+    ],
+    "nice_to_have_skills": [
+     "AFAS"
+    ],
+    "seniority_quote": "gerichte opleiding op hbo-niveau afgerond",
+    "seniority": "junior",
+    "remote_type_quote": "Hybride",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "\u20ac 3.112 tot \u20ac 4.189",
+    "salary_min": 3112.0,
+    "salary_max": 4189.0,
+    "salary_currency": "EUR",
+    "salary_period": "month"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2713,
+   "output_tokens": 120,
+   "cost_usd": 0.0005044100000000001,
+   "seconds": 0.962,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.957,
+     "input_tokens": 2713,
+     "output_tokens": 120,
+     "messages_hash": "01de2aee44f9ef4393f0e83f45dfa871ff0009715e9ee56ba7dfcc10c4db400d"
+    }
+   ]
+  },
+  "arbeitnow:remote-account-executive-french-speaking-switzerland-romandie-399732": {
+   "at": "2026-12-22T13:02:57+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "B2B enterprise software sales",
+     "cybersecurity",
+     "hunter mentality",
+     "consultative selling",
+     "complex enterprise sales cycles",
+     "senior stakeholders",
+     "pipeline management",
+     "HubSpot CRM",
+     "channel partners",
+     "resellers",
+     "System Integrators",
+     "MSSPs",
+     "native French",
+     "fluent English",
+     "communication",
+     "presentation",
+     "negotiation"
+    ],
+    "nice_to_have_skills": [
+     "French market",
+     "HubSpot CRM",
+     "channel partners",
+     "German"
+    ],
+    "seniority_quote": "7+ years of experience",
+    "seniority": "senior",
+    "remote_type_quote": "Remote\u2011First & Flexible Work: Enjoy remote\u2011first culture with hybrid options (office in Z\u00fcrich)",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2208,
+   "output_tokens": 188,
+   "cost_usd": 0.00044304,
+   "seconds": 0.914,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.91,
+     "input_tokens": 2208,
+     "output_tokens": 188,
+     "messages_hash": "b384d556f5b77ca236e7d4ebc2773428ab75fe029e6dbae02db86d0ef7cde253"
+    }
+   ]
+  },
+  "arbeitnow:remote-senior-sap-is-u-abap-application-developer-produktentwicklung-berlin-431032": {
+   "at": "2026-12-22T13:03:16+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "SAP IS-U",
+     "SAP S/4HANA Utilities",
+     "ABAP",
+     "ABAP OO",
+     "Java",
+     "data migration"
+    ],
+    "nice_to_have_skills": [
+     "tabellenbasierte Datenmigration"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": "Remote job",
+    "remote_type": "remote",
+    "employment_type_quote": "Unbefristete Festanstellung",
+    "employment_type": "full_time",
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2205,
+   "output_tokens": 332,
+   "cost_usd": 0.00049437,
+   "seconds": 1.105,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.1,
+     "input_tokens": 2205,
+     "output_tokens": 332,
+     "messages_hash": "7352558e15fab9de0ac4b8f4896dc76b5af0c3b4fc55b9799de6ec0c55c07b89"
+    }
+   ]
+  },
+  "arbeitnow:senior-account-executive-berlin-211691": {
+   "at": "2026-12-22T13:03:36+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "SaaS",
+     "Software-L\u00f6sungen",
+     "Cyber-Security",
+     "Solution Selling",
+     "MEDDPICC",
+     "Deutsch",
+     "Englisch"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "(Senior)",
+    "seniority": "senior",
+    "remote_type_quote": "viele Termine remote stattfinden",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1952,
+   "output_tokens": 213,
+   "cost_usd": 0.00040852000000000005,
+   "seconds": 1.019,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.016,
+     "input_tokens": 1952,
+     "output_tokens": 213,
+     "messages_hash": "e6ea94547af792137b3f17d1cd9854394ac2292bb27d7a3f7cb436b35b5d8d45"
+    }
+   ]
+  },
+  "arbeitnow:senior-business-development-manager-fsi-london-365985": {
+   "at": "2026-12-22T13:03:53+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "infrastructure",
+     "technology",
+     "managed services",
+     "capital markets",
+     "hedge funds",
+     "prop",
+     "HFT",
+     "market makers",
+     "banks",
+     "trading venues",
+     "colocation",
+     "low-latency networking",
+     "market data",
+     "connectivity",
+     "GPU",
+     "HPC",
+     "backtesting",
+     "simulation",
+     "risk",
+     "model training",
+     "DORA",
+     "UK operational resilience rules"
+    ],
+    "nice_to_have_skills": [
+     "capital markets managed service provider",
+     "colocation",
+     "data centre operator",
+     "connectivity",
+     "market data vendor",
+     "exchange technology business",
+     "GPU",
+     "HPC",
+     "DORA",
+     "UK operational resilience rules",
+     "trading hub coverage"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": "remote or hybrid",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1968,
+   "output_tokens": 588,
+   "cost_usd": 0.00054624,
+   "seconds": 1.406,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.396,
+     "input_tokens": 1968,
+     "output_tokens": 588,
+     "messages_hash": "25438edddf86720f8a6c217fa37943197833886fb7eb7ae1c1e6f90ac08af9a6"
+    }
+   ]
+  },
+  "arbeitnow:senior-business-development-manager-munich-germany-150435": {
+   "at": "2026-12-22T13:04:14+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "business development",
+     "opportunity management",
+     "capture planning",
+     "customer engagement",
+     "government acquisition processes",
+     "procurement frameworks",
+     "funding mechanisms",
+     "contract vehicles",
+     "FAR",
+     "DFARS",
+     "NATO",
+     "EU",
+     "opportunity qualification",
+     "pipeline management",
+     "competitive analysis",
+     "market intelligence",
+     "pursuit planning",
+     "proposal development",
+     "RFIs",
+     "RFPs",
+     "BAAs",
+     "TIMs",
+     "international tenders",
+     "government acquisition strategies",
+     "international trade compliance",
+     "export controls",
+     "sanctions",
+     "Microsoft Office Suite",
+     "Outlook",
+     "Word",
+     "Excel",
+     "PowerPoint",
+     "Teams",
+     "CRM platforms",
+     "Salesforce",
+     "Microsoft Dynamics",
+     "HubSpot",
+     "SharePoint",
+     "Microsoft Teams",
+     "Smartsheet",
+     "Power BI",
+     "Tableau"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Senior Business Development Manager",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2179,
+   "output_tokens": 429,
+   "cost_usd": 0.00052487,
+   "seconds": 0.884,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.878,
+     "input_tokens": 2179,
+     "output_tokens": 429,
+     "messages_hash": "2584f427f60ab2b78070bd48342e63a2c875e08a3f234d8b099daa480d2fdfd1"
+    }
+   ]
+  },
+  "arbeitnow:senior-business-systems-engineer-united-kingdom-london-hybrid-191774": {
+   "at": "2026-12-22T13:04:34+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "ERP",
+     "finance",
+     "HR",
+     "planning platforms",
+     "Linux",
+     "Windows",
+     "virtualization",
+     "cloud hosting",
+     "relational databases",
+     "backup",
+     "restore",
+     "patching",
+     "monitoring",
+     "SAML",
+     "OIDC",
+     "SCIM",
+     "access management",
+     "change management",
+     "ISO 27001",
+     "SOC 2",
+     "Python",
+     "PowerShell",
+     "shell"
+    ],
+    "nice_to_have_skills": [
+     "ERP implementation",
+     "Primavera P6",
+     "SOX readiness",
+     "infrastructure as code",
+     "SaaS APIs",
+     "vendor license management"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": "Hybrid",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 3004,
+   "output_tokens": 287,
+   "cost_usd": 0.000614,
+   "seconds": 0.94,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.932,
+     "input_tokens": 3004,
+     "output_tokens": 287,
+     "messages_hash": "42e8b87364aecd69c0f0f3e1106f1bdc63171fde9b5a6761d605c60743c692b9"
+    }
+   ]
+  },
+  "arbeitnow:senior-consultant-account-director-b2b-technology-amsterdam-15986": {
+   "at": "2026-12-22T13:05:00+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "B2B Tech",
+     "Enterprise Tech",
+     "Cyber Tech",
+     "Fintech",
+     "media strategies",
+     "media tech",
+     "enterprise technology",
+     "Dutch Language",
+     "analytical",
+     "problem-solving",
+     "time management"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Senior Consultant",
+    "seniority": "senior",
+    "remote_type_quote": "hybrid approach, with teams in the office around four days a week",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2217,
+   "output_tokens": 276,
+   "cost_usd": 0.00047625000000000006,
+   "seconds": 0.921,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.914,
+     "input_tokens": 2217,
+     "output_tokens": 276,
+     "messages_hash": "f33431a6a9a47c040995a9d7164488078f1a04f040af69a8e05b4918ff7e5612"
+    }
+   ]
+  },
+  "arbeitnow:senior-infrastructure-engineer-bern-122345": {
+   "at": "2026-12-22T13:05:19+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Windows Server",
+     "Virtualisierung",
+     "Backup & Recovery",
+     "Netzwerktechnologien",
+     "Veeam",
+     "Fortinet",
+     "2nd- und 3rd-Level-Support",
+     "IT-Sicherheit",
+     "Datenschutz",
+     "Systemverf\u00fcgbarkeit"
+    ],
+    "nice_to_have_skills": [
+     "Veeam",
+     "Fortinet"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1627,
+   "output_tokens": 279,
+   "cost_usd": 0.00037703000000000004,
+   "seconds": 0.91,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.904,
+     "input_tokens": 1627,
+     "output_tokens": 279,
+     "messages_hash": "40d2d4842eca7f091f9bca2921c04f1790120910efe6886169fa2eca5361a067"
+    }
+   ]
+  },
+  "arbeitnow:senior-machine-learning-scientist-viator-london-171740": {
+   "at": "2026-12-22T13:05:35+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Python",
+     "PyTorch",
+     "PyTorch Lightning",
+     "TensorFlow",
+     "data versioning",
+     "experiment tracking tools",
+     "feature engineering",
+     "deep learning paradigms",
+     "machine learning techniques"
+    ],
+    "nice_to_have_skills": [
+     "multi-task learning",
+     "ranking",
+     "Content AI stacks",
+     "Agentic AI",
+     "retrieval pipelines",
+     "multi-stage ranking systems",
+     "advanced sequential recommendation systems",
+     "Graph Neural Networks",
+     "knowledge graphs",
+     "multi-modal representation learning",
+     "generative AI",
+     "Agentic AI workflows"
+    ],
+    "seniority_quote": "Senior Machine Learning Scientist",
+    "seniority": "senior",
+    "remote_type_quote": "remote-friendly approach to collaboration across a worldwide team, with the option to join on-site",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2488,
+   "output_tokens": 453,
+   "cost_usd": 0.0005860399999999999,
+   "seconds": 1.051,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.046,
+     "input_tokens": 2488,
+     "output_tokens": 453,
+     "messages_hash": "cc2e71cae399ca1b7765b4da9bbbf8c08f881145354927fc5e80d8d3292d0b97"
+    }
+   ]
+  },
+  "arbeitnow:senior-product-manager-search-infrastructure-london-244745": {
+   "at": "2026-12-22T13:05:58+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "product management",
+     "high-scale search",
+     "ranking systems",
+     "engineer",
+     "ML engineer",
+     "researcher",
+     "shipping search or ranking change end to end",
+     "experiment design",
+     "eval results",
+     "LLMs",
+     "AI agents",
+     "retrieval"
+    ],
+    "nice_to_have_skills": [
+     "information retrieval",
+     "NLP",
+     "applied machine learning",
+     "index tiering",
+     "sharding",
+     "freshness pipelines",
+     "cost-per-query optimisation",
+     "hybrid retrieval",
+     "semantic search",
+     "lexical search",
+     "re-ranking",
+     "human evaluation programs",
+     "API-first",
+     "developer-platform",
+     "high-growth technology company"
+    ],
+    "seniority_quote": "Senior Product Manager",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2135,
+   "output_tokens": 327,
+   "cost_usd": 0.0004806700000000001,
+   "seconds": 1.181,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.174,
+     "input_tokens": 2135,
+     "output_tokens": 327,
+     "messages_hash": "fea9400ae4c80da946cb0cbb20e405ece4cd36bd52c1271a8c6a74f4dd87f750"
+    }
+   ]
+  },
+  "arbeitnow:senior-project-manager-d365-crm-veenendaal-251596": {
+   "at": "2026-12-22T13:06:17+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Dynamics 365 CRM",
+     "projectmanagementmethodieken",
+     "PRINCE2",
+     "PMI",
+     "IPMA C/D-certificering",
+     "Microsoft-platform",
+     "Microsoft Cloud-technologie"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Senior Projectmanager",
+    "seniority": "senior",
+    "remote_type_quote": "Hybride werken, vanuit huis, op kantoor (Rotterdam, Veenendaal)",
+    "remote_type": "hybrid",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1772,
+   "output_tokens": 213,
+   "cost_usd": 0.00037792,
+   "seconds": 0.693,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.69,
+     "input_tokens": 1772,
+     "output_tokens": 213,
+     "messages_hash": "66efbf1b49abadd316c1b1a2136b5ea0bfbf93d8f96f10af70f665327425f961"
+    }
+   ]
+  }
+ },
+ "sessions": [
+  {
+   "started_at": "2026-12-22T12:55:21+00:00",
+   "commit": "8211686",
+   "working_tree_clean": true,
+   "labels_sha": "225f1a5b017c44c2",
+   "protocol_frozen_at": "2026-12-22T11:00:42+00:00",
+   "sent": 35,
+   "stopped_because": "session budget reached",
+   "finished_at": "2026-12-22T13:06:33+00:00",
+   "remaining": 25
+  }
+ ]
+}
