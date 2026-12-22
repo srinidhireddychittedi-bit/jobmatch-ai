@@ -1,0 +1,159 @@
+{
+  "suite": "datasets",
+  "generated_at": "2026-12-22T07:05:33+00:00",
+  "commit": "dd1ef12-dirty",
+  "format": "result-v1",
+  "experiment": "datasets/default",
+  "working_tree_clean": false,
+  "seed": 0,
+  "datasets": [],
+  "corpus": {
+    "id": "ac6aa4ed1f2a-40644c39effb",
+    "corpus": "ac6aa4ed1f2a",
+    "features": "40644c39effb",
+    "coverage": {
+      "jobs": 1212,
+      "embedded": 1212,
+      "extracted": 68,
+      "with_skills": 63
+    },
+    "config": {
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "vocabulary_version": "516a4788c756",
+      "ranking_weights": {
+        "semantic": 0.5,
+        "required_skills": 0.15,
+        "preferred_skills": 0.05,
+        "seniority": 0.1,
+        "location": 0.12,
+        "salary": 0.05,
+        "freshness": 0.03
+      },
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+    }
+  },
+  "configuration": {},
+  "counts": {
+    "examples": 15,
+    "scored": 15,
+    "excluded": 0,
+    "failed": 0
+  },
+  "metric_definitions": {
+    "problems": "files changed without registration, missing files and overlaps between final and tuning sets"
+  },
+  "aggregate": {
+    "problems": []
+  },
+  "latency_ms": null,
+  "usage": null,
+  "label_provenance": [],
+  "limitations": [],
+  "examples": [
+    {
+      "name": "search_queries",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "none",
+      "version": "c51e18cc2a7e",
+      "size": "44 queries"
+    },
+    {
+      "name": "search_labels",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "ai",
+      "version": "8c15f8e24b9d",
+      "size": "566 judged postings over 44 queries"
+    },
+    {
+      "name": "search_labels_multilingual_extra",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "ai",
+      "version": "e2481435a7cc",
+      "size": "174 judged postings over 44 queries"
+    },
+    {
+      "name": "recommendation_profiles",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "none",
+      "version": "cfc85ccb6dfd",
+      "size": "10 invented candidates"
+    },
+    {
+      "name": "recommendation_labels_ai",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "ai",
+      "version": "d0d8919ac974",
+      "size": "270 judgements of 199 postings for 10 profiles"
+    },
+    {
+      "name": "extraction_labels_first_check",
+      "purpose": "development",
+      "labels_by": "ai",
+      "version": "fd0d39908e7f",
+      "size": "5 postings"
+    },
+    {
+      "name": "extraction_pilot_sample",
+      "purpose": "development",
+      "labels_by": "none",
+      "version": "768e4af2da85",
+      "size": "40 postings"
+    },
+    {
+      "name": "extraction_pilot_labels_ai",
+      "purpose": "development",
+      "labels_by": "ai",
+      "version": "451f5c49611d",
+      "size": "20 postings"
+    },
+    {
+      "name": "extraction_pilot_labels_automated_review",
+      "purpose": "development",
+      "labels_by": "automated_review",
+      "version": "3836b7c48208",
+      "size": "20 postings"
+    },
+    {
+      "name": "extraction_backfill_plan",
+      "purpose": "tuning",
+      "labels_by": "none",
+      "version": "5d66d022ca58",
+      "size": "200 postings"
+    },
+    {
+      "name": "extraction_holdout",
+      "purpose": "final_evaluation",
+      "labels_by": "none",
+      "version": "6591aa62dd5b",
+      "size": "60 postings"
+    },
+    {
+      "name": "query_understanding_cases",
+      "purpose": "regression",
+      "labels_by": "ai",
+      "version": "e3cb2e040468",
+      "size": "8 cases"
+    },
+    {
+      "name": "skill_candidates",
+      "purpose": "tuning",
+      "labels_by": "automated_review",
+      "version": "988a2934fadd",
+      "size": "110 proposals"
+    },
+    {
+      "name": "skill_mentions_classified",
+      "purpose": "tuning",
+      "labels_by": "ai",
+      "version": "279769e471b6",
+      "size": "487 classified unmatched names"
+    },
+    {
+      "name": "agent_scenarios",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "none",
+      "version": null,
+      "size": "9 scripted conversations, one fictional user"
+    }
+  ]
+}

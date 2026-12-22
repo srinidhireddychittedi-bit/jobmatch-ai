@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Blind annotation</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; color: #1d1d1f; }
+  header, nav, .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  header { justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: .6rem; }
+  .context { background: #f4f6f8; border-radius: 6px; padding: .6rem .8rem; margin: .8rem 0; }
+  .context b { display: inline-block; min-width: 6.5rem; }
+  pre { white-space: pre-wrap; background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: .8rem; max-height: 22rem; overflow: auto; font: inherit; }
+  button { font: inherit; padding: .35rem .8rem; border: 1px solid #aaa; border-radius: 6px; background: #fff; cursor: pointer; }
+  button.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  label { display: block; margin: .4rem 0; }
+  input[type=text], textarea { font: inherit; width: 100%; box-sizing: border-box; padding: .3rem; }
+  .muted { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div><strong id="kind"></strong> <span class="muted" id="progress"></span></div>
+  <label class="row">Your name <input type="text" id="annotator" style="width:12rem"></label>
+</header>
+<p id="question"></p>
+<div class="context" id="context"></div>
+<h3 id="title"></h3>
+<p class="muted" id="where"></p>
+<pre id="text"></pre>
+<div id="answer"></div>
+<label class="row"><input type="checkbox" id="uncertain"> I'm not sure</label>
+<label>Evidence: copy the words that decide it (optional)<textarea id="evidence" rows="2"></textarea></label>
+<label>Why, if you disagree with what seems obvious (optional)<input type="text" id="reason"></label>
+<nav>
+  <button id="prev">← Back</button>
+  <button id="skip">Leave unjudged</button>
+  <button id="next">Save and next →</button>
+  <span style="flex:1"></span>
+  <button id="export">Download labels</button>
+</nav>
+<p class="muted">Nothing leaves this page until you download the file. Labels are kept in this browser
+(localStorage) so a reload loses nothing. No system names, ranks or earlier labels are shown.</p>
+<script>
+const TASK = __DATA__;
+const store = "annotate-" + TASK.task_id;
+const saved = JSON.parse(localStorage.getItem(store) || "{}");
+const state = { at: saved.at || 0, labels: saved.labels || {}, started: saved.started || new Date().toISOString() };
+const $ = (id) => document.getElementById(id);
+let choice = null;
+
+function persist() { localStorage.setItem(store, JSON.stringify(state)); }
+function text(el, value) { el.textContent = value == null ? "" : String(value); }
+
+function show() {
+  const item = TASK.items[state.at];
+  const label = state.labels[item.id] || {};
+  text($("kind"), TASK.kind);
+  text($("progress"), `${state.at + 1} of ${TASK.items.length} · ${Object.keys(state.labels).length} labelled`);
+  text($("question"), TASK.scale.question);
+  const context = $("context");
+  context.replaceChildren();
+  for (const [name, value] of Object.entries(item.context || {})) {
+    const line = document.createElement("div");
+    const b = document.createElement("b");
+    text(b, name);
+    line.append(b, document.createTextNode(" " + value));
+    context.append(line);
+  }
+  context.hidden = !Object.keys(item.context || {}).length;
+  text($("title"), item.job.title);
+  text($("where"), item.job.location || "");
+  text($("text"), item.job.text);
+  const answer = $("answer");
+  answer.replaceChildren();
+  choice = label.unjudged ? null : (label.value ?? null);
+  if (TASK.scale.options) {
+    const row = document.createElement("div");
+    row.className = "row";
+    for (const [value, meaning] of Object.entries(TASK.scale.options)) {
+      const button = document.createElement("button");
+      text(button, `${value} · ${meaning}`);
+      button.className = String(choice) === value ? "on" : "";
+      button.onclick = () => { choice = value; show_choice(row, button); };
+      row.append(button);
+    }
+    answer.append(row);
+  } else {
+    const values = (choice && typeof choice === "object") ? choice : {};
+    for (const field of TASK.scale.fields) {
+      const wrap = document.createElement("label");
+      text(wrap, field + " ");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.dataset.field = field;
+      input.value = values[field] ?? "";
+      wrap.append(input);
+      answer.append(wrap);
+    }
+  }
+  $("uncertain").checked = !!label.uncertain;
+  $("evidence").value = label.evidence || "";
+  $("reason").value = label.reason || "";
+  $("annotator").value = saved.annotator || $("annotator").value;
+}
+
+function show_choice(row, button) {
+  for (const other of row.children) other.className = "";
+  button.className = "on";
+}
+
+function record(unjudged) {
+  const item = TASK.items[state.at];
+  let value = choice;
+  if (TASK.scale.fields) {
+    value = {};
+    for (const input of document.querySelectorAll("[data-field]")) {
+      value[input.dataset.field] = input.value.trim() === "" ? null : input.value.trim();
+    }
+  }
+  if (!unjudged && TASK.scale.options && value == null) { alert("Choose a grade, or leave it unjudged."); return false; }
+  const before = state.labels[item.id];
+  state.labels[item.id] = {
+    id: item.id,
+    value: unjudged ? null : value,
+    unjudged: !!unjudged,
+    uncertain: $("uncertain").checked,
+    evidence: $("evidence").value.trim() || null,
+    reason: $("reason").value.trim() || null,
+    labelled_at: new Date().toISOString(),
+    edited: !!before,
+  };
+  persist();
+  return true;
+}
+
+function go(step) {
+  state.at = Math.min(TASK.items.length - 1, Math.max(0, state.at + step));
+  persist();
+  show();
+}
+
+$("next").onclick = () => { if (record(false)) go(1); };
+$("skip").onclick = () => { record(true); go(1); };
+$("prev").onclick = () => go(-1);
+$("annotator").onchange = () => { saved.annotator = $("annotator").value; localStorage.setItem(store, JSON.stringify({ ...state, annotator: saved.annotator })); };
+$("export").onclick = () => {
+  const annotator = $("annotator").value.trim();
+  if (!annotator) { alert("Enter your name first: labels must say who made them."); return; }
+  const body = {
+    task_id: TASK.task_id, kind: TASK.kind, tool_version: TASK.tool_version, annotator,
+    started_at: state.started, exported_at: new Date().toISOString(),
+    labels: Object.values(state.labels),
+  };
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(body, null, 1)], { type: "application/json" }));
+  link.download = `labels_${TASK.kind}_${TASK.task_id}.json`;
+  link.click();
+};
+show();
+</script>
+</body>
+</html>

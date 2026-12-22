@@ -20,7 +20,8 @@ pretrained models only; nothing has been trained. It runs locally and is not pro
 | 6A | Sign-in and web app | Done. Browser-tested with made-up jobs and a scripted assistant |
 | 6B | Feedback, admin statistics, rate limits, error format, security headers | Done. Tested locally; not load-tested or security-reviewed |
 | 6C | Reliability audit: agent guard, grounding and eval-check fixes, injection tests, coverage snapshot | Done. Scripted tests only; the live agent check was not rerun |
-| 7 | Evaluation | Planned |
+| 7A | Evaluation infrastructure: one command, dataset registry, corpus snapshots, common metrics, blind annotation | Done. No human labels yet; the recommendation suite needs 3 new judgements before it can score again |
+| 7B–7D | Benchmarks, extraction and agent evaluations, CI | Planned (protocols in [docs/evals.md](docs/evals.md#phase-7-protocols)) |
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
 
@@ -194,6 +195,8 @@ uv run ruff format --check .
 uv run mypy src tests experiments
 uv run alembic check             # fails if models and migrations differ
 uv lock --check
+uv run python -m jobmatch_ai.evals.run --deterministic   # evaluation suites, no LLM calls
+uv run python -m jobmatch_ai.evals.registry check        # dataset versions and leakage
 
 cd web
 npm run lint && npm run typecheck && npm test && npm run build

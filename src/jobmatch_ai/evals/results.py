@@ -56,11 +56,22 @@ def stamp(suite: str, **fields: Any) -> dict[str, Any]:
     }
 
 
-def save(report: dict[str, Any], markdown: str) -> Path:
-    """Write the JSON and Markdown versions; return the path stem."""
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+def working_tree_clean() -> bool:
+    """No uncommitted change in the code or dependencies that a result depends on."""
+    return not _git("status", "--porcelain", "--", "src", "pyproject.toml", "uv.lock")
+
+
+def save(report: dict[str, Any], markdown: str, directory: Path | None = None) -> Path:
+    """Write the JSON and Markdown versions; return the path stem. Never overwrites: a second
+    result in the same second gets a numbered name."""
+    directory = directory or RESULTS_DIR
+    directory.mkdir(parents=True, exist_ok=True)
     generated = datetime.fromisoformat(report["generated_at"])
-    stem = RESULTS_DIR / f"{report['suite']}_{generated:%Y%m%d_%H%M%S}_{report['commit']}"
+    base = f"{report['suite']}_{generated:%Y%m%d_%H%M%S}_{report['commit']}"
+    stem, number = directory / base, 1
+    while stem.with_suffix(".json").exists():
+        number += 1
+        stem = directory / f"{base}_{number}"
     stem.with_suffix(".json").write_text(json.dumps(report, indent=2, default=str) + "\n")
     stem.with_suffix(".md").write_text(markdown)
     return stem
@@ -74,3 +85,89 @@ def table(headers: list[str], rows: list[list[Any]]) -> list[str]:
 
 def fmt(value: float | None, digits: int = 3) -> str:
     return "n/a" if value is None else f"{value:.{digits}f}"
+
+
+RESULT_FORMAT = "result-v1"
+
+
+def envelope(
+    suite: str,
+    *,
+    experiment: str,
+    datasets: list[dict[str, Any]],
+    corpus: dict[str, Any] | None,
+    configuration: dict[str, Any],
+    counts: dict[str, int],
+    metric_definitions: dict[str, str],
+    aggregate: dict[str, Any],
+    examples: list[dict[str, Any]],
+    label_provenance: list[str],
+    limitations: list[str],
+    latency_ms: dict[str, Any] | None = None,
+    usage: dict[str, Any] | None = None,
+    seed: int | None = None,
+    **extra: Any,
+) -> dict[str, Any]:
+    """The common result shape (docs/evals.md). `counts` has examples, scored, excluded and
+    failed. Values that weren't measured are None, never 0."""
+    missing = {"examples", "scored", "excluded", "failed"} - counts.keys()
+    if missing:
+        raise ValueError(f"counts lack {sorted(missing)}")
+    return stamp(
+        suite,
+        format=RESULT_FORMAT,
+        experiment=experiment,
+        working_tree_clean=working_tree_clean(),
+        seed=seed,
+        datasets=datasets,
+        corpus=corpus,
+        configuration=configuration,
+        counts=counts,
+        metric_definitions=metric_definitions,
+        aggregate=aggregate,
+        latency_ms=latency_ms,
+        usage=usage,
+        label_provenance=label_provenance,
+        limitations=limitations,
+        examples=examples,
+        **extra,
+    )
+
+
+def envelope_markdown(result: dict[str, Any]) -> str:
+    """A readable report for any result in the common shape."""
+    corpus = result["corpus"] or {}
+    lines = [
+        f"# {result['suite']}: {result['experiment']}",
+        "",
+        f"{result['generated_at']}, commit `{result['commit']}` "
+        f"({'clean' if result['working_tree_clean'] else 'uncommitted changes'}), "
+        f"corpus `{corpus.get('id', 'not recorded')}`, seed {result['seed']}.",
+        "",
+        "Datasets: " + ", ".join(f"`{d['name']}@{d.get('version')}`" for d in result["datasets"]),
+        "",
+        "Counts: " + ", ".join(f"{k} {v}" for k, v in result["counts"].items()),
+        "",
+        "## Results",
+        "",
+        "```json",
+        json.dumps(result["aggregate"], indent=1, default=str),
+        "```",
+        "",
+        "## Metric definitions",
+        "",
+        *(f"- **{name}**: {text}" for name, text in result["metric_definitions"].items()),
+        "",
+        "## Where the labels come from",
+        "",
+        *(f"- {line}" for line in result["label_provenance"]),
+        "",
+        "## Limitations",
+        "",
+        *(f"- {line}" for line in result["limitations"]),
+    ]
+    if result.get("latency_ms"):
+        lines += ["", f"Latency (ms): {result['latency_ms']}"]
+    if result.get("usage"):
+        lines += ["", f"Usage: {result['usage']}"]
+    return "\n".join(lines) + "\n"

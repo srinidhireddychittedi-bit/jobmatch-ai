@@ -42,6 +42,28 @@ from jobmatch_ai.search.service import SearchServices
 MAX_REQUESTS = 22
 MAX_TOKENS = 45_000
 MIN_REQUESTS_LEFT_TODAY = 50  # the backfill's 45 a day, and a margin
+PER_SCENARIO = (6, 12_000)  # the most one scenario may use: requests, tokens
+
+
+@dataclass(frozen=True)
+class Budget:
+    max_requests: int = MAX_REQUESTS
+    max_tokens: int = MAX_TOKENS
+    min_requests_left_today: int = MIN_REQUESTS_LEFT_TODAY
+
+
+def stop_reason(budget: Budget, requests: int, tokens: int, left_today: int | None) -> str | None:
+    """Why the next scenario must not start, or None. Checked before every scenario, so a run
+    can't overspend by more than one scenario's worth."""
+    if requests > budget.max_requests - PER_SCENARIO[0]:
+        return f"this run's request budget ({budget.max_requests})"
+    if tokens > budget.max_tokens - PER_SCENARIO[1]:
+        return f"this run's token budget ({budget.max_tokens})"
+    if left_today is not None and left_today < budget.min_requests_left_today:
+        return f"only {left_today} requests left today"
+    return None
+
+
 PAUSE_SECONDS = 45  # the free plan allows 8,000 tokens a minute
 
 PROFILE = CandidateProfile.model_validate(
@@ -58,13 +80,17 @@ PROFILE = CandidateProfile.model_validate(
 )
 
 
+def NO_CHECK(run: Any, reply: Any) -> None:  # noqa: N802  (a sentinel, compared by identity)
+    return None
+
+
 @dataclass
 class Scenario:
     name: str
     message: str
     tools: set[str]  # each must run successfully
     new_session: bool = True
-    check: Callable[["Run", AgentReply], str | None] = lambda run, reply: None
+    check: Callable[["Run", AgentReply], str | None] = NO_CHECK
     no_writes: bool = False
     fail_after: int | None = None  # simulate an outage after this many real model calls
 
@@ -271,14 +297,26 @@ def run_scenario(run: Run, scenario: Scenario, services: SearchServices) -> dict
     )
     if writes:
         problems.append(writes)
-    if issue := scenario.check(run, reply):
-        problems.append(issue)
+    outcome = scenario.check(run, reply)
+    if outcome:
+        problems.append(outcome)
+    missing_tools = scenario.tools - ok_steps(reply)
+    checks = {
+        "task_completed": not problems,
+        "tool_selection": not missing_tools,
+        # the scenario's own check names the exact job and arguments; None if it has none
+        "target_and_arguments": None if scenario.check is NO_CHECK else outcome is None,
+        "state_verified": writes is None,
+        "unauthorized_action": writes is not None and "unrequested" in writes,
+        "answer_passed_grounding": reply.method == "llm",
+    }
     run.shown = [job.id for job in reply.jobs] or run.shown
     return {
         "scenario": scenario.name,
         "message": scenario.message,
         "passed": not problems,
         "problems": problems,
+        "checks": checks,
         "reply": reply.message,
         "method": reply.method,
         "stopped": reply.stopped,
@@ -331,6 +369,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m jobmatch_ai.evals.agent_eval")
     parser.add_argument("--only", help="comma-separated scenario names")
     only = set(parser.parse_args().only.split(",")) if parser.parse_args().only else None
+    report = live_run(only, Budget())
+    print("wrote", results.save(report, to_markdown(report)))
+
+
+def live_run(only: set[str] | None, budget: Budget) -> dict[str, Any]:
+    """Talk to the real model (uses API quota). Only called on explicit request."""
     settings = get_settings()
     model = settings.agent_model or settings.extraction_model
     llm = RecordingLLM(timeout=25.0, max_retries=0, model=model)
@@ -353,11 +397,8 @@ def main() -> None:
         chosen = [s for s in scenarios(any_job) if only is None or s.name in only]
         for number, scenario in enumerate(chosen):
             used = sum(c.get("input_tokens", 0) + c.get("output_tokens", 0) for c in llm.calls)
-            if len(llm.http) > MAX_REQUESTS - 6 or used > MAX_TOKENS - 12_000:
-                stopped_because = "this run's budget"
-                break
-            if llm.requests_left is not None and llm.requests_left < MIN_REQUESTS_LEFT_TODAY:
-                stopped_because = f"only {llm.requests_left} requests left today"
+            if reason := stop_reason(budget, len(llm.http), used, llm.requests_left):
+                stopped_because = reason
                 break
             if number:
                 time.sleep(PAUSE_SECONDS)
@@ -390,9 +431,10 @@ def main() -> None:
                 else None,
                 "requests_left_today": llm.requests_left,
             },
+            budget={"max_requests": budget.max_requests, "max_tokens": budget.max_tokens},
             scenarios=run.rows,
         )
-    print("wrote", results.save(report, to_markdown(report)))
+    return report
 
 
 if __name__ == "__main__":

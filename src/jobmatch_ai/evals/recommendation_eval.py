@@ -53,6 +53,7 @@ PROFILES, LABELS = (
 )
 HOLDOUT = DATA / "extraction_holdout.json"
 K = 10
+BOOTSTRAP_SEED = 0  # the unified runner's --seed sets it; feedback choice is seeded by name
 FEEDBACK_EACH = 3
 PREFERENCES = ("locations", "remote_preference", "salary_floor", "salary_currency")
 
@@ -167,6 +168,14 @@ def cold_lists(scored: Scored) -> dict[str, list[int]]:
         kept = {f: w for f, w in DEFAULT_WEIGHTS.items() if f not in left_out}
         lists[f"weighted, {name}"] = _rank(scored, _weighted(kept), 2)
     return lists
+
+
+class MissingJudgements(SystemExit):
+    """A compared system now ranks jobs nobody judged (the data changed since labelling)."""
+
+    def __init__(self, todo: dict[str, list[str]]) -> None:
+        super().__init__(f"judgements are missing: { {n: len(v) for n, v in todo.items()} }")
+        self.todo = todo
 
 
 def grades(labels: dict[str, list[Any]], ids: dict[str, int], kind: str) -> dict[int, int]:
@@ -300,7 +309,7 @@ def run(session: Session, pool_file: Path | None) -> dict[str, Any] | None:
         print({name: len(found) for name, found in todo.items()})
         return None
     if todo:
-        raise SystemExit(f"judgements are missing: { {n: len(v) for n, v in todo.items()} }")
+        raise MissingJudgements(todo)
     return _report(session, rows, shown, masking, clipped, latency, labels)
 
 
@@ -377,7 +386,9 @@ def _list_quality(session: Session, lists: list[list[int]]) -> dict[str, float]:
 def _difference(rows: list[dict[str, Any]], part: str, a: str, b: str, metric: str) -> list[float]:
     pairs = [(r[part][a][metric], r[part][b][metric]) for r in rows]
     scorable = [(x, y) for x, y in pairs if x is not None and y is not None]
-    return list(paired_bootstrap([x for x, _ in scorable], [y for _, y in scorable]))
+    return list(
+        paired_bootstrap([x for x, _ in scorable], [y for _, y in scorable], seed=BOOTSTRAP_SEED)
+    )
 
 
 def _report(

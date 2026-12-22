@@ -1,0 +1,120 @@
+{
+  "suite": "recommendations",
+  "generated_at": "2026-12-22T07:05:47+00:00",
+  "commit": "dd1ef12-dirty",
+  "format": "result-v1",
+  "experiment": "recommendations/default",
+  "working_tree_clean": false,
+  "seed": 0,
+  "datasets": [
+    {
+      "name": "recommendation_profiles",
+      "version": "cfc85ccb6dfd",
+      "path": "evals/data/recommendation_profiles.json",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "none",
+      "size": "10 invented candidates"
+    },
+    {
+      "name": "recommendation_labels_ai",
+      "version": "d0d8919ac974",
+      "path": "evals/data/recommendation_labels_ai.json",
+      "purpose": "preliminary_evaluation",
+      "labels_by": "ai",
+      "size": "270 judgements of 199 postings for 10 profiles"
+    }
+  ],
+  "corpus": {
+    "id": "ac6aa4ed1f2a-40644c39effb",
+    "corpus": "ac6aa4ed1f2a",
+    "features": "40644c39effb",
+    "coverage": {
+      "jobs": 1212,
+      "embedded": 1212,
+      "extracted": 68,
+      "with_skills": 63
+    },
+    "config": {
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "vocabulary_version": "516a4788c756",
+      "ranking_weights": {
+        "semantic": 0.5,
+        "required_skills": 0.15,
+        "preferred_skills": 0.05,
+        "seniority": 0.1,
+        "location": 0.12,
+        "salary": 0.05,
+        "freshness": 0.03
+      },
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+    }
+  },
+  "configuration": {
+    "weights": {
+      "semantic": 0.5,
+      "required_skills": 0.15,
+      "preferred_skills": 0.05,
+      "seniority": 0.1,
+      "location": 0.12,
+      "salary": 0.05,
+      "freshness": 0.03
+    }
+  },
+  "counts": {
+    "examples": 10,
+    "scored": 0,
+    "excluded": 7,
+    "failed": 3
+  },
+  "metric_definitions": {
+    "needs_judgement": "jobs a compared ranking now puts in its top 10 that have no label (listed per profile)"
+  },
+  "aggregate": {
+    "status": "incomplete: no metrics reported",
+    "needs_judgement": {
+      "backend": [
+        "arbeitnow:senior-data-analyst-customer-value-germany-234710"
+      ],
+      "data_ml": [
+        "arbeitnow:senior-data-analyst-customer-value-germany-234710"
+      ],
+      "student": [
+        "arbeitnow:senior-data-analyst-customer-value-germany-234710"
+      ]
+    }
+  },
+  "latency_ms": null,
+  "usage": null,
+  "label_provenance": [
+    "recommendation_profiles: no labels (inputs only). 8 with the original project's titles and skills; places, pay and 2 more profiles added on 2026-12-20",
+    "recommendation_labels_ai: AI-generated labels. judged on role (0-2), place and level by an AI assistant (Claude) on 2026-12-20, shuffled, system hidden"
+  ],
+  "limitations": [
+    "recommendation_profiles: invented, not real users",
+    "recommendation_profiles: 10 profiles: intervals are wide",
+    "recommendation_labels_ai: not reviewed by a human",
+    "recommendation_labels_ai: only jobs some compared system put in its top 10 are judged",
+    "recommendation_labels_ai: place and level are also weighted ranking features, which may favour the weighted ranking",
+    "the rankings changed since the labels were made (more extracted skills), so the earlier figures can't be reproduced on the current features without new judgements"
+  ],
+  "examples": [
+    {
+      "profile": "backend",
+      "unjudged_jobs": [
+        "arbeitnow:senior-data-analyst-customer-value-germany-234710"
+      ]
+    },
+    {
+      "profile": "data_ml",
+      "unjudged_jobs": [
+        "arbeitnow:senior-data-analyst-customer-value-germany-234710"
+      ]
+    },
+    {
+      "profile": "student",
+      "unjudged_jobs": [
+        "arbeitnow:senior-data-analyst-customer-value-germany-234710"
+      ]
+    }
+  ]
+}

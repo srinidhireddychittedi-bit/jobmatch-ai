@@ -1,0 +1,958 @@
+{
+  "suite": "extraction",
+  "generated_at": "2026-12-22T07:05:34+00:00",
+  "commit": "dd1ef12-dirty",
+  "format": "result-v1",
+  "experiment": "extraction/default",
+  "working_tree_clean": false,
+  "seed": 0,
+  "datasets": [
+    {
+      "name": "extraction_pilot_sample",
+      "version": "768e4af2da85",
+      "path": "evals/data/extraction_pilot_sample.json",
+      "purpose": "development",
+      "labels_by": "none",
+      "size": "40 postings"
+    },
+    {
+      "name": "extraction_pilot_labels_ai",
+      "version": "451f5c49611d",
+      "path": "evals/data/extraction_pilot_labels_ai.json",
+      "purpose": "development",
+      "labels_by": "ai",
+      "size": "20 postings"
+    }
+  ],
+  "corpus": {
+    "id": "ac6aa4ed1f2a-40644c39effb",
+    "corpus": "ac6aa4ed1f2a",
+    "features": "40644c39effb",
+    "coverage": {
+      "jobs": 1212,
+      "embedded": 1212,
+      "extracted": 68,
+      "with_skills": 63
+    },
+    "config": {
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "vocabulary_version": "516a4788c756",
+      "ranking_weights": {
+        "semantic": 0.5,
+        "required_skills": 0.15,
+        "preferred_skills": 0.05,
+        "seniority": 0.1,
+        "location": 0.12,
+        "salary": 0.05,
+        "freshness": 0.03
+      },
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+    }
+  },
+  "configuration": {
+    "prompt_version": "extract-v2",
+    "labels": "extraction_pilot_labels_ai"
+  },
+  "counts": {
+    "examples": 40,
+    "scored": 20,
+    "excluded": 20,
+    "failed": 0
+  },
+  "metric_definitions": {
+    "skills precision / recall / f1": "over vocabulary skills linked from the answer versus the label; None if nothing was predicted (precision) or expected (recall)",
+    "fields accuracy": "right / judged fields (fields the label skips aren't counted)",
+    "missing_rate": "stated in the posting but not extracted, over judged fields",
+    "unsupported_rate": "extracted although the label says it isn't stated"
+  },
+  "aggregate": {
+    "model answer": {
+      "skills": {
+        "precision": 0.8807339449541285,
+        "recall": 0.8807339449541285,
+        "f1": 0.8807339449541285,
+        "required_precision": 0.7634408602150538,
+        "required_recall": 0.8452380952380952,
+        "required_f1": 0.8022598870056498
+      },
+      "fields": {
+        "seniority": {
+          "accuracy": 0.8823529411764706,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.11764705882352941
+        },
+        "remote_type": {
+          "accuracy": 0.6666666666666666,
+          "missing_rate": 0.05555555555555555,
+          "unsupported_rate": 0.2222222222222222
+        },
+        "employment_type": {
+          "accuracy": 0.9473684210526315,
+          "missing_rate": 0.05263157894736842,
+          "unsupported_rate": 0.0
+        },
+        "salary_min": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "salary_max": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "salary_currency": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "salary_period": {
+          "accuracy": 0.85,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.15
+        }
+      }
+    },
+    "after grounding": {
+      "skills": {
+        "precision": 0.8888888888888888,
+        "recall": 0.8807339449541285,
+        "f1": 0.8847926267281107,
+        "required_precision": 0.7717391304347826,
+        "required_recall": 0.8452380952380952,
+        "required_f1": 0.8068181818181818
+      },
+      "fields": {
+        "seniority": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "remote_type": {
+          "accuracy": 0.8333333333333334,
+          "missing_rate": 0.16666666666666666,
+          "unsupported_rate": 0.0
+        },
+        "employment_type": {
+          "accuracy": 0.8947368421052632,
+          "missing_rate": 0.10526315789473684,
+          "unsupported_rate": 0.0
+        },
+        "salary_min": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "salary_max": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "salary_currency": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0
+        },
+        "salary_period": {
+          "accuracy": 0.95,
+          "missing_rate": 0.05,
+          "unsupported_rate": 0.0
+        }
+      }
+    }
+  },
+  "latency_ms": null,
+  "usage": null,
+  "label_provenance": [
+    "extraction_pilot_labels_ai: AI-generated labels. written by an AI assistant (Claude)"
+  ],
+  "limitations": [
+    "extraction_pilot_sample: scores on it are optimistic",
+    "extraction_pilot_labels_ai: not reviewed by a human",
+    "extraction_pilot_labels_ai: same assistant as the automated review",
+    "scores cached model answers for the pilot postings; no new LLM call",
+    "the pilot postings were inspected while rules and vocabulary changed"
+  ],
+  "examples": [
+    {
+      "key": "arbeitnow:social-media-manager-remote-quereinsteiger-berlin-296067",
+      "bucket": "earlier five-posting check",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: moderne Marketing- und KI-Tools (not in the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {
+        "remote_type": {
+          "verdict": "missed",
+          "got": null,
+          "label": "remote"
+        }
+      },
+      "skills_extra": [
+        "content strategy"
+      ],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:social-media-manager-berlin-201616",
+      "bucket": "earlier five-posting check",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:staff-ai-engineer-grafana-ai-ml-germany-remote-363219",
+      "bucket": "earlier five-posting check",
+      "stored": {
+        "seniority": "lead",
+        "remote_type": "remote",
+        "employment_type": null,
+        "salary_min": 113000,
+        "salary_max": 141251,
+        "currency": "EUR"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": [
+        "aws",
+        "azure",
+        "gcp"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-product-manager-sovereign-hybrid-deployments-berlin-8379",
+      "bucket": "earlier five-posting check",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "hybrid",
+        "employment_type": "full_time",
+        "salary_min": 77000,
+        "salary_max": 96300,
+        "currency": "EUR"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:security-compliance-architect-berlin-161489",
+      "bucket": "earlier five-posting check",
+      "stored": {
+        "seniority": null,
+        "remote_type": "hybrid",
+        "employment_type": "full_time",
+        "salary_min": 77000,
+        "salary_max": 96300,
+        "currency": "EUR"
+      },
+      "dropped": [
+        "seniority: senior (the quote doesn't say so)",
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [
+        "platform engineering",
+        "root cause analysis"
+      ],
+      "skills_missed": []
+    },
+    {
+      "key": "jobicy:169941",
+      "bucket": "salary stated only after 6,000 characters",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 165000,
+        "salary_max": 272000,
+        "currency": "USD"
+      },
+      "dropped": [],
+      "possible_company_names": []
+    },
+    {
+      "key": "jobicy:169968",
+      "bucket": "salary stated only after 6,000 characters",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 100000,
+        "salary_max": 150000,
+        "currency": "USD"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:software-engineering-manager-core-technology-london-401144",
+      "bucket": "salary stated only after 6,000 characters",
+      "stored": {
+        "seniority": "lead",
+        "remote_type": "hybrid",
+        "employment_type": null,
+        "salary_min": 65000,
+        "salary_max": 145000,
+        "currency": "GBP"
+      },
+      "dropped": [],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:product-manager-payments-amsterdam-364923",
+      "bucket": "salary stated only after 6,000 characters",
+      "stored": {
+        "seniority": "mid",
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: stakeholder management (not in the posting)",
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": [
+        "product management"
+      ]
+    },
+    {
+      "key": "jobicy:163087",
+      "bucket": "salary stated only after 6,000 characters",
+      "stored": {
+        "seniority": "lead",
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 146000,
+        "salary_max": 183000,
+        "currency": "USD"
+      },
+      "dropped": [
+        "seniority: senior (the quote doesn't say so)",
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "jobicy:155732",
+      "bucket": "manager in the title",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "remote_type: hybrid (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {
+        "remote_type": {
+          "verdict": "missed",
+          "got": null,
+          "label": "remote"
+        },
+        "employment_type": {
+          "verdict": "missed",
+          "got": null,
+          "label": "full_time"
+        }
+      },
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "jobicy:163272",
+      "bucket": "manager in the title",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 225000,
+        "salary_max": 315000,
+        "currency": "USD"
+      },
+      "dropped": [
+        "remote_type: hybrid (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:product-marketing-manager-pmm-app-e-com-lille-upline-nord-paris-paris-104351",
+      "bucket": "manager in the title",
+      "stored": {
+        "seniority": null,
+        "remote_type": "hybrid",
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: data analysis (not in the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:facilities-manager-munich-84122",
+      "bucket": "manager in the title",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:senior-business-development-manager-munich-8684",
+      "bucket": "title names several levels",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: analytics (not in the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": [
+        "looker"
+      ]
+    },
+    {
+      "key": "arbeitnow:junior-data-engineer-consultant-cologne-351592",
+      "bucket": "title names several levels",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:senior-data-scientist-ml-engineer-284166",
+      "bucket": "product names with a vendor",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [
+        "ai coding tools",
+        "c#",
+        "code review",
+        "data engineering"
+      ],
+      "skills_missed": [
+        "system design"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-site-reliability-engineer-code-security-geneva-459697",
+      "bucket": "product names with a vendor",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "onsite",
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:milchtechnologin-lebensmitteltechnologin-gelatoproduktion-60-bern-317636",
+      "bucket": "German",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: moderne Anlagen (not in the posting)",
+        "remote_type: onsite (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:leiter-finanzen-erfurt-55339",
+      "bucket": "German",
+      "stored": {
+        "seniority": "lead",
+        "remote_type": null,
+        "employment_type": null,
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:field-sales-engineer-automotive-oem-tier1-munich-364857",
+      "bucket": "German",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "seniority: mid (the quote names several levels)",
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:test-engineer-fur-automatisiertes-testing-digital-key-in-ingolstadt-gaimersheim-253638",
+      "bucket": "German",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "remote_type: onsite (no quote from the posting)",
+        "employment_type: full_time (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:junior-implementation-associate-phone-assistant-berlin-29925",
+      "bucket": "German",
+      "stored": {
+        "seniority": "junior",
+        "remote_type": "hybrid",
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: technical customer support (not in the posting)",
+        "required_skills: Netzwerke (not in the posting)",
+        "employment_type: full_time (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {
+        "employment_type": {
+          "verdict": "missed",
+          "got": null,
+          "label": "full_time"
+        }
+      },
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:product-manager-h-f-paris-264546",
+      "bucket": "French or Dutch",
+      "stored": {
+        "seniority": null,
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": 46000,
+        "salary_max": 58000,
+        "currency": "EUR"
+      },
+      "dropped": [
+        "required_skills: user interviews (not in the posting)",
+        "required_skills: agile rituals (not in the posting)",
+        "required_skills: workshops (not in the posting)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:specialiste-assurance-qualite-si-data-integrity-h-f-orleans-157006",
+      "bucket": "French or Dutch",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: validation documentation review (not in the posting)",
+        "required_skills: risk analysis (not in the posting)",
+        "required_skills: periodic reviews (not in the posting)",
+        "required_skills: quality processes (not in the posting)",
+        "required_skills: data integrity risk identification (not in the posting)",
+        "required_skills: audit trail review (not in the posting)",
+        "required_skills: remediation actions (not in the posting)",
+        "required_skills: GMP compliance (not in the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:ingenieure-automation-yverdon-les-bains-285826",
+      "bucket": "French or Dutch",
+      "stored": {
+        "seniority": "junior",
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: vision systems (not in the posting)",
+        "nice_to_have_skills: German (not in the posting)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:stage-operations-events-amsterdam-light-festival-amsterdam-mbo-hbo-wo-11929",
+      "bucket": "intern or junior",
+      "stored": {
+        "seniority": "junior",
+        "remote_type": null,
+        "employment_type": "internship",
+        "salary_min": 6000,
+        "salary_max": 6000,
+        "currency": "EUR"
+      },
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:stage-of-afstuderen-toepassing-van-augmented-reality-rijssen-423556",
+      "bucket": "intern or junior",
+      "stored": {
+        "seniority": "intern",
+        "remote_type": null,
+        "employment_type": "internship",
+        "salary_min": 7200,
+        "salary_max": 7200,
+        "currency": "EUR"
+      },
+      "dropped": [],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:stage-software-engineer-paris-9th-arrondissement-of-paris-75009-paris-116926",
+      "bucket": "intern or junior",
+      "stored": {
+        "seniority": "intern",
+        "remote_type": null,
+        "employment_type": "internship",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [
+        "containers"
+      ],
+      "skills_missed": [
+        "ci/cd",
+        "dbt",
+        "terraform"
+      ]
+    },
+    {
+      "key": "jobicy:163347",
+      "bucket": "senior or higher",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [],
+      "possible_company_names": [
+        "Lambda"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-back-end-engineer-paris-208983",
+      "bucket": "senior or higher",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "hybrid",
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "required_skills: API design (not in the posting)",
+        "required_skills: API development (not in the posting)",
+        "required_skills: backend development (not in the posting)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [
+        "postgresql"
+      ],
+      "skills_missed": []
+    },
+    {
+      "key": "arbeitnow:lead-data-scientist-london-340618",
+      "bucket": "senior or higher",
+      "stored": {
+        "seniority": "lead",
+        "remote_type": null,
+        "employment_type": "full_time",
+        "salary_min": null,
+        "salary_max": null,
+        "currency": null
+      },
+      "dropped": [
+        "seniority: senior (the quote doesn't say so)",
+        "remote_type: hybrid (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:valuations-data-analyst-amsterdam-332563",
+      "bucket": "salary in the text only",
+      "stored": {
+        "seniority": "junior",
+        "remote_type": null,
+        "employment_type": "temporary",
+        "salary_min": 60984,
+        "salary_max": 81312,
+        "currency": "EUR"
+      },
+      "dropped": [
+        "remote_type: hybrid (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {
+        "remote_type": {
+          "verdict": "missed",
+          "got": null,
+          "label": "hybrid"
+        }
+      },
+      "skills_extra": [],
+      "skills_missed": [
+        "data analysis",
+        "data quality"
+      ]
+    },
+    {
+      "key": "arbeitnow:sales-development-representative-french-speaking-london-492430",
+      "bucket": "salary in the text only",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 98000,
+        "salary_max": 132000,
+        "currency": "GBP"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "arbeitnow:ai-infrastructure-engineer-cambridge-431201",
+      "bucket": "salary in the text only",
+      "stored": {
+        "seniority": null,
+        "remote_type": "onsite",
+        "employment_type": "full_time",
+        "salary_min": 115000,
+        "salary_max": 135000,
+        "currency": "GBP"
+      },
+      "dropped": [],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [
+        "data engineering"
+      ],
+      "skills_missed": [
+        "distributed systems"
+      ]
+    },
+    {
+      "key": "remotive:2091220",
+      "bucket": "Remotive",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 75000,
+        "salary_max": 95000,
+        "currency": "USD"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "remotive:2086540",
+      "bucket": "Remotive",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 25000,
+        "salary_max": 35000,
+        "currency": "USD"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {
+        "salary_period": {
+          "verdict": "missed",
+          "got": null,
+          "label": "year"
+        }
+      },
+      "skills_extra": [],
+      "skills_missed": [
+        "sales"
+      ]
+    },
+    {
+      "key": "jobicy:169996",
+      "bucket": "Jobicy",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 144500,
+        "salary_max": 201500,
+        "currency": "USD"
+      },
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "possible_company_names": []
+    },
+    {
+      "key": "jobicy:163135",
+      "bucket": "Jobicy",
+      "stored": {
+        "seniority": null,
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 49920,
+        "salary_max": 54080,
+        "currency": "USD"
+      },
+      "dropped": [
+        "required_skills: transportation arrangement (not in the posting)",
+        "seniority: senior (the quote doesn't say so)",
+        "remote_type: hybrid (the quote doesn't say so)"
+      ],
+      "possible_company_names": [],
+      "wrong_fields": {},
+      "skills_extra": [
+        "electronic medical records",
+        "trauma-informed care"
+      ],
+      "skills_missed": []
+    },
+    {
+      "key": "jobicy:155825",
+      "bucket": "Jobicy",
+      "stored": {
+        "seniority": "senior",
+        "remote_type": "remote",
+        "employment_type": "full_time",
+        "salary_min": 190500,
+        "salary_max": 214767,
+        "currency": "USD"
+      },
+      "dropped": [],
+      "possible_company_names": []
+    }
+  ]
+}

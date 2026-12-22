@@ -17,8 +17,8 @@ Each phase starts only after it is approved.
 | 6A | Authentication and web interface | Done: browser-tested with made-up jobs and a scripted assistant; open security items listed under 6A |
 | 6B | Feedback, admin statistics, limits, friendly errors | Done: tested locally; password reset and email check wait for approval of an email service |
 | 6C | Reliability audit, agent and extraction hardening | Done: guard, grounding, search-filter and eval-check defects fixed with regression tests; injection tests with an obeying model. Scripted tests only: repeated live runs are in 7C |
-| 7A | One evaluation command, human labelling, versioned datasets | Next. Partial |
-| 7B | Larger search and recommendation benchmarks | Pending |
+| 7A | One evaluation command, human labelling, versioned datasets | Done: runner, registry, snapshots, metrics, comparisons, blind annotation. No human labels yet |
+| 7B | Larger search and recommendation benchmarks | Next. Protocol written |
 | 7C | Larger extraction and agent evaluations | Blocked by the API quota and human labels |
 | 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
 | 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
@@ -267,6 +267,31 @@ the metrics. Don't change the weights between the two runs.
   versioned label files; dataset version in the older embedding experiment.
 - **Accepted when:** one command lists and runs every suite; AI and human labels can't be mixed
   by accident; a report refuses to compare different dataset versions without a warning.
+- **Result (2026-12-22):** met for the infrastructure; the human labelling itself is open.
+  Built:
+  - **`python -m jobmatch_ai.evals.run`:** suites, `--deterministic`, `--dry-run`, dataset
+    versions, baselines, seeds, output folder, `--live` opt-in with request and token budgets.
+    Deterministic runs block every live LLM client.
+  - **A dataset registry** with purposes, label sources, exposure and limits, file hashes and
+    leakage checks.
+  - **Corpus and feature snapshots.**
+  - **One result format** (`result-v1`).
+  - **Metrics:** consolidated and tested by hand, including MRR, coverage, diversity, F1,
+    field rates, agent check rates, percentiles and Cohen's kappa.
+  - **Paired comparisons** that resample units.
+  - **A blind annotation page** with a strict import into `evals/data/labels_human/`.
+
+  Findings:
+  - The runner reproduced Phase 3's search scores and intervals exactly.
+  - The recommendation suite can't score until 3 newly ranked jobs are judged: the backfill
+    changed the features since 4B.
+  - 29 reserved postings, not 25, were graded for search.
+
+  Details: [docs/evals.md](docs/evals.md).
+- **Still open (moved to 7B and 7C):**
+  - human review of the pilot and the 19 deferred skill proposals;
+  - a check of the 83 accepted proposals on postings they weren't made from;
+  - the dataset version in the older embedding experiment.
 
 ### 7B. Larger search and recommendation benchmarks
 

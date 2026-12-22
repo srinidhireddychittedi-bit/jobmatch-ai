@@ -12,12 +12,12 @@ from jobmatch_ai.evals import extraction_eval
 from jobmatch_ai.evals.extraction_eval import (
     Labels,
     compare_fields,
-    f1,
     import_review,
     label_differences,
     language,
     states_pay,
 )
+from jobmatch_ai.evals.metrics import f1
 from jobmatch_ai.ingest.extraction import JobExtraction
 from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
 from tests.fakes import extraction_json

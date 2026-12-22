@@ -36,6 +36,7 @@ from jobmatch_ai.db.models import Company, ExtractionCache, Job, JobSkill, Sourc
 from jobmatch_ai.db.session import get_engine
 from jobmatch_ai.evals import results
 from jobmatch_ai.evals.live import RecordingLLM, redact
+from jobmatch_ai.evals.metrics import f1
 from jobmatch_ai.ingest.enrich import payload_to_raw
 from jobmatch_ai.ingest.extraction import (
     PROMPT_VERSION,
@@ -254,12 +255,6 @@ def run(session: Session, limit: int) -> dict[str, Any]:
 
 def ratio(part: int, whole: int) -> float | None:
     return part / whole if whole else None
-
-
-def f1(precision: float | None, recall: float | None) -> float | None:
-    if precision is None or recall is None:
-        return None
-    return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
 
 
 def compare_fields(got: JobExtraction, want: Labels) -> dict[str, str]:

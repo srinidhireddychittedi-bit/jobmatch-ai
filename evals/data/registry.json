@@ -1,0 +1,271 @@
+{
+ "note": "Every evaluation dataset, its purpose and where its labels came from. version = the first 12 hex characters of the file's SHA-256; a changed file must be registered again with `python -m jobmatch_ai.evals.registry bump NAME`. Real consented user interactions: none exist yet.",
+ "datasets": [
+  {
+   "name": "search_queries",
+   "path": "evals/data/search_queries.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "none",
+   "subjects": "queries",
+   "size": "44 queries",
+   "origin": "q01-q30 from the original jobmatch project; q31-q44 written for this project before any results were seen",
+   "exposure": [
+    "used to choose hybrid search as the default (Phase 3)",
+    "used to compare BGE-small with multilingual-e5-small (Phase 3)"
+   ],
+   "limitations": [
+    "44 queries, mostly English",
+    "the default was chosen on this set, so it is no longer an unbiased test of that choice"
+   ],
+   "version": "c51e18cc2a7e"
+  },
+  {
+   "name": "search_labels",
+   "path": "evals/data/search_labels.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "ai",
+   "subjects": "real_postings",
+   "size": "566 judged postings over 44 queries",
+   "origin": "graded 0/1/2 by an AI assistant (Claude) on 2026-12-20 from title and company; pooled top-10 of fulltext, vector, hybrid and reranked search; pool shuffled, system hidden",
+   "exposure": [
+    "includes 25 of the 60 reserved extraction postings (titles graded)"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "pooled: results outside the pool count as 0",
+    "graded from titles, not full text"
+   ],
+   "version": "8c15f8e24b9d"
+  },
+  {
+   "name": "search_labels_multilingual_extra",
+   "path": "evals/data/search_labels_multilingual_extra.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "ai",
+   "subjects": "real_postings",
+   "size": "174 judged postings over 44 queries",
+   "origin": "extra grades for results only multilingual-e5-small found; same scale and grader",
+   "exposure": [
+    "includes 6 of the 60 reserved extraction postings, 4 of them not in search_labels"
+   ],
+   "limitations": [
+    "NOT blind: the grader knew every job came from the new model",
+    "keep apart from search_labels, which defines the Phase 3 baseline"
+   ],
+   "version": "e2481435a7cc"
+  },
+  {
+   "name": "recommendation_profiles",
+   "path": "evals/data/recommendation_profiles.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "none",
+   "subjects": "synthetic_profiles",
+   "size": "10 invented candidates",
+   "origin": "8 with the original project's titles and skills; places, pay and 2 more profiles added on 2026-12-20",
+   "exposure": [
+    "used for every recommendation run since Phase 4B"
+   ],
+   "limitations": [
+    "invented, not real users",
+    "10 profiles: intervals are wide"
+   ],
+   "version": "cfc85ccb6dfd"
+  },
+  {
+   "name": "recommendation_labels_ai",
+   "path": "evals/data/recommendation_labels_ai.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "ai",
+   "subjects": "real_postings",
+   "size": "270 judgements of 199 postings for 10 profiles",
+   "origin": "judged on role (0-2), place and level by an AI assistant (Claude) on 2026-12-20, shuffled, system hidden",
+   "exposure": [
+    "the recommendation eval also simulates saves and dismissals from these labels (simulated interactions)"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "only jobs some compared system put in its top 10 are judged",
+    "place and level are also weighted ranking features, which may favour the weighted ranking"
+   ],
+   "version": "d0d8919ac974"
+  },
+  {
+   "name": "extraction_labels_first_check",
+   "path": "evals/data/extraction_labels.json",
+   "purpose": "development",
+   "labels_by": "ai",
+   "subjects": "real_postings",
+   "size": "5 postings",
+   "origin": "expected extraction for the five newest Arbeitnow jobs, written by an AI assistant before any model output was seen",
+   "exposure": [
+    "used while writing the extraction prompt"
+   ],
+   "limitations": [
+    "5 postings, one source"
+   ],
+   "version": "fd0d39908e7f"
+  },
+  {
+   "name": "extraction_pilot_sample",
+   "path": "evals/data/extraction_pilot_sample.json",
+   "purpose": "development",
+   "labels_by": "none",
+   "subjects": "real_postings",
+   "size": "40 postings",
+   "origin": "stratified random sample (seed 20261220) of dataset 3d5e481a0432",
+   "exposure": [
+    "extraction rules, prompt and skill vocabulary were changed after reading these postings and their outputs"
+   ],
+   "limitations": [
+    "scores on it are optimistic"
+   ],
+   "version": "768e4af2da85"
+  },
+  {
+   "name": "extraction_pilot_labels_ai",
+   "path": "evals/data/extraction_pilot_labels_ai.json",
+   "purpose": "development",
+   "labels_by": "ai",
+   "subjects": "real_postings",
+   "size": "20 postings",
+   "origin": "written by an AI assistant (Claude)",
+   "exposure": [
+    "pilot postings, inspected"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "same assistant as the automated review"
+   ],
+   "version": "451f5c49611d"
+  },
+  {
+   "name": "extraction_pilot_labels_automated_review",
+   "path": "evals/data/extraction_pilot_labels_automated_review.json",
+   "purpose": "development",
+   "labels_by": "automated_review",
+   "subjects": "real_postings",
+   "size": "20 postings",
+   "origin": "second review by the same AI assistant, with a quote from the posting for every value",
+   "exposure": [
+    "pilot postings, inspected"
+   ],
+   "limitations": [
+    "not independent of extraction_pilot_labels_ai: same assistant",
+    "not reviewed by a human"
+   ],
+   "version": "3836b7c48208"
+  },
+  {
+   "name": "extraction_backfill_plan",
+   "path": "evals/data/extraction_backfill_plan.json",
+   "purpose": "tuning",
+   "labels_by": "none",
+   "subjects": "real_postings",
+   "size": "200 postings",
+   "origin": "balanced plan over source, field, language, title level and length",
+   "exposure": [
+    "unmatched skill names from extracted backfill postings feed vocabulary proposals"
+   ],
+   "limitations": [
+    "no labels"
+   ],
+   "version": "5d66d022ca58"
+  },
+  {
+   "name": "extraction_holdout",
+   "path": "evals/data/extraction_holdout.json",
+   "purpose": "final_evaluation",
+   "labels_by": "none",
+   "subjects": "real_postings",
+   "size": "60 postings",
+   "origin": "random, one per company, no pilot company, drawn before the backfill plan and vocabulary proposals",
+   "exposure": [
+    "unseen by extraction, prompt and vocabulary work",
+    "included in whole-index counts (title levels, contract types, truncation)",
+    "29 of the 60 were graded for search from their titles (25 in search_labels, 4 more only in search_labels_multilingual_extra)"
+   ],
+   "limitations": [
+    "not unseen by the whole project",
+    "use once, after rules, prompt and vocabulary are frozen; a changed system needs a new set"
+   ],
+   "restricted_uses": [
+    "prompt",
+    "extraction_rules",
+    "vocabulary",
+    "tuning",
+    "development"
+   ],
+   "known_overlaps": {
+    "search_labels": 25,
+    "search_labels_multilingual_extra": 6
+   },
+   "version": "6591aa62dd5b"
+  },
+  {
+   "name": "query_understanding_cases",
+   "path": "evals/data/query_understanding_cases.json",
+   "purpose": "regression",
+   "labels_by": "ai",
+   "subjects": "queries",
+   "size": "8 cases",
+   "origin": "expected filters written by an AI assistant before any model output was seen",
+   "exposure": [
+    "live smoke test of query understanding"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "8 cases"
+   ],
+   "version": "e3cb2e040468"
+  },
+  {
+   "name": "skill_candidates",
+   "path": "evals/data/skill_candidates.csv",
+   "purpose": "tuning",
+   "labels_by": "automated_review",
+   "subjects": "skill_names",
+   "size": "110 proposals",
+   "origin": "unmatched names from the pilot and backfill; decisions recorded by an AI assistant and approved as a whole by the project owner",
+   "exposure": [
+    "83 accepted into the 204-skill vocabulary; 19 deferred to Phase 7"
+   ],
+   "limitations": [
+    "made from the pilot postings; a check on unseen postings is still open"
+   ],
+   "version": "988a2934fadd"
+  },
+  {
+   "name": "skill_mentions_classified",
+   "path": "evals/data/skill_mentions_classified.csv",
+   "purpose": "tuning",
+   "labels_by": "ai",
+   "subjects": "skill_names",
+   "size": "487 classified unmatched names",
+   "origin": "AI classification of names the vocabulary didn't match",
+   "exposure": [
+    "input to skill_candidates"
+   ],
+   "limitations": [
+    "not reviewed by a human"
+   ],
+   "version": "279769e471b6"
+  },
+  {
+   "name": "agent_scenarios",
+   "path": null,
+   "defined_in": "src/jobmatch_ai/evals/agent_eval.py",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "none",
+   "subjects": "synthetic_profiles",
+   "size": "9 scripted conversations, one fictional user",
+   "origin": "written for Phase 5; checks tightened in 6C",
+   "exposure": [
+    "two scenarios passed falsely before 6C; fixed"
+   ],
+   "limitations": [
+    "a smoke test, not an accuracy figure",
+    "needs the live model (opt-in, budgeted)"
+   ]
+  }
+ ]
+}

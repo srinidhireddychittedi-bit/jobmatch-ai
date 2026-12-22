@@ -33,6 +33,7 @@ from jobmatch_ai.evals.metrics import (
     precision_at_k,
     recall_at_k,
     reciprocal_rank,
+    unjudged_at_k,
 )
 from jobmatch_ai.llm.factory import make_embedder, make_reranker
 from jobmatch_ai.search.service import SearchRequest, SearchServices, search
@@ -40,6 +41,7 @@ from jobmatch_ai.search.service import SearchRequest, SearchServices, search
 QUERIES_PATH = Path("evals/data/search_queries.json")
 LABELS_PATH = Path("evals/data/search_labels.json")
 K = 10
+BOOTSTRAP_SEED = 0  # the unified runner's --seed sets it
 # Name -> (mode, rerank). "hybrid_rerank" needs the cross-encoder.
 SYSTEMS = {
     "fulltext": ("fulltext", False),
@@ -86,10 +88,17 @@ def run_modes(
     return out
 
 
-def evaluate(session: Session, services: SearchServices) -> dict[str, Any]:
-    queries = json.loads(QUERIES_PATH.read_text())["queries"]
-    labels: dict[str, dict[str, int]] = json.loads(LABELS_PATH.read_text())["labels"]
+def evaluate(
+    session: Session,
+    services: SearchServices,
+    systems: list[str] | None = None,
+    queries_path: Path = QUERIES_PATH,
+    labels_path: Path = LABELS_PATH,
+) -> dict[str, Any]:
+    queries = json.loads(queries_path.read_text())["queries"]
+    labels: dict[str, dict[str, int]] = json.loads(labels_path.read_text())["labels"]
     id_of = {key: job_id for job_id, key in _all_keys(session).items()}
+    chosen = {name: SYSTEMS[name] for name in systems or SYSTEMS}
 
     run_modes(session, services, "warm-up", 1)  # load the models outside the timings
     per_query: list[dict[str, Any]] = []
@@ -103,8 +112,10 @@ def evaluate(session: Session, services: SearchServices) -> dict[str, Any]:
             "kind": query["kind"],
             "text": query["text"],
             "n_relevant": sum(1 for grade in grades.values() if grade >= 1),
+            # Labels whose job is no longer active: the corpus changed since labelling.
+            "labels_lost": len(labels.get(query["id"], {})) - len(grades),
         }
-        for name, (mode, wants_rerank) in SYSTEMS.items():
+        for name, (mode, wants_rerank) in chosen.items():
             if wants_rerank and services.reranker is None:
                 continue
             request = SearchRequest(
@@ -121,6 +132,7 @@ def evaluate(session: Session, services: SearchServices) -> dict[str, Any]:
                 "recall@10": recall_at_k(ids, grades, K),
                 "mrr": reciprocal_rank(ids, grades, min_grade=2),
                 "precision@10": precision_at_k(ids, grades, K, min_grade=2),
+                "unjudged@10": unjudged_at_k(ids, grades, K),
                 "latency_ms": response.latency_ms,
             }
         per_query.append(row)
@@ -132,7 +144,7 @@ def evaluate(session: Session, services: SearchServices) -> dict[str, Any]:
             continue
         summary[name] = {
             metric: mean([r[metric] for r in rows])
-            for metric in ("ndcg@10", "recall@10", "mrr", "precision@10")
+            for metric in ("ndcg@10", "recall@10", "mrr", "precision@10", "unjudged@10")
         }
         latencies = sorted(r["latency_ms"] for r in rows)
         summary[name]["median_latency_ms"] = statistics.median(latencies)
@@ -156,7 +168,9 @@ def evaluate(session: Session, services: SearchServices) -> dict[str, Any]:
         scored = [q for q in per_query if first in q and second in q and q["n_relevant"] > 0]
         if scored:
             diff, low, high = paired_bootstrap(
-                [q[first]["ndcg@10"] for q in scored], [q[second]["ndcg@10"] for q in scored]
+                [q[first]["ndcg@10"] for q in scored],
+                [q[second]["ndcg@10"] for q in scored],
+                seed=BOOTSTRAP_SEED,
             )
             comparisons[f"{first} - {second}"] = {"diff": diff, "ci95": [low, high]}
     return {

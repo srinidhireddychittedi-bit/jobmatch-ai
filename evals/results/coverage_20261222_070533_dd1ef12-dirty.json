@@ -1,0 +1,114 @@
+{
+  "suite": "coverage",
+  "generated_at": "2026-12-22T07:05:33+00:00",
+  "commit": "dd1ef12-dirty",
+  "format": "result-v1",
+  "experiment": "coverage/default",
+  "working_tree_clean": false,
+  "seed": 0,
+  "datasets": [],
+  "corpus": {
+    "id": "ac6aa4ed1f2a-40644c39effb",
+    "corpus": "ac6aa4ed1f2a",
+    "features": "40644c39effb",
+    "coverage": {
+      "jobs": 1212,
+      "embedded": 1212,
+      "extracted": 68,
+      "with_skills": 63
+    },
+    "config": {
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "vocabulary_version": "516a4788c756",
+      "ranking_weights": {
+        "semantic": 0.5,
+        "required_skills": 0.15,
+        "preferred_skills": 0.05,
+        "seniority": 0.1,
+        "location": 0.12,
+        "salary": 0.05,
+        "freshness": 0.03
+      },
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+    }
+  },
+  "configuration": {},
+  "counts": {
+    "examples": 1212,
+    "scored": 1212,
+    "excluded": 0,
+    "failed": 0
+  },
+  "metric_definitions": {
+    "active jobs": "visible active jobs with: active jobs",
+    "embedded": "visible active jobs with: embedded",
+    "LLM extracted (current text)": "visible active jobs with: LLM extracted (current text)",
+    "LLM extracted (older text)": "visible active jobs with: LLM extracted (older text)",
+    "with required skills": "visible active jobs with: with required skills",
+    "with preferred skills": "visible active jobs with: with preferred skills",
+    "with any skill": "visible active jobs with: with any skill",
+    "no salary": "visible active jobs with: no salary",
+    "no seniority": "visible active jobs with: no seniority",
+    "remote type unknown": "visible active jobs with: remote type unknown",
+    "employment type unknown": "visible active jobs with: employment type unknown",
+    "no location": "visible active jobs with: no location"
+  },
+  "aggregate": {
+    "counts": {
+      "active jobs": 1212,
+      "embedded": 1212,
+      "LLM extracted (current text)": 68,
+      "LLM extracted (older text)": 0,
+      "with required skills": 56,
+      "with preferred skills": 25,
+      "with any skill": 63,
+      "no salary": 1027,
+      "no seniority": 615,
+      "remote type unknown": 827,
+      "employment type unknown": 311,
+      "no location": 40
+    },
+    "ingest_runs": [
+      {
+        "status": "succeeded",
+        "runs": 6,
+        "failed_postings": 0
+      },
+      {
+        "status": "skipped",
+        "runs": 3,
+        "failed_postings": 0
+      }
+    ],
+    "backfill": {
+      "plan": 200,
+      "left": 172,
+      "max_per_day": 45
+    },
+    "reserved_postings": 60,
+    "reserved_extracted": 0
+  },
+  "latency_ms": null,
+  "usage": null,
+  "label_provenance": [],
+  "limitations": [
+    "counts, not quality: a stored value may still be wrong"
+  ],
+  "examples": [
+    {
+      "source": "arbeitnow",
+      "active": 900,
+      "extracted": 48
+    },
+    {
+      "source": "jobicy",
+      "active": 299,
+      "extracted": 16
+    },
+    {
+      "source": "remotive",
+      "active": 13,
+      "extracted": 4
+    }
+  ]
+}
