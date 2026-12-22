@@ -44,6 +44,7 @@ class Context:
     baseline: str
     seed: int
     budget: Any = None
+    features_before: str | None = None
 
 
 @dataclass
@@ -342,6 +343,91 @@ def run_agent(ctx: Context) -> dict[str, Any]:
     }  # fmt: skip
 
 
+BENCHMARK_METRICS = {
+    **RANKING_METRICS,
+    "ndcg@5": "NDCG at 5, as NDCG at 10",
+    "precision@5": "jobs graded 2 in the top 5, divided by 5",
+    "recall@5": "share of all jobs graded 1 or 2 that appear in the top 5",
+    "judged@10": "share of the top 10 with a grade (1 - unjudged@10)",
+    "ndcg_<dimension>@10": "recommendations: NDCG at 10 with that dimension's 0-2 grade "
+    "(role, practical, qualified, fit; see recommendation_benchmark.py)",
+    "ndcg_<dimension>@10_judged_only": "the same over the judged jobs of the list only "
+    "(a check on pooling bias)",
+    "overlap@10": "share of a list's top 10 also in the reference list's top 10",
+    "catalogue_coverage": "distinct jobs recommended to all candidates / jobs in the catalogue",
+    "repetition": "1 - distinct jobs / list places over all candidates",
+}
+
+
+def run_search_benchmark(ctx: Context) -> dict[str, Any]:
+    from jobmatch_ai.evals import search_benchmark
+    from jobmatch_ai.llm.factory import make_embedder, make_reranker
+    from jobmatch_ai.search.service import SearchServices
+
+    settings = get_settings()
+    services = SearchServices(make_embedder(settings), None, make_reranker(settings))
+    body = search_benchmark.evaluate(
+        ctx.session, services,
+        queries_path=Path(str(ctx.datasets["search_benchmark_queries"].path)),
+        label_files=[Path(str(ctx.datasets[n].path))
+                     for n in ("search_labels", "search_labels_7b_ai")],
+        seed=ctx.seed,
+    )  # fmt: skip
+    ctx.session.rollback()
+    rows = body.pop("queries")
+    scored = sum(r["scored"] for r in rows)
+    return {
+        "configuration": {"methods": {n: vars(m) for n, m in search_benchmark.METHODS.items()},
+                          "k": search_benchmark.K, "pool_depth": search_benchmark.POOL_DEPTH,
+                          "now": search_benchmark.NOW.isoformat(),
+                          "embedding_model": settings.embedding_model,
+                          "rerank_model": settings.rerank_model},
+        "counts": {"examples": len(rows), "scored": scored, "excluded": len(rows) - scored,
+                   "failed": 0},
+        "metric_definitions": BENCHMARK_METRICS,
+        "aggregate": body,
+        "examples": rows,
+        "latency_ms": body["latency_ms"],
+        "more_limitations": [
+            "queries without any relevant judged job are excluded from the means, not scored 0",
+            "pooled to depth 10 over the eight methods compared; a job no method found is "
+            "assumed not relevant",
+            "the final queries were written and graded by the same assistant",
+        ],
+    }  # fmt: skip
+
+
+def run_recommendation_benchmark(ctx: Context) -> dict[str, Any]:
+    from jobmatch_ai.evals import recommendation_benchmark as bench
+    from jobmatch_ai.llm.factory import make_embedder
+
+    settings = get_settings()
+    before = snapshot.load_features(ctx.features_before) if ctx.features_before else None
+    body = bench.evaluate(ctx.session, make_embedder(settings), before=before, seed=ctx.seed)
+    ctx.session.rollback()
+    rows = body.pop("profiles")
+    return {
+        "configuration": {"weights": bench.DEFAULT_WEIGHTS, "company_cap": bench.CAP,
+                          "k": bench.K, "now": bench.NOW.isoformat(),
+                          "groups": bench.GROUPS, "mask_rates": bench.MASK_RATES,
+                          "mask_seeds": list(bench.MASK_SEEDS), "strategies": bench.STRATEGIES,
+                          "feedback_seeds": bench.FEEDBACK_SEEDS,
+                          "features_before": ctx.features_before,
+                          "embedding_model": settings.embedding_model},
+        "counts": {"examples": len(rows), "scored": len(rows), "excluded": 0, "failed": 0},
+        "metric_definitions": BENCHMARK_METRICS,
+        "aggregate": body,
+        "examples": rows,
+        "latency_ms": body["latency_ms"],
+        "more_limitations": [
+            "all judgements are by an AI assistant; place, pay and level are also ranking "
+            "features, so the practical grade favours rankings that use them",
+            "the final profiles were written and judged by the same assistant",
+            "Phase 4B judgements have no pay or skills facts (unknown)",
+        ],
+    }  # fmt: skip
+
+
 SEARCH_BASELINES = {
     "default": ["fulltext", "vector", "hybrid"],
     "with-rerank": ["fulltext", "vector", "hybrid", "hybrid_rerank"],
@@ -353,10 +439,17 @@ SUITES = {
         Suite("search", "lexical, vector and hybrid search against AI-graded queries",
               ["search_queries", "search_labels"], run_search, baselines=SEARCH_BASELINES),
         Suite("recommendations", "vector baseline, weighted and personalised rankings",
-              ["recommendation_profiles", "recommendation_labels_ai"], run_recommendations),
+              ["recommendation_profiles", "recommendation_labels_ai_v2"], run_recommendations),
         Suite("extraction", "cached extraction answers on the pilot postings",
               ["extraction_pilot_sample", "extraction_pilot_labels_ai"], run_extraction,
               choices=["extraction_pilot_labels_automated_review"]),
+        Suite("search_benchmark", "Phase 7B: 80 queries, eight retrieval methods",
+              ["search_benchmark_queries", "search_labels", "search_labels_7b_ai"],
+              run_search_benchmark),
+        Suite("recommendation_benchmark", "Phase 7B: 25 candidates, ablations, masking, "
+              "personalisation, coverage before/after",
+              ["recommendation_benchmark_profiles", "recommendation_labels_ai_v2",
+               "recommendation_labels_7b_ai"], run_recommendation_benchmark),
         Suite("coverage", "how much data the ranking can use", [], run_coverage),
         Suite("datasets", "registry versions and leakage checks", [], run_datasets),
         Suite("agent", "the assistant with the real model (uses API quota)",
@@ -387,6 +480,10 @@ def parse(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="with --snapshot: same jobs, but extraction may differ",
     )
+    parser.add_argument(
+        "--features-before",
+        help="recommendation_benchmark: frozen features (snapshot id) to compare against",
+    )
     parser.add_argument("--out", type=Path, default=results.RESULTS_DIR)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--dry-run", action="store_true")
@@ -415,6 +512,8 @@ def parse(argv: list[str]) -> argparse.Namespace:
                          f"known: {', '.join(SUITES[name].baselines)}")  # fmt: skip
     if args.allow_feature_changes and not args.snapshot:
         parser.error("--allow-feature-changes needs --snapshot")
+    if args.features_before and names != ["recommendation_benchmark"]:
+        parser.error("--features-before goes with --suite recommendation_benchmark only")
     return args
 
 
@@ -478,9 +577,9 @@ def run_suite(name: str, args: argparse.Namespace, session: Session) -> Path:
 
         budget = Budget(**{k: v for k, v in (("max_requests", args.max_requests),
                                              ("max_tokens", args.max_tokens)) if v})  # fmt: skip
-    ctx = Context(session, datasets, args.baseline, args.seed, budget)
+    ctx = Context(session, datasets, args.baseline, args.seed, budget, args.features_before)
     guard = contextlib.nullcontext() if suite.live else no_live_calls()
-    with guard:
+    with guard, snapshot.unchanged(session):
         body = suite.run(ctx)
     items = list(datasets.values())
     result = results.envelope(

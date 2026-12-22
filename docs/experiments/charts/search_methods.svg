@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="288" viewBox="0 0 760 288" font-family="system-ui, sans-serif" font-size="12">
+<title>Search: NDCG@10 and Precision@10 on the 36 final queries</title>
+<rect width="760" height="288" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Search: NDCG@10 and Precision@10 on the 36 final queries</text>
+<text x="12" y="40" fill="#666666">AI labels, preliminary. From search_benchmark_20261222_101643_7fc2a47-dirty.json.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">NDCG@10</text>
+<rect x="303" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="317" y="59" fill="#191919">P@10</text>
+<rect x="355" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="369" y="59" fill="#191919">MRR</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">fulltext</text>
+<rect x="230" y="70" width="240.2" height="12" rx="3" fill="#257de0"><title>fulltext, NDCG@10: 0.522</title></rect>
+<text x="474.2" y="80" fill="#666666">0.522</text>
+<rect x="230" y="84" width="128.8" height="12" rx="3" fill="#f47230"><title>fulltext, P@10: 0.280</title></rect>
+<text x="362.8" y="94" fill="#666666">0.280</text>
+<rect x="230" y="98" width="332.4" height="12" rx="3" fill="#00b894"><title>fulltext, MRR: 0.723</title></rect>
+<text x="566.4" y="108" fill="#666666">0.723</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">vector</text>
+<rect x="230" y="122" width="286.1" height="12" rx="3" fill="#257de0"><title>vector, NDCG@10: 0.622</title></rect>
+<text x="520.1" y="132" fill="#666666">0.622</text>
+<rect x="230" y="136" width="118.1" height="12" rx="3" fill="#f47230"><title>vector, P@10: 0.257</title></rect>
+<text x="352.1" y="146" fill="#666666">0.257</text>
+<rect x="230" y="150" width="304.8" height="12" rx="3" fill="#00b894"><title>vector, MRR: 0.663</title></rect>
+<text x="538.8" y="160" fill="#666666">0.663</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">hybrid</text>
+<rect x="230" y="174" width="343.4" height="12" rx="3" fill="#257de0"><title>hybrid, NDCG@10: 0.746</title></rect>
+<text x="577.4" y="184" fill="#666666">0.746</text>
+<rect x="230" y="188" width="138.0" height="12" rx="3" fill="#f47230"><title>hybrid, P@10: 0.300</title></rect>
+<text x="372.0" y="198" fill="#666666">0.300</text>
+<rect x="230" y="202" width="388.8" height="12" rx="3" fill="#00b894"><title>hybrid, MRR: 0.845</title></rect>
+<text x="622.8" y="212" fill="#666666">0.845</text>
+<text x="222" y="244" text-anchor="end" fill="#191919">hybrid_rerank</text>
+<rect x="230" y="226" width="308.3" height="12" rx="3" fill="#257de0"><title>hybrid_rerank, NDCG@10: 0.670</title></rect>
+<text x="542.3" y="236" fill="#666666">0.670</text>
+<rect x="230" y="240" width="148.7" height="12" rx="3" fill="#f47230"><title>hybrid_rerank, P@10: 0.323</title></rect>
+<text x="382.7" y="250" fill="#666666">0.323</text>
+<rect x="230" y="254" width="362.2" height="12" rx="3" fill="#00b894"><title>hybrid_rerank, MRR: 0.787</title></rect>
+<text x="596.2" y="264" fill="#666666">0.787</text>
+<line x1="230" x2="230" y1="64" y2="272" stroke="#dddddd"/>
+</g>
+</svg>

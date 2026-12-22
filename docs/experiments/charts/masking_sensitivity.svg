@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="778" viewBox="0 0 760 778" font-family="system-ui, sans-serif" font-size="12">
+<title>Missing data: hiding a feature on known jobs (production treatment)</title>
+<rect width="760" height="778" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Missing data: hiding a feature on known jobs (production treatment)</text>
+<text x="12" y="40" fill="#666666">Overlap with the unmasked top 10, and NDCG@10 practical. Mean of 5 random seeds (one draw at 100%). From</text>
+<text x="12" y="54" fill="#666666">recommendation_benchmark_20261222_102207_7fc2a47-dirty.json.</text>
+<g transform="translate(0 14)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">overlap@10</text>
+<rect x="324" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="338" y="59" fill="#191919">NDCG@10 practical</text>
+<text x="222" y="81" text-anchor="end" fill="#191919">location 25%</text>
+<rect x="230" y="70" width="373.9" height="12" rx="3" fill="#257de0"><title>location 25%, overlap@10: 0.813</title></rect>
+<text x="607.9" y="80" fill="#666666">0.813</text>
+<rect x="230" y="84" width="258.5" height="12" rx="3" fill="#f47230"><title>location 25%, NDCG@10 practical: 0.562</title></rect>
+<text x="492.5" y="94" fill="#666666">0.562</text>
+<text x="222" y="119" text-anchor="end" fill="#191919">location 50%</text>
+<rect x="230" y="108" width="324.9" height="12" rx="3" fill="#257de0"><title>location 50%, overlap@10: 0.706</title></rect>
+<text x="558.9" y="118" fill="#666666">0.706</text>
+<rect x="230" y="122" width="235.3" height="12" rx="3" fill="#f47230"><title>location 50%, NDCG@10 practical: 0.512</title></rect>
+<text x="469.3" y="132" fill="#666666">0.512</text>
+<text x="222" y="157" text-anchor="end" fill="#191919">location 100%</text>
+<rect x="230" y="146" width="288.9" height="12" rx="3" fill="#257de0"><title>location 100%, overlap@10: 0.628</title></rect>
+<text x="522.9" y="156" fill="#666666">0.628</text>
+<rect x="230" y="160" width="202.3" height="12" rx="3" fill="#f47230"><title>location 100%, NDCG@10 practical: 0.440</title></rect>
+<text x="436.3" y="170" fill="#666666">0.440</text>
+<text x="222" y="195" text-anchor="end" fill="#191919">preferred_skills 25%</text>
+<rect x="230" y="184" width="460.0" height="12" rx="3" fill="#257de0"><title>preferred_skills 25%, overlap@10: 1.000</title></rect>
+<text x="694.0" y="194" fill="#666666">1.000</text>
+<rect x="230" y="198" width="292.2" height="12" rx="3" fill="#f47230"><title>preferred_skills 25%, NDCG@10 practical: 0.635</title></rect>
+<text x="526.2" y="208" fill="#666666">0.635</text>
+<text x="222" y="233" text-anchor="end" fill="#191919">preferred_skills 50%</text>
+<rect x="230" y="222" width="460.0" height="12" rx="3" fill="#257de0"><title>preferred_skills 50%, overlap@10: 1.000</title></rect>
+<text x="694.0" y="232" fill="#666666">1.000</text>
+<rect x="230" y="236" width="291.1" height="12" rx="3" fill="#f47230"><title>preferred_skills 50%, NDCG@10 practical: 0.633</title></rect>
+<text x="525.1" y="246" fill="#666666">0.633</text>
+<text x="222" y="271" text-anchor="end" fill="#191919">preferred_skills 100%</text>
+<rect x="230" y="260" width="460.0" height="12" rx="3" fill="#257de0"><title>preferred_skills 100%, overlap@10: 1.000</title></rect>
+<text x="694.0" y="270" fill="#666666">1.000</text>
+<rect x="230" y="274" width="291.3" height="12" rx="3" fill="#f47230"><title>preferred_skills 100%, NDCG@10 practical: 0.633</title></rect>
+<text x="525.3" y="284" fill="#666666">0.633</text>
+<text x="222" y="309" text-anchor="end" fill="#191919">remote_type 25%</text>
+<rect x="230" y="298" width="435.3" height="12" rx="3" fill="#257de0"><title>remote_type 25%, overlap@10: 0.946</title></rect>
+<text x="669.3" y="308" fill="#666666">0.946</text>
+<rect x="230" y="312" width="281.6" height="12" rx="3" fill="#f47230"><title>remote_type 25%, NDCG@10 practical: 0.612</title></rect>
+<text x="515.6" y="322" fill="#666666">0.612</text>
+<text x="222" y="347" text-anchor="end" fill="#191919">remote_type 50%</text>
+<rect x="230" y="336" width="404.4" height="12" rx="3" fill="#257de0"><title>remote_type 50%, overlap@10: 0.879</title></rect>
+<text x="638.4" y="346" fill="#666666">0.879</text>
+<rect x="230" y="350" width="282.7" height="12" rx="3" fill="#f47230"><title>remote_type 50%, NDCG@10 practical: 0.615</title></rect>
+<text x="516.7" y="360" fill="#666666">0.615</text>
+<text x="222" y="385" text-anchor="end" fill="#191919">remote_type 100%</text>
+<rect x="230" y="374" width="377.2" height="12" rx="3" fill="#257de0"><title>remote_type 100%, overlap@10: 0.820</title></rect>
+<text x="611.2" y="384" fill="#666666">0.820</text>
+<rect x="230" y="388" width="258.7" height="12" rx="3" fill="#f47230"><title>remote_type 100%, NDCG@10 practical: 0.562</title></rect>
+<text x="492.7" y="398" fill="#666666">0.562</text>
+<text x="222" y="423" text-anchor="end" fill="#191919">required_skills 25%</text>
+<rect x="230" y="412" width="452.6" height="12" rx="3" fill="#257de0"><title>required_skills 25%, overlap@10: 0.984</title></rect>
+<text x="686.6" y="422" fill="#666666">0.984</text>
+<rect x="230" y="426" width="292.9" height="12" rx="3" fill="#f47230"><title>required_skills 25%, NDCG@10 practical: 0.637</title></rect>
+<text x="526.9" y="436" fill="#666666">0.637</text>
+<text x="222" y="461" text-anchor="end" fill="#191919">required_skills 50%</text>
+<rect x="230" y="450" width="441.2" height="12" rx="3" fill="#257de0"><title>required_skills 50%, overlap@10: 0.959</title></rect>
+<text x="675.2" y="460" fill="#666666">0.959</text>
+<rect x="230" y="464" width="289.0" height="12" rx="3" fill="#f47230"><title>required_skills 50%, NDCG@10 practical: 0.628</title></rect>
+<text x="523.0" y="474" fill="#666666">0.628</text>
+<text x="222" y="499" text-anchor="end" fill="#191919">required_skills 100%</text>
+<rect x="230" y="488" width="428.7" height="12" rx="3" fill="#257de0"><title>required_skills 100%, overlap@10: 0.932</title></rect>
+<text x="662.7" y="498" fill="#666666">0.932</text>
+<rect x="230" y="502" width="287.9" height="12" rx="3" fill="#f47230"><title>required_skills 100%, NDCG@10 practical: 0.626</title></rect>
+<text x="521.9" y="512" fill="#666666">0.626</text>
+<text x="222" y="537" text-anchor="end" fill="#191919">salary 25%</text>
+<rect x="230" y="526" width="453.9" height="12" rx="3" fill="#257de0"><title>salary 25%, overlap@10: 0.987</title></rect>
+<text x="687.9" y="536" fill="#666666">0.987</text>
+<rect x="230" y="540" width="304.1" height="12" rx="3" fill="#f47230"><title>salary 25%, NDCG@10 practical: 0.661</title></rect>
+<text x="538.1" y="550" fill="#666666">0.661</text>
+<text x="222" y="575" text-anchor="end" fill="#191919">salary 50%</text>
+<rect x="230" y="564" width="447.7" height="12" rx="3" fill="#257de0"><title>salary 50%, overlap@10: 0.973</title></rect>
+<text x="681.7" y="574" fill="#666666">0.973</text>
+<rect x="230" y="578" width="301.8" height="12" rx="3" fill="#f47230"><title>salary 50%, NDCG@10 practical: 0.656</title></rect>
+<text x="535.8" y="588" fill="#666666">0.656</text>
+<text x="222" y="613" text-anchor="end" fill="#191919">salary 100%</text>
+<rect x="230" y="602" width="437.0" height="12" rx="3" fill="#257de0"><title>salary 100%, overlap@10: 0.950</title></rect>
+<text x="671.0" y="612" fill="#666666">0.950</text>
+<rect x="230" y="616" width="298.8" height="12" rx="3" fill="#f47230"><title>salary 100%, NDCG@10 practical: 0.650</title></rect>
+<text x="532.8" y="626" fill="#666666">0.650</text>
+<text x="222" y="651" text-anchor="end" fill="#191919">seniority 25%</text>
+<rect x="230" y="640" width="433.9" height="12" rx="3" fill="#257de0"><title>seniority 25%, overlap@10: 0.943</title></rect>
+<text x="667.9" y="650" fill="#666666">0.943</text>
+<rect x="230" y="654" width="284.6" height="12" rx="3" fill="#f47230"><title>seniority 25%, NDCG@10 practical: 0.619</title></rect>
+<text x="518.6" y="664" fill="#666666">0.619</text>
+<text x="222" y="689" text-anchor="end" fill="#191919">seniority 50%</text>
+<rect x="230" y="678" width="412.5" height="12" rx="3" fill="#257de0"><title>seniority 50%, overlap@10: 0.897</title></rect>
+<text x="646.5" y="688" fill="#666666">0.897</text>
+<rect x="230" y="692" width="277.6" height="12" rx="3" fill="#f47230"><title>seniority 50%, NDCG@10 practical: 0.603</title></rect>
+<text x="511.6" y="702" fill="#666666">0.603</text>
+<text x="222" y="727" text-anchor="end" fill="#191919">seniority 100%</text>
+<rect x="230" y="716" width="385.2" height="12" rx="3" fill="#257de0"><title>seniority 100%, overlap@10: 0.838</title></rect>
+<text x="619.2" y="726" fill="#666666">0.838</text>
+<rect x="230" y="730" width="276.6" height="12" rx="3" fill="#f47230"><title>seniority 100%, NDCG@10 practical: 0.601</title></rect>
+<text x="510.6" y="740" fill="#666666">0.601</text>
+<line x1="230" x2="230" y1="64" y2="748" stroke="#dddddd"/>
+</g>
+</svg>

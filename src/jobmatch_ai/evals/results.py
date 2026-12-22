@@ -137,6 +137,9 @@ def envelope(
 def envelope_markdown(result: dict[str, Any]) -> str:
     """A readable report for any result in the common shape."""
     corpus = result["corpus"] or {}
+    aggregate = result["aggregate"]
+    if isinstance(aggregate, dict):
+        aggregate = {k: v for k, v in aggregate.items() if not k.endswith("_rows")}
     lines = [
         f"# {result['suite']}: {result['experiment']}",
         "",
@@ -151,8 +154,10 @@ def envelope_markdown(result: dict[str, Any]) -> str:
         "## Results",
         "",
         "```json",
-        json.dumps(result["aggregate"], indent=1, default=str),
+        json.dumps(aggregate, indent=1, default=str),
         "```",
+        "",
+        "Per-unit rows (keys ending in `_rows`) are only in the JSON file.",
         "",
         "## Metric definitions",
         "",

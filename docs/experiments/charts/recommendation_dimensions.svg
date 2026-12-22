@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" font-family="system-ui, sans-serif" font-size="12">
+<title>Recommendations: NDCG@10 by kind of relevance, 25 candidates</title>
+<rect width="760" height="250" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Recommendations: NDCG@10 by kind of relevance, 25 candidates</text>
+<text x="12" y="40" fill="#666666">Work relevance vs practical suitability vs qualification. AI labels. From</text>
+<text x="12" y="54" fill="#666666">recommendation_benchmark_20261222_102207_7fc2a47-dirty.json.</text>
+<g transform="translate(0 14)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">role (A)</text>
+<rect x="310" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="324" y="59" fill="#191919">practical (B)</text>
+<rect x="425" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="439" y="59" fill="#191919">qualified (C)</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">vector</text>
+<rect x="230" y="70" width="369.1" height="12" rx="3" fill="#257de0"><title>vector, role (A): 0.802</title></rect>
+<text x="603.1" y="80" fill="#666666">0.802</text>
+<rect x="230" y="84" width="191.3" height="12" rx="3" fill="#f47230"><title>vector, practical (B): 0.416</title></rect>
+<text x="425.3" y="94" fill="#666666">0.416</text>
+<rect x="230" y="98" width="303.4" height="12" rx="3" fill="#00b894"><title>vector, qualified (C): 0.660</title></rect>
+<text x="537.4" y="108" fill="#666666">0.660</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">original formula</text>
+<rect x="230" y="122" width="305.7" height="12" rx="3" fill="#257de0"><title>original formula, role (A): 0.665</title></rect>
+<text x="539.7" y="132" fill="#666666">0.665</text>
+<rect x="230" y="136" width="228.0" height="12" rx="3" fill="#f47230"><title>original formula, practical (B): 0.496</title></rect>
+<text x="462.0" y="146" fill="#666666">0.496</text>
+<rect x="230" y="150" width="265.3" height="12" rx="3" fill="#00b894"><title>original formula, qualified (C): 0.577</title></rect>
+<text x="499.3" y="160" fill="#666666">0.577</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">weighted</text>
+<rect x="230" y="174" width="324.3" height="12" rx="3" fill="#257de0"><title>weighted, role (A): 0.705</title></rect>
+<text x="558.3" y="184" fill="#666666">0.705</text>
+<rect x="230" y="188" width="292.5" height="12" rx="3" fill="#f47230"><title>weighted, practical (B): 0.636</title></rect>
+<text x="526.5" y="198" fill="#666666">0.636</text>
+<rect x="230" y="202" width="283.7" height="12" rx="3" fill="#00b894"><title>weighted, qualified (C): 0.617</title></rect>
+<text x="517.7" y="212" fill="#666666">0.617</text>
+<line x1="230" x2="230" y1="64" y2="220" stroke="#dddddd"/>
+</g>
+</svg>

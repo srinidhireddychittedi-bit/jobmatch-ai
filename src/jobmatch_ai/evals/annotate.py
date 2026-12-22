@@ -79,14 +79,19 @@ def _postings(session: Session, keys: list[str]) -> dict[str, dict[str, Any]]:
     return found
 
 
-def search_items(session: Session, data: Path = Path("evals/data")) -> list[dict[str, Any]]:
+def search_items(
+    session: Session, data: Path = Path("evals/data"), focus: str | None = None
+) -> list[dict[str, Any]]:
     """Every (query, job) pair in the judged pool, so people can grade the same pairs as the
-    AI labels and their agreement can be measured."""
-    queries = {
-        q["id"]: q["text"]
-        for q in json.loads((data / "search_queries.json").read_text())["queries"]
-    }  # noqa: E501
-    pool = json.loads((data / "search_labels.json").read_text())["labels"]
+    AI labels and their agreement can be measured. focus "7b": only the Phase 7B pairs the AI
+    graded 1, where a second opinion is most likely to differ."""
+    queries_file, labels_file = "search_queries.json", "search_labels.json"
+    if focus == "7b":
+        queries_file, labels_file = "search_benchmark_queries.json", "search_labels_7b_ai.json"
+    queries = {q["id"]: q["text"] for q in json.loads((data / queries_file).read_text())["queries"]}
+    pool = json.loads((data / labels_file).read_text())["labels"]
+    if focus == "7b":
+        pool = {q: {k: g for k, g in judged.items() if g == 1} for q, judged in pool.items()}
     keys = sorted({key for judged in pool.values() for key in judged})
     jobs = _postings(session, keys)
     return [
@@ -96,9 +101,25 @@ def search_items(session: Session, data: Path = Path("evals/data")) -> list[dict
     ]  # fmt: skip
 
 
-def candidate_items(session: Session, data: Path = Path("evals/data")) -> list[dict[str, Any]]:
-    profiles = json.loads((data / "recommendation_profiles.json").read_text())["profiles"]
-    pool = json.loads((data / "recommendation_labels_ai.json").read_text())["labels"]
+def candidate_items(
+    session: Session, data: Path = Path("evals/data"), focus: str | None = None
+) -> list[dict[str, Any]]:
+    """focus "7b": only Phase 7B judgements where the facts pull apart (the right work but a bad
+    place, pay, level or skills) or the work is only partly right."""
+    profiles_file, labels_file = "recommendation_profiles.json", "recommendation_labels_ai.json"
+    if focus == "7b":
+        profiles_file = "recommendation_benchmark_profiles.json"
+        labels_file = "recommendation_labels_7b_ai.json"
+    profiles = json.loads((data / profiles_file).read_text())["profiles"]
+    pool = json.loads((data / labels_file).read_text())["labels"]
+    if focus == "7b":
+
+        def disputed(label: list[Any]) -> bool:
+            role, place, pay, level, skills = label
+            return role == 1 or (role == 2 and ("bad" in (place, pay) or level == "off"
+                                                or skills == "no"))  # fmt: skip
+
+        pool = {n: {k: v for k, v in judged.items() if disputed(v)} for n, judged in pool.items()}
     jobs = _postings(session, sorted({k for judged in pool.values() for k in judged}))
 
     def describe(profile: dict[str, Any]) -> dict[str, str]:
@@ -237,6 +258,7 @@ def main() -> None:
     maker.add_argument("--limit", type=int, default=40)
     maker.add_argument("--seed", type=int, default=0)
     maker.add_argument("--result", type=Path, help="agent: a saved agent_live_*.json")
+    maker.add_argument("--focus", choices=["7b"], help="search, candidate: Phase 7B audit sample")
     importer = commands.add_parser("import", help="check and save an exported file")
     importer.add_argument("task", type=Path)
     importer.add_argument("export", type=Path)
@@ -251,8 +273,15 @@ def main() -> None:
     else:
         makers = {"search": search_items, "candidate": candidate_items,
                   "extraction": extraction_items, "skills": skill_items}  # fmt: skip
+        if args.focus and args.kind not in ("search", "candidate"):
+            parser.error("--focus is for search and candidate")
         with Session(get_engine()) as session:
-            items = makers[args.kind](session)
+            if args.kind == "search":
+                items = search_items(session, focus=args.focus)
+            elif args.kind == "candidate":
+                items = candidate_items(session, focus=args.focus)
+            else:
+                items = makers[args.kind](session)
     task = page(args.kind, items, limit=args.limit, seed=args.seed)
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     stem = REVIEW_DIR / f"annotate_{args.kind}_{task['task_id']}"

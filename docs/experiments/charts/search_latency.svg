@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360" font-family="system-ui, sans-serif" font-size="12">
+<title>Search: latency per query (ms, model loaded, warm database)</title>
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Search: latency per query (ms, model loaded, warm database)</text>
+<text x="12" y="40" fill="#666666">Median and 95th percentile over every timed call. hybrid_rerank is left out of the bars to keep the scale readable:</text>
+<text x="12" y="54" fill="#666666">median 10,369 ms, p95 11,877 ms. From search_benchmark_20261222_101643_7fc2a47-dirty.json.</text>
+<g transform="translate(0 14)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">median</text>
+<rect x="296" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="310" y="59" fill="#191919">p95</text>
+<text x="222" y="81" text-anchor="end" fill="#191919">fulltext</text>
+<rect x="230" y="70" width="28.8" height="12" rx="3" fill="#257de0"><title>fulltext, median: 9</title></rect>
+<text x="262.8" y="80" fill="#666666">9</text>
+<rect x="230" y="84" width="65.0" height="12" rx="3" fill="#f47230"><title>fulltext, p95: 20</title></rect>
+<text x="299.0" y="94" fill="#666666">20</text>
+<text x="222" y="119" text-anchor="end" fill="#191919">vector</text>
+<rect x="230" y="108" width="100.7" height="12" rx="3" fill="#257de0"><title>vector, median: 31</title></rect>
+<text x="334.7" y="118" fill="#666666">31</text>
+<rect x="230" y="122" width="179.3" height="12" rx="3" fill="#f47230"><title>vector, p95: 55</title></rect>
+<text x="413.3" y="132" fill="#666666">55</text>
+<text x="222" y="157" text-anchor="end" fill="#191919">hybrid</text>
+<rect x="230" y="146" width="122.2" height="12" rx="3" fill="#257de0"><title>hybrid, median: 37</title></rect>
+<text x="356.2" y="156" fill="#666666">37</text>
+<rect x="230" y="160" width="212.6" height="12" rx="3" fill="#f47230"><title>hybrid, p95: 65</title></rect>
+<text x="446.6" y="170" fill="#666666">65</text>
+<text x="222" y="195" text-anchor="end" fill="#191919">hybrid_k10</text>
+<rect x="230" y="184" width="155.3" height="12" rx="3" fill="#257de0"><title>hybrid_k10, median: 48</title></rect>
+<text x="389.3" y="194" fill="#666666">48</text>
+<rect x="230" y="198" width="460.0" height="12" rx="3" fill="#f47230"><title>hybrid_k10, p95: 141</title></rect>
+<text x="694.0" y="208" fill="#666666">141</text>
+<text x="222" y="233" text-anchor="end" fill="#191919">hybrid_k30</text>
+<rect x="230" y="222" width="126.4" height="12" rx="3" fill="#257de0"><title>hybrid_k30, median: 39</title></rect>
+<text x="360.4" y="232" fill="#666666">39</text>
+<rect x="230" y="236" width="260.6" height="12" rx="3" fill="#f47230"><title>hybrid_k30, p95: 80</title></rect>
+<text x="494.6" y="246" fill="#666666">80</text>
+<text x="222" y="271" text-anchor="end" fill="#191919">hybrid_k100</text>
+<rect x="230" y="260" width="124.2" height="12" rx="3" fill="#257de0"><title>hybrid_k100, median: 38</title></rect>
+<text x="358.2" y="270" fill="#666666">38</text>
+<rect x="230" y="274" width="237.3" height="12" rx="3" fill="#f47230"><title>hybrid_k100, p95: 73</title></rect>
+<text x="471.3" y="284" fill="#666666">73</text>
+<text x="222" y="309" text-anchor="end" fill="#191919">hybrid_lexical_gate</text>
+<rect x="230" y="298" width="123.4" height="12" rx="3" fill="#257de0"><title>hybrid_lexical_gate, median: 38</title></rect>
+<text x="357.4" y="308" fill="#666666">38</text>
+<rect x="230" y="312" width="217.4" height="12" rx="3" fill="#f47230"><title>hybrid_lexical_gate, p95: 67</title></rect>
+<text x="451.4" y="322" fill="#666666">67</text>
+<line x1="230" x2="230" y1="64" y2="330" stroke="#dddddd"/>
+</g>
+</svg>

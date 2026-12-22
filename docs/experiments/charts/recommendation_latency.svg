@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="194" viewBox="0 0 760 194" font-family="system-ui, sans-serif" font-size="12">
+<title>Recommendations: latency per request (ms)</title>
+<rect width="760" height="194" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Recommendations: latency per request (ms)</text>
+<text x="12" y="40" fill="#666666">Whole rank_jobs call, warm. From recommendation_benchmark_20261222_102207_7fc2a47-dirty.json.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">median</text>
+<rect x="296" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="310" y="59" fill="#191919">p95</text>
+<text x="222" y="81" text-anchor="end" fill="#191919">vector</text>
+<rect x="230" y="70" width="259.8" height="12" rx="3" fill="#257de0"><title>vector, median: 108</title></rect>
+<text x="493.8" y="80" fill="#666666">108</text>
+<rect x="230" y="84" width="329.7" height="12" rx="3" fill="#f47230"><title>vector, p95: 137</title></rect>
+<text x="563.7" y="94" fill="#666666">137</text>
+<text x="222" y="119" text-anchor="end" fill="#191919">weighted</text>
+<rect x="230" y="108" width="291.5" height="12" rx="3" fill="#257de0"><title>weighted, median: 121</title></rect>
+<text x="525.5" y="118" fill="#666666">121</text>
+<rect x="230" y="122" width="377.2" height="12" rx="3" fill="#f47230"><title>weighted, p95: 156</title></rect>
+<text x="611.2" y="132" fill="#666666">156</text>
+<text x="222" y="157" text-anchor="end" fill="#191919">personalised</text>
+<rect x="230" y="146" width="333.4" height="12" rx="3" fill="#257de0"><title>personalised, median: 138</title></rect>
+<text x="567.4" y="156" fill="#666666">138</text>
+<rect x="230" y="160" width="460.0" height="12" rx="3" fill="#f47230"><title>personalised, p95: 191</title></rect>
+<text x="694.0" y="170" fill="#666666">191</text>
+<line x1="230" x2="230" y1="64" y2="178" stroke="#dddddd"/>
+</g>
+</svg>

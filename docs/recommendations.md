@@ -240,6 +240,33 @@ real faults too, each fixed and tested here:
 - Pluses counted as required skills if no required ones were known.
 - Repeated clicks counted several times.
 
+## Phase 7B benchmark (2026-12-22)
+
+25 synthetic candidates (10 development, 15 final). Each candidate–job pair is judged blind on
+five facts: role, place, pay, level and skills. From those facts three grades are scored
+separately:
+
+- **A role**: the right kind of work;
+- **B practical**: A, but 0 if place or pay is bad;
+- **C qualified**: A, adjusted for level and skills.
+
+On the final candidates:
+
+| Ranking | A role | B practical | C qualified |
+|---|---|---|---|
+| vector | **0.821** | 0.461 | 0.654 |
+| original formula | 0.684 | 0.495 | 0.612 |
+| weighted (default) | 0.753 | **0.650** | **0.677** |
+
+- **Weighted − vector:** role −0.068 [−0.121, −0.003], practical +0.189 [+0.096, +0.286].
+- **Location drives the trade-off.** Vector's top 10 is 62% jobs in a known-wrong place, the
+  weighted top 10 29%. Removing location raises role by +0.119 and lowers practical by −0.206.
+- **Skills, salary and freshness change almost nothing**, because they are rarely known.
+- **Hiding location** costs the most practical relevance.
+- **Simulated personalisation** raises practical relevance but lowers role relevance.
+
+Weights unchanged. Details: [phase-7b-report.md](experiments/phase-7b-report.md).
+
 ## Limits
 
 - Skills are known for 5 % of the jobs (63 of 1,212 on 2026-12-21, from

@@ -1,0 +1,336 @@
+{
+  "suite": "extraction_backfill",
+  "generated_at": "2026-12-22T09:14:40+00:00",
+  "commit": "7fc2a47-dirty",
+  "model": "openai/gpt-oss-20b",
+  "stopped_because": "batch finished",
+  "totals": {
+    "extracted": 35,
+    "failed": 0,
+    "from_cache": 0,
+    "tokens": 87980,
+    "requests": 35,
+    "requests_left_today": 65,
+    "postings_left_in_plan": 137
+  },
+  "postings": [
+    {
+      "key": "jobicy:155840",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1929,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-staff-product-manager-ai-agents-geneva-23004",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2770,
+      "dropped": [
+        "seniority: senior (the quote names several levels)"
+      ]
+    },
+    {
+      "key": "arbeitnow:solution-architect-frankfurt-dusseldorf-335609",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2622,
+      "dropped": [
+        "required_skills: data-mapping (not in the posting)",
+        "required_skills: debugging (not in the posting)",
+        "required_skills: Architecture (not in the posting)"
+      ]
+    },
+    {
+      "key": "jobicy:163160",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2201,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-application-security-engineer-london-254438",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2962,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:quantum-engineer-delft-443424",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2104,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:cloud-platform-architect-6-months-contract-amsterdam-486336",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2033,
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:163243",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2653,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:lead-supply-chain-zurich-45385",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2140,
+      "dropped": [
+        "required_skills: supplier negotiation (not in the posting)",
+        "remote_type: onsite (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:technical-support-specialist-munich-43676",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1859,
+      "dropped": [
+        "required_skills: agile (not in the posting)",
+        "required_skills: communication (not in the posting)",
+        "required_skills: problem solving (not in the posting)",
+        "required_skills: English (not in the posting)",
+        "required_skills: German (not in the posting)",
+        "nice_to_have_skills: other languages (not in the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:enterprise-account-executive-emea-461921",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2928,
+      "dropped": [
+        "required_skills: sales engineering collaboration (not in the posting)",
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:163333",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2303,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-planner-suffolk-bury-st-edmunds-479487",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2441,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:uav-robotics-integration-field-engineer-hardware-erding-269358",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3489,
+      "dropped": [
+        "nice_to_have_skills: sensor data interpretation (not in the posting)",
+        "remote_type: onsite (no quote from the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:software-engineer-9th-arrondissement-of-paris-75009-paris-109233",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2656,
+      "dropped": [
+        "seniority: intern (no quote from the posting)",
+        "remote_type: onsite (no quote from the posting)"
+      ]
+    },
+    {
+      "key": "jobicy:163071",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2406,
+      "dropped": [
+        "seniority: senior (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:meewerk-stage-marketing-communicatie-oirschot-389441",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2451,
+      "dropped": [
+        "required_skills: Dutch (not in the posting)",
+        "required_skills: content creation (not in the posting)",
+        "required_skills: writing (not in the posting)",
+        "required_skills: email campaigns (not in the posting)",
+        "required_skills: newsletters (not in the posting)",
+        "required_skills: marketing campaigns (not in the posting)",
+        "seniority: intern (the quote doesn't say so)",
+        "remote_type: onsite (the quote doesn't say so)",
+        "employment_type: internship (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:senior-editor-london-490288",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2803,
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)",
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "remotive:1185979",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1609,
+      "dropped": [
+        "remote_type: remote (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:junior-cloud-devops-engineer-azure-opfikon-145006",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2621,
+      "dropped": []
+    },
+    {
+      "key": "jobicy:155799",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3030,
+      "dropped": [
+        "nice_to_have_skills: edge hardware optimization (not in the posting)",
+        "nice_to_have_skills: engineering collaboration (not in the posting)",
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:principal-engineer-platform-london-365655",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2243,
+      "dropped": [
+        "required_skills: platform design (not in the posting)",
+        "remote_type: onsite (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:163235",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3263,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:hr-manager-compensation-benefits-hamburg-7366",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2527,
+      "dropped": [
+        "required_skills: HR-Systeme (not in the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:lifecycle-partner-marketing-manager-united-kingdom-86909",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2292,
+      "dropped": [
+        "required_skills: A/B testing (not in the posting)",
+        "required_skills: data analysis (not in the posting)"
+      ]
+    },
+    {
+      "key": "arbeitnow:lead-head-of-sales-europe-berlin-146132",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 3352,
+      "dropped": [
+        "seniority: senior (the quote doesn't say so)",
+        "remote_type: hybrid (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "jobicy:163350",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2275,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-full-stack-engineer-bordeaux-337649",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2139,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:founders-associate-100-zurich-451502",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 1903,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:ai-sharks-applied-ai-analytics-early-careers-london-63637",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2890,
+      "dropped": []
+    },
+    {
+      "key": "arbeitnow:senior-projekt-und-bauleiter-in-80-100-freienbach-463410",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2464,
+      "dropped": []
+    },
+    {
+      "key": "jobicy:155828",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2438,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:sales-lead-therapy-academy-network-all-genders-berlin-43639",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2613,
+      "dropped": []
+    },
+    {
+      "key": "jobicy:163223",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2608,
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ]
+    },
+    {
+      "key": "arbeitnow:manager-cto-office-amsterdam-433172",
+      "error": null,
+      "cache_hit": false,
+      "tokens": 2963,
+      "dropped": [
+        "required_skills: sourcing strategy (not in the posting)",
+        "required_skills: outsourcing (not in the posting)",
+        "required_skills: stakeholder management (not in the posting)",
+        "required_skills: communicatie (not in the posting)",
+        "remote_type: hybrid (the quote doesn't say so)"
+      ]
+    }
+  ]
+}

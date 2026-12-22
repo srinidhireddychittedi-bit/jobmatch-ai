@@ -1,0 +1,630 @@
+{
+ "note": "Phase 7B search benchmark. q01-q44 are the Phase 3 queries, unchanged; they were inspected while search was built, so they are the development split and the only ones used to choose a configuration. q45-q80 were written on 2026-12-22 by Claude (an AI assistant) before any system was run on them, and are the final split. `constraints` states what a query asks for in structured form, to check filters; it is never given to the systems in the main comparison.",
+ "queries": [
+  {
+   "id": "q01",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "python software engineer"
+  },
+  {
+   "id": "q02",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "data engineer"
+  },
+  {
+   "id": "q03",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "machine learning engineer"
+  },
+  {
+   "id": "q04",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "devops engineer"
+  },
+  {
+   "id": "q05",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "frontend developer react"
+  },
+  {
+   "id": "q06",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "security engineer"
+  },
+  {
+   "id": "q07",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "product manager"
+  },
+  {
+   "id": "q08",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "customer success manager"
+  },
+  {
+   "id": "q09",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "sales development representative"
+  },
+  {
+   "id": "q10",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "ux designer"
+  },
+  {
+   "id": "q11",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "data analyst sql"
+  },
+  {
+   "id": "q12",
+   "split": "development",
+   "kind": "keyword",
+   "language": "en",
+   "text": "recruiter"
+  },
+  {
+   "id": "q13",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "someone to build server-side APIs and databases"
+  },
+  {
+   "id": "q14",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "work with large language models and AI products"
+  },
+  {
+   "id": "q15",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "keep cloud infrastructure reliable and automate deployments"
+  },
+  {
+   "id": "q16",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "turn business data into dashboards and insights"
+  },
+  {
+   "id": "q17",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "help customers get value from our software after they buy"
+  },
+  {
+   "id": "q18",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "design interfaces and user research for a mobile app"
+  },
+  {
+   "id": "q19",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "protect company systems from hackers"
+  },
+  {
+   "id": "q20",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "write marketing content and run social media"
+  },
+  {
+   "id": "q21",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "lead an engineering team"
+  },
+  {
+   "id": "q22",
+   "split": "development",
+   "kind": "semantic",
+   "language": "en",
+   "text": "entry level role for a recent graduate in tech"
+  },
+  {
+   "id": "q23",
+   "split": "development",
+   "kind": "mixed",
+   "language": "de",
+   "text": "Softwareentwickler"
+  },
+  {
+   "id": "q24",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "full stack developer typescript node"
+  },
+  {
+   "id": "q25",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "backend engineer golang or rust"
+  },
+  {
+   "id": "q26",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "finance accountant"
+  },
+  {
+   "id": "q27",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "technical support engineer"
+  },
+  {
+   "id": "q28",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "kubernetes platform engineer"
+  },
+  {
+   "id": "q29",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "computer vision researcher"
+  },
+  {
+   "id": "q30",
+   "split": "development",
+   "kind": "mixed",
+   "language": "en",
+   "text": "project manager construction"
+  },
+  {
+   "id": "q31",
+   "split": "development",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "python programming"
+  },
+  {
+   "id": "q32",
+   "split": "development",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "working with pythons"
+  },
+  {
+   "id": "q33",
+   "split": "development",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "go developer"
+  },
+  {
+   "id": "q34",
+   "split": "development",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "react quickly to emergencies"
+  },
+  {
+   "id": "q35",
+   "split": "development",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "spark"
+  },
+  {
+   "id": "q36",
+   "split": "development",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "java"
+  },
+  {
+   "id": "q37",
+   "split": "development",
+   "kind": "pair_en",
+   "language": "en",
+   "text": "nurse"
+  },
+  {
+   "id": "q38",
+   "split": "development",
+   "kind": "pair_de",
+   "language": "de",
+   "text": "Pflegefachkraft"
+  },
+  {
+   "id": "q39",
+   "split": "development",
+   "kind": "pair_en",
+   "language": "en",
+   "text": "electrician"
+  },
+  {
+   "id": "q40",
+   "split": "development",
+   "kind": "pair_de",
+   "language": "de",
+   "text": "Elektriker"
+  },
+  {
+   "id": "q41",
+   "split": "development",
+   "kind": "pair_en",
+   "language": "en",
+   "text": "field sales representative"
+  },
+  {
+   "id": "q42",
+   "split": "development",
+   "kind": "pair_de",
+   "language": "de",
+   "text": "Vertriebsmitarbeiter im Außendienst"
+  },
+  {
+   "id": "q43",
+   "split": "development",
+   "kind": "pair_en",
+   "language": "en",
+   "text": "tax advisor"
+  },
+  {
+   "id": "q44",
+   "split": "development",
+   "kind": "pair_de",
+   "language": "de",
+   "text": "Steuerberater"
+  },
+  {
+   "id": "q45",
+   "split": "final",
+   "kind": "exact_title",
+   "language": "en",
+   "text": "account executive"
+  },
+  {
+   "id": "q46",
+   "split": "final",
+   "kind": "exact_title",
+   "language": "en",
+   "text": "site reliability engineer"
+  },
+  {
+   "id": "q47",
+   "split": "final",
+   "kind": "exact_title",
+   "language": "en",
+   "text": "SAP consultant"
+  },
+  {
+   "id": "q48",
+   "split": "final",
+   "kind": "exact_title",
+   "language": "en",
+   "text": "talent acquisition partner"
+  },
+  {
+   "id": "q49",
+   "split": "final",
+   "kind": "paraphrase",
+   "language": "en",
+   "text": "find new business customers and close deals"
+  },
+  {
+   "id": "q50",
+   "split": "final",
+   "kind": "paraphrase",
+   "language": "en",
+   "text": "manage company finances and the month end close"
+  },
+  {
+   "id": "q51",
+   "split": "final",
+   "kind": "paraphrase",
+   "language": "en",
+   "text": "keep office IT, networks and servers running"
+  },
+  {
+   "id": "q52",
+   "split": "final",
+   "kind": "paraphrase",
+   "language": "en",
+   "text": "build machine learning models that power recommendations"
+  },
+  {
+   "id": "q53",
+   "split": "final",
+   "kind": "skill",
+   "language": "en",
+   "text": "kotlin"
+  },
+  {
+   "id": "q54",
+   "split": "final",
+   "kind": "skill",
+   "language": "en",
+   "text": "terraform aws"
+  },
+  {
+   "id": "q55",
+   "split": "final",
+   "kind": "skill",
+   "language": "en",
+   "text": "figma prototyping"
+  },
+  {
+   "id": "q56",
+   "split": "final",
+   "kind": "skill",
+   "language": "en",
+   "text": "salesforce administrator"
+  },
+  {
+   "id": "q57",
+   "split": "final",
+   "kind": "multi_constraint",
+   "language": "en",
+   "text": "senior python backend engineer remote",
+   "constraints": {
+    "seniorities": [
+     "senior"
+    ],
+    "remote_types": [
+     "remote"
+    ]
+   }
+  },
+  {
+   "id": "q58",
+   "split": "final",
+   "kind": "multi_constraint",
+   "language": "en",
+   "text": "junior marketing role in Berlin",
+   "constraints": {
+    "seniorities": [
+     "junior"
+    ],
+    "locations": [
+     "Berlin"
+    ]
+   }
+  },
+  {
+   "id": "q59",
+   "split": "final",
+   "kind": "multi_constraint",
+   "language": "en",
+   "text": "data scientist in Munich over 70k",
+   "constraints": {
+    "locations": [
+     "Munich"
+    ],
+    "salary_floor": 70000
+   }
+  },
+  {
+   "id": "q60",
+   "split": "final",
+   "kind": "multi_constraint",
+   "language": "en",
+   "text": "remote product manager",
+   "constraints": {
+    "remote_types": [
+     "remote"
+    ]
+   }
+  },
+  {
+   "id": "q61",
+   "split": "final",
+   "kind": "location",
+   "language": "en",
+   "text": "software engineer Zurich",
+   "constraints": {
+    "locations": [
+     "Zurich"
+    ]
+   }
+  },
+  {
+   "id": "q62",
+   "split": "final",
+   "kind": "location",
+   "language": "en",
+   "text": "account executive London",
+   "constraints": {
+    "locations": [
+     "London"
+    ]
+   }
+  },
+  {
+   "id": "q63",
+   "split": "final",
+   "kind": "salary",
+   "language": "en",
+   "text": "engineer salary over 100k",
+   "constraints": {
+    "salary_floor": 100000
+   }
+  },
+  {
+   "id": "q64",
+   "split": "final",
+   "kind": "salary",
+   "language": "en",
+   "text": "marketing manager 60000 EUR",
+   "constraints": {
+    "salary_floor": 60000
+   }
+  },
+  {
+   "id": "q65",
+   "split": "final",
+   "kind": "seniority",
+   "language": "en",
+   "text": "head of sales",
+   "constraints": {
+    "seniorities": [
+     "lead",
+     "principal"
+    ]
+   }
+  },
+  {
+   "id": "q66",
+   "split": "final",
+   "kind": "seniority",
+   "language": "en",
+   "text": "entry level data analyst",
+   "constraints": {
+    "seniorities": [
+     "junior",
+     "intern"
+    ]
+   }
+  },
+  {
+   "id": "q67",
+   "split": "final",
+   "kind": "remote",
+   "language": "en",
+   "text": "fully remote customer support",
+   "constraints": {
+    "remote_types": [
+     "remote"
+    ]
+   }
+  },
+  {
+   "id": "q68",
+   "split": "final",
+   "kind": "remote",
+   "language": "en",
+   "text": "remote devops engineer",
+   "constraints": {
+    "remote_types": [
+     "remote"
+    ]
+   }
+  },
+  {
+   "id": "q69",
+   "split": "final",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "swift"
+  },
+  {
+   "id": "q70",
+   "split": "final",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "agent"
+  },
+  {
+   "id": "q71",
+   "split": "final",
+   "kind": "ambiguous",
+   "language": "en",
+   "text": "architect"
+  },
+  {
+   "id": "q72",
+   "split": "final",
+   "kind": "multilingual",
+   "language": "de",
+   "text": "Werkstudent Marketing"
+  },
+  {
+   "id": "q73",
+   "split": "final",
+   "kind": "multilingual",
+   "language": "de",
+   "text": "Buchhaltung"
+  },
+  {
+   "id": "q74",
+   "split": "final",
+   "kind": "multilingual",
+   "language": "de",
+   "text": "Projektleiter Bau"
+  },
+  {
+   "id": "q75",
+   "split": "final",
+   "kind": "multilingual",
+   "language": "fr",
+   "text": "ingénieur commercial"
+  },
+  {
+   "id": "q76",
+   "split": "final",
+   "kind": "hard_negative",
+   "language": "en",
+   "text": "security guard"
+  },
+  {
+   "id": "q77",
+   "split": "final",
+   "kind": "hard_negative",
+   "language": "en",
+   "text": "data entry clerk"
+  },
+  {
+   "id": "q78",
+   "split": "final",
+   "kind": "few_or_none",
+   "language": "en",
+   "text": "veterinarian"
+  },
+  {
+   "id": "q79",
+   "split": "final",
+   "kind": "few_or_none",
+   "language": "en",
+   "text": "airline pilot"
+  },
+  {
+   "id": "q80",
+   "split": "final",
+   "kind": "few_or_none",
+   "language": "en",
+   "text": "marine biologist"
+  }
+ ]
+}

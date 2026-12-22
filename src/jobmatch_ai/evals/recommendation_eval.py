@@ -4,7 +4,8 @@
   uv run python -m jobmatch_ai.evals.recommendation_eval               # score and save
 
 Ten invented candidates (evals/data/recommendation_profiles.json). Each judgement states three facts
-about a pair of candidate and job (evals/data/recommendation_labels_ai.json):
+about a pair of candidate and job (evals/data/recommendation_labels_ai_v2.json; version 1,
+recommendation_labels_ai.json, is kept for the Phase 4B results):
 
   role   2 = the wanted kind of job, 1 = a related one, 0 = another profession
   place  ok / bad / unknown, for the candidate's places and remote wish
@@ -49,7 +50,7 @@ from jobmatch_ai.recommendations.weights import DEFAULT_WEIGHTS
 DATA = Path("evals/data")
 PROFILES, LABELS = (
     DATA / "recommendation_profiles.json",
-    DATA / "recommendation_labels_ai.json",
+    DATA / "recommendation_labels_ai_v2.json",
 )
 HOLDOUT = DATA / "extraction_holdout.json"
 K = 10

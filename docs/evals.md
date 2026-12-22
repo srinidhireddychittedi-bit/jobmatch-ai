@@ -96,7 +96,12 @@ first 12 characters of the file's SHA-256.
 | `search_labels` | preliminary evaluation | AI | 566 postings over 44 queries | pooled top 10 of every system, shuffled and blind; graded from titles; includes 25 reserved postings |
 | `search_labels_multilingual_extra` | preliminary evaluation | AI | 174 postings | **not blind**; includes 6 reserved postings, 4 of them not in `search_labels` |
 | `recommendation_profiles` | preliminary evaluation | none (synthetic) | 10 invented candidates | used for every recommendation run since 4B |
-| `recommendation_labels_ai` | preliminary evaluation | AI | 270 judgements of 199 postings | only jobs some system put in its top 10; place and level are also ranking features; drives **simulated** saves and dismissals |
+| `recommendation_labels_ai` | preliminary evaluation | AI | 270 judgements of 199 postings | only jobs some system put in its top 10; place and level are also ranking features; drives **simulated** saves and dismissals; kept unchanged as the 4B record |
+| `recommendation_labels_ai_v2` | preliminary evaluation | AI | 279 judgements | v1 plus 9 blind judgements the backfill made necessary; the `recommendations` suite now uses it |
+| `search_benchmark_queries` | development + **final** evaluation | none | 80 queries | q01–q44 development (Phase 3); q45–q80 final, written before any 7B result; kind and language tags |
+| `search_labels_7b_ai` | development + final evaluation | AI | 743 pairs over 60 queries | blind, pooled top 10 of 8 methods, title + excerpt; reserved postings excluded |
+| `recommendation_benchmark_profiles` | development + **final** evaluation | none (synthetic) | 25 invented candidates | 10 development (the 4B ones), 15 final |
+| `recommendation_labels_7b_ai` | development + final evaluation | AI | 530 judgements | blind; role, place, pay, level and skills recorded separately |
 | `extraction_labels_first_check` | development | AI | 5 postings | used while writing the prompt |
 | `extraction_pilot_sample` | development | none | 40 postings | rules, prompt and vocabulary changed after reading them |
 | `extraction_pilot_labels_ai` | development | AI | 20 postings | same assistant as the review below |
@@ -349,6 +354,27 @@ reason before the run they affect.
    - a metric falling more than a margin below the stored baseline, with the margin set from
      the spread of the bootstrap intervals, not chosen to pass.
 3. **Reporting:** every published figure links a saved `result-v1` file and its snapshot id.
+
+## Phase 7B results (2026-12-22, snapshot `ac6aa4ed1f2a-f30d444a41df`)
+
+See [the Phase 7B report](experiments/phase-7b-report.md) for the search and recommendation
+benchmarks, ablations, masking, the before/after-backfill comparison and simulated
+personalisation.
+
+- **Suites:** `search_benchmark` and `recommendation_benchmark`. The second takes
+  `--features-before <snapshot id>` to compare against frozen extracted features.
+- **Freezing features:** `python -m jobmatch_ai.evals.snapshot freeze` writes
+  `evals/snapshots/features_<id>.json`.
+- **Re-run of the 4B suite:** the `recommendations` suite with the v2 labels (0 unjudged) gives
+  weighted NDCG@10 fit 0.659, role 0.639; vector 0.332 and 0.781.
+- **Markdown reports** now leave out per-unit `_rows`. They stay in the JSON.
+
+### Deviations from the 7B protocol
+
+- No person has judged labels yet. An audit sample is prepared with
+  `annotate page search|candidate --focus 7b`.
+- The before/after comparison restores frozen features inside one rolled-back run instead of
+  two snapshots.
 
 ## Results so far through the runner (2026-12-22, snapshot `ac6aa4ed1f2a-40644c39effb`)
 

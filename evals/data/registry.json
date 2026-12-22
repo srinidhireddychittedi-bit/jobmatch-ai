@@ -266,6 +266,95 @@
     "a smoke test, not an accuracy figure",
     "needs the live model (opt-in, budgeted)"
    ]
+  },
+  {
+   "name": "search_benchmark_queries",
+   "path": "evals/data/search_benchmark_queries.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "none",
+   "subjects": "queries",
+   "size": "80 queries: 44 development (Phase 3), 36 final",
+   "origin": "q01-q44 copied unchanged from search_queries; q45-q80 written by Claude on 2026-12-22 before any system ran on them",
+   "exposure": [
+    "development split inspected since Phase 3",
+    "final split used only for the confirmatory comparisons of Phase 7B"
+   ],
+   "limitations": [
+    "written by the same assistant that grades them",
+    "36 final queries: intervals are wide"
+   ],
+   "version": "a435f8f55bf1"
+  },
+  {
+   "name": "search_labels_7b_ai",
+   "path": "evals/data/search_labels_7b_ai.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "ai",
+   "subjects": "queries",
+   "size": "filled in by judging",
+   "origin": "blind pooled grading by Claude on 2026-12-22 (evals/judging.py), from excerpts of the description",
+   "exposure": [
+    "used for Phase 7B search results"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "excerpts, not always the full description",
+    "pooled to depth 10: jobs no method found count as not relevant"
+   ],
+   "version": "63ac09f05a69"
+  },
+  {
+   "name": "recommendation_benchmark_profiles",
+   "path": "evals/data/recommendation_benchmark_profiles.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "none",
+   "subjects": "synthetic_profiles",
+   "size": "25 invented candidates: 10 development, 15 final",
+   "origin": "the 10 Phase 4B profiles unchanged plus 15 written by Claude on 2026-12-22",
+   "exposure": [
+    "development profiles used while the weights were chosen (Phase 4B)",
+    "final profiles never used to choose anything"
+   ],
+   "limitations": [
+    "invented, not real users",
+    "written by the same assistant that judges them"
+   ],
+   "version": "ddc30fdca095"
+  },
+  {
+   "name": "recommendation_labels_ai_v2",
+   "path": "evals/data/recommendation_labels_ai_v2.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "ai",
+   "subjects": "synthetic_profiles",
+   "size": "Phase 4B judgements plus the pairs the backfilled features brought into the top 10",
+   "origin": "recommendation_labels_ai (2026-12-20) plus judgements added blind by Claude on 2026-12-22; the earlier version is kept unchanged for the historical results",
+   "exposure": [
+    "used for every recommendation run since Phase 7B"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "place and level are also weighted ranking features, which may favour the weighted ranking"
+   ],
+   "version": "5e06fc4dfc72"
+  },
+  {
+   "name": "recommendation_labels_7b_ai",
+   "path": "evals/data/recommendation_labels_7b_ai.json",
+   "purpose": "preliminary_evaluation",
+   "labels_by": "ai",
+   "subjects": "synthetic_profiles",
+   "size": "filled in by judging",
+   "origin": "blind pooled judging by Claude on 2026-12-22 (evals/judging.py): role, place, pay, level, skills",
+   "exposure": [
+    "used for Phase 7B recommendation results"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "excerpts, not always the full description",
+    "place, pay and level are also ranking features"
+   ],
+   "version": "4d424ef4968b"
   }
  ]
 }

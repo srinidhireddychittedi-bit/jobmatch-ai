@@ -291,6 +291,28 @@ NDCG@10, hybrid search:
 Untested: the full-precision file (470 MB), which might score better, and German word
 stemming for full-text search.
 
+## Phase 7B benchmark (2026-12-22)
+
+80 queries: the 44 above as development, and 36 new final queries covering titles,
+paraphrases, skills, constraints, German and French, ambiguous words and hard negatives. AI
+labels, blind and pooled over 8 methods. On the 30 scorable final queries:
+
+| Method | NDCG@10 | R@10 | MRR | median latency |
+|---|---|---|---|---|
+| full text | 0.522 | 0.399 | 0.723 | 9 ms |
+| vector | 0.622 | 0.565 | 0.663 | 31 ms |
+| hybrid | **0.746** | **0.636** | 0.845 | 37 ms |
+| hybrid + rerank | 0.670 | 0.587 | 0.787 | 10,369 ms |
+
+- **Hybrid − vector:** +0.125 [+0.049, +0.210].
+- **Rerank − hybrid:** −0.076 [−0.202, +0.039]. Reranking hurts ambiguous and short skill
+  queries.
+- **RRF k:** the best on development (k = 10) gave −0.007 on final, so k stays 60.
+- **Salary floors:** only 0–10% of filtered results are *known* to meet the floor, because
+  postings without a salary are kept.
+
+Details: [phase-7b-report.md](experiments/phase-7b-report.md).
+
 ## Known limitations
 
 - **Missing data makes filters drop jobs silently.** 833 of 1,213 jobs (69%) have

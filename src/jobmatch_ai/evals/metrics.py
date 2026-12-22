@@ -174,6 +174,11 @@ def percentile(values: Sequence[float], q: float) -> float | None:
     return ordered[max(0, math.ceil(q / 100 * len(ordered)) - 1)]
 
 
+def latency_summary(values: Sequence[float]) -> dict[str, float | int | None]:
+    """Median and 95th percentile of timings, with how many were measured."""
+    return {"median": percentile(values, 50), "p95": percentile(values, 95), "calls": len(values)}
+
+
 def mean(values: Sequence[float | None]) -> float | None:
     """Average of the scorable queries (None entries are skipped)."""
     present = [value for value in values if value is not None]

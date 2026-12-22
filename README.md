@@ -126,11 +126,25 @@ checked by a person:
 | Ranking | NDCG@10, work + place + level | NDCG@10, kind of work only | Median time |
 |---|---|---|---|
 | Vector similarity | 0.332 | 0.781 | 24 ms |
-| Weighted (default) | 0.659 | 0.648 | 27 ms |
+| Weighted (default) | 0.659 | 0.639 | 27 ms |
 
 The weighted ranking respects place and level better, and gives up some closeness of the work for it. The
 first column favours it, because it uses the same facts. Adjusting to saves and dismissals showed no
 measurable gain. Skills are known for only 48 of 1,213 jobs. See [docs/recommendations.md](docs/recommendations.md).
+(Kind-of-work column re-run on 2026-12-22 with the completed v2 labels; it was 0.648.)
+
+### Phase 7B experiments
+
+Larger benchmarks with development and final splits, all labels AI-made and blind, not yet
+reviewed by a person: 80 search queries and 25 synthetic candidates.
+
+- **Search.** On 30 unseen queries, hybrid beat vector by +0.125 NDCG@10 [+0.049, +0.210] and
+  full text by +0.224. Reranking was −0.076 [−0.202, +0.039] and about 10 s per query.
+- **Recommendations.** On 15 unseen candidates, the weighted ranking trades kind-of-work
+  relevance (−0.068 against vector) for practical suitability (+0.189). Location drives the
+  trade-off. There is no universal winner.
+
+Full report, commands and charts: [docs/experiments/phase-7b-report.md](docs/experiments/phase-7b-report.md).
 
 ## Career assistant
 

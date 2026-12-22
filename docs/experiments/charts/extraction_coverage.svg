@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="290" viewBox="0 0 760 290" font-family="system-ui, sans-serif" font-size="12">
+<title>Extraction coverage: NDCG@10 after minus before the backfill</title>
+<rect width="760" height="290" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Extraction coverage: NDCG@10 after minus before the backfill</text>
+<text x="12" y="40" fill="#666666">Same jobs, labels, embeddings, weights and candidates rules. From</text>
+<text x="12" y="54" fill="#666666">recommendation_benchmark_20261222_102207_7fc2a47-dirty.json.</text>
+<g transform="translate(0 14)">
+<line x1="366.9" x2="366.9" y1="64" y2="260" stroke="#666666" stroke-dasharray="3 3"/>
+<text x="366.9" y="60" text-anchor="middle" fill="#666666">0</text>
+<text x="222" y="76" text-anchor="end" fill="#191919">vector, role</text>
+<line x1="366.9" x2="366.9" y1="72" y2="72" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="366.9" cy="72" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>vector, role: +0.000 [+0.000, +0.000]</title></circle>
+<text x="752" y="76" text-anchor="end" fill="#666666">+0.000 [+0.000, +0.000]</text>
+<text x="222" y="98" text-anchor="end" fill="#191919">vector, practical</text>
+<line x1="366.9" x2="366.9" y1="94" y2="94" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="366.9" cy="94" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>vector, practical: +0.000 [+0.000, +0.000]</title></circle>
+<text x="752" y="98" text-anchor="end" fill="#666666">+0.000 [+0.000, +0.000]</text>
+<text x="222" y="120" text-anchor="end" fill="#191919">vector, qualified</text>
+<line x1="366.9" x2="366.9" y1="116" y2="116" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="366.9" cy="116" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>vector, qualified: +0.000 [+0.000, +0.000]</title></circle>
+<text x="752" y="120" text-anchor="end" fill="#666666">+0.000 [+0.000, +0.000]</text>
+<text x="222" y="142" text-anchor="end" fill="#191919">original formula, role</text>
+<line x1="366.9" x2="546.6" y1="138" y2="138" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="430.8" cy="138" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>original formula, role: +0.005 [+0.000, +0.013]</title></circle>
+<text x="752" y="142" text-anchor="end" fill="#666666">+0.005 [+0.000, +0.013]</text>
+<text x="222" y="164" text-anchor="end" fill="#191919">original formula, practical</text>
+<line x1="348.5" x2="366.9" y1="160" y2="160" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="360.7" cy="160" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>original formula, practical: -0.000 [-0.001, +0.000]</title></circle>
+<text x="752" y="164" text-anchor="end" fill="#666666">-0.000 [-0.001, +0.000]</text>
+<text x="222" y="186" text-anchor="end" fill="#191919">original formula, qualified</text>
+<line x1="366.9" x2="524.5" y1="182" y2="182" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="419.4" cy="182" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>original formula, qualified: +0.004 [+0.000, +0.011]</title></circle>
+<text x="752" y="186" text-anchor="end" fill="#666666">+0.004 [+0.000, +0.011]</text>
+<text x="222" y="208" text-anchor="end" fill="#191919">weighted, role</text>
+<line x1="253.4" x2="515.3" y1="204" y2="204" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="385.6" cy="204" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>weighted, role: +0.001 [-0.008, +0.010]</title></circle>
+<text x="752" y="208" text-anchor="end" fill="#666666">+0.001 [-0.008, +0.010]</text>
+<text x="222" y="230" text-anchor="end" fill="#191919">weighted, practical</text>
+<line x1="271.2" x2="403.5" y1="226" y2="226" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="347.2" cy="226" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>weighted, practical: -0.001 [-0.007, +0.003]</title></circle>
+<text x="752" y="230" text-anchor="end" fill="#666666">-0.001 [-0.007, +0.003]</text>
+<text x="222" y="252" text-anchor="end" fill="#191919">weighted, qualified</text>
+<line x1="294.7" x2="523.9" y1="248" y2="248" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="402.6" cy="248" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>weighted, qualified: +0.003 [-0.005, +0.011]</title></circle>
+<text x="752" y="252" text-anchor="end" fill="#666666">+0.003 [-0.005, +0.011]</text>
+</g>
+</svg>

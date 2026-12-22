@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="406" viewBox="0 0 760 406" font-family="system-ui, sans-serif" font-size="12">
+<title>Recommendations: relevance against diversity</title>
+<rect width="760" height="406" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Recommendations: relevance against diversity</text>
+<text x="12" y="40" fill="#666666">NDCG@10 practical, share of distinct jobs over all candidates, companies per list / 10. From</text>
+<text x="12" y="54" fill="#666666">recommendation_benchmark_20261222_102207_7fc2a47-dirty.json.</text>
+<g transform="translate(0 14)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">NDCG@10 practical</text>
+<rect x="373" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="387" y="59" fill="#191919">distinct jobs</text>
+<rect x="488" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="502" y="59" fill="#191919">companies / 10</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">vector</text>
+<rect x="230" y="70" width="191.3" height="12" rx="3" fill="#257de0"><title>vector, NDCG@10 practical: 0.416</title></rect>
+<text x="425.3" y="80" fill="#666666">0.416</text>
+<rect x="230" y="84" width="353.3" height="12" rx="3" fill="#f47230"><title>vector, distinct jobs: 0.768</title></rect>
+<text x="587.3" y="94" fill="#666666">0.768</text>
+<rect x="230" y="98" width="390.1" height="12" rx="3" fill="#00b894"><title>vector, companies / 10: 0.848</title></rect>
+<text x="624.1" y="108" fill="#666666">0.848</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">original formula</text>
+<rect x="230" y="122" width="228.0" height="12" rx="3" fill="#257de0"><title>original formula, NDCG@10 practical: 0.496</title></rect>
+<text x="462.0" y="132" fill="#666666">0.496</text>
+<rect x="230" y="136" width="325.7" height="12" rx="3" fill="#f47230"><title>original formula, distinct jobs: 0.708</title></rect>
+<text x="559.7" y="146" fill="#666666">0.708</text>
+<rect x="230" y="150" width="414.0" height="12" rx="3" fill="#00b894"><title>original formula, companies / 10: 0.900</title></rect>
+<text x="648.0" y="160" fill="#666666">0.900</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">weighted</text>
+<rect x="230" y="174" width="292.5" height="12" rx="3" fill="#257de0"><title>weighted, NDCG@10 practical: 0.636</title></rect>
+<text x="526.5" y="184" fill="#666666">0.636</text>
+<rect x="230" y="188" width="345.9" height="12" rx="3" fill="#f47230"><title>weighted, distinct jobs: 0.752</title></rect>
+<text x="579.9" y="198" fill="#666666">0.752</text>
+<rect x="230" y="202" width="414.0" height="12" rx="3" fill="#00b894"><title>weighted, companies / 10: 0.900</title></rect>
+<text x="648.0" y="212" fill="#666666">0.900</text>
+<text x="222" y="244" text-anchor="end" fill="#191919">similarity only</text>
+<rect x="230" y="226" width="188.6" height="12" rx="3" fill="#257de0"><title>similarity only, NDCG@10 practical: 0.410</title></rect>
+<text x="422.6" y="236" fill="#666666">0.410</text>
+<rect x="230" y="240" width="351.4" height="12" rx="3" fill="#f47230"><title>similarity only, distinct jobs: 0.764</title></rect>
+<text x="585.4" y="250" fill="#666666">0.764</text>
+<rect x="230" y="254" width="406.6" height="12" rx="3" fill="#00b894"><title>similarity only, companies / 10: 0.884</title></rect>
+<text x="640.6" y="264" fill="#666666">0.884</text>
+<text x="222" y="296" text-anchor="end" fill="#191919">similarity + skills</text>
+<rect x="230" y="278" width="193.8" height="12" rx="3" fill="#257de0"><title>similarity + skills, NDCG@10 practical: 0.421</title></rect>
+<text x="427.8" y="288" fill="#666666">0.421</text>
+<rect x="230" y="292" width="349.6" height="12" rx="3" fill="#f47230"><title>similarity + skills, distinct jobs: 0.760</title></rect>
+<text x="583.6" y="302" fill="#666666">0.760</text>
+<rect x="230" y="306" width="412.2" height="12" rx="3" fill="#00b894"><title>similarity + skills, companies / 10: 0.896</title></rect>
+<text x="646.2" y="316" fill="#666666">0.896</text>
+<text x="222" y="348" text-anchor="end" fill="#191919">similarity + preferences</text>
+<rect x="230" y="330" width="282.2" height="12" rx="3" fill="#257de0"><title>similarity + preferences, NDCG@10 practical: 0.613</title></rect>
+<text x="516.2" y="340" fill="#666666">0.613</text>
+<rect x="230" y="344" width="322.0" height="12" rx="3" fill="#f47230"><title>similarity + preferences, distinct jobs: 0.700</title></rect>
+<text x="556.0" y="354" fill="#666666">0.700</text>
+<rect x="230" y="358" width="414.0" height="12" rx="3" fill="#00b894"><title>similarity + preferences, companies / 10: 0.900</title></rect>
+<text x="648.0" y="368" fill="#666666">0.900</text>
+<line x1="230" x2="230" y1="64" y2="376" stroke="#dddddd"/>
+</g>
+</svg>

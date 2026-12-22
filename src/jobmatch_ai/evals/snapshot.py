@@ -2,6 +2,7 @@
 
     uv run python -m jobmatch_ai.evals.snapshot save            # writes evals/snapshots/<id>.json
     uv run python -m jobmatch_ai.evals.snapshot diff A B        # what changed between two
+    uv run python -m jobmatch_ai.evals.snapshot freeze          # also keep the feature values
 
 The job database changes whenever ingestion or the extraction backfill runs, so two runs a week
 apart may compare different corpora. A snapshot records, per visible active job, its key, a
@@ -17,25 +18,33 @@ A before/after comparison of extraction coverage should keep the corpus id fixed
 the features id change. If the corpus id changed too, a difference in scores may come from new
 or removed jobs, not from better data about the same jobs.
 
-Snapshots identify state; they don't restore it. Restoring old extraction values would mean
-overwriting the live database.
+A snapshot identifies a state. `freeze` also keeps the feature values themselves: per job the
+columns extraction writes and the linked skills (names from the vocabulary, never posting text).
+`restore_features` puts them back inside the caller's transaction, which the caller rolls back,
+so a "before" state can be ranked again after a backfill without touching the live data.
 """
 
 import argparse
 import hashlib
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from jobmatch_ai.config import get_settings
-from jobmatch_ai.db.models import Job, JobEmbedding, JobSkill, Source
+from jobmatch_ai.db.models import Job, JobEmbedding, JobSkill, Skill, Source
 from jobmatch_ai.ingest.skills import vocabulary_version
 
 SNAPSHOT_DIR = Path("evals/snapshots")
 SNAPSHOT_FORMAT = "snapshot-v1"
+FEATURES_FORMAT = "features-v1"
+# What extraction may change on a job row (ingest/sync.py build_job_values), besides its skills.
+FEATURE_COLUMNS = ("location", "remote_type", "seniority", "employment_type", "salary_min",
+                   "salary_max", "currency", "extraction_hash")  # fmt: skip
 
 
 def _digest(value: Any) -> str:
@@ -143,12 +152,97 @@ def check(current: dict[str, Any], expected_id: str, *, allow_feature_changes: b
         )
 
 
+def capture_features(session: Session) -> dict[str, Any]:
+    """The feature values of every visible active job, keyed like the snapshot."""
+    snapshot = capture(session)
+    skills: dict[int, list[list[Any]]] = {}
+    for job_id, name, required in session.execute(
+        select(JobSkill.job_id, Skill.name, JobSkill.required).join(Skill).order_by(Skill.name)
+    ):
+        skills.setdefault(job_id, []).append([name, required])
+    rows = session.execute(
+        select(Source.name, Job.external_id, Job.id, *(getattr(Job, c) for c in FEATURE_COLUMNS))
+        .join(Source, Source.id == Job.source_id)
+        .where(Job.status == "active", Job.duplicate_of_id.is_(None))
+    )
+    jobs = {
+        f"{source}:{external}": {**dict(zip(FEATURE_COLUMNS, values, strict=True)),
+                                 "skills": skills.get(job_id, [])}
+        for source, external, job_id, *values in rows
+    }  # fmt: skip
+    return {"format": FEATURES_FORMAT, "snapshot": snapshot["id"], "jobs": jobs}
+
+
+def save_features(state: dict[str, Any], directory: Path | None = None) -> Path:
+    directory = directory or SNAPSHOT_DIR
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"features_{state['snapshot']}.json"
+    if not path.exists():
+        path.write_text(json.dumps(state, indent=0, sort_keys=True) + "\n")
+    return path
+
+
+def load_features(snapshot_id: str, directory: Path | None = None) -> dict[str, Any]:
+    path = (directory or SNAPSHOT_DIR) / f"features_{snapshot_id}.json"
+    if not path.exists():
+        raise FileNotFoundError(f"no frozen features for {snapshot_id}: run `snapshot freeze`")
+    return dict(json.loads(path.read_text()))
+
+
+def restore_features(session: Session, state: dict[str, Any]) -> int:
+    """Write the frozen values over the current ones, in the caller's transaction. The corpus
+    must be the same; the caller must roll back. Returns how many jobs changed."""
+    current = capture(session)
+    corpus = state["snapshot"].partition("-")[0]
+    if current["corpus"] != corpus:
+        raise SystemExit(f"frozen features belong to corpus {corpus}, not {current['corpus']}")
+    skill_ids = {name: skill_id for name, skill_id in session.execute(select(Skill.name, Skill.id))}
+    ids = {
+        f"{source}:{external}": job_id
+        for source, external, job_id in session.execute(
+            select(Source.name, Job.external_id, Job.id).join(Source, Source.id == Job.source_id)
+        )
+    }
+    now = capture_features(session)["jobs"]
+    changed = 0
+    for key, frozen in state["jobs"].items():
+        if now.get(key) == frozen:
+            continue
+        job = session.get_one(Job, ids[key])
+        for column in FEATURE_COLUMNS:
+            setattr(job, column, frozen[column])
+        session.execute(delete(JobSkill).where(JobSkill.job_id == job.id))
+        session.add_all(
+            JobSkill(job_id=job.id, skill_id=skill_ids[name], required=required)
+            for name, required in frozen["skills"]
+        )
+        changed += 1
+    session.flush()
+    return changed
+
+
+@contextmanager
+def unchanged(session: Session) -> Iterator[dict[str, Any]]:
+    """Fails if the corpus or the features change while the block runs (a backfill or an
+    ingestion in another process, for example)."""
+    before = capture(session)
+    yield before
+    session.expire_all()
+    after = capture(session)
+    if after["id"] != before["id"]:
+        raise SystemExit(
+            f"the data changed during the experiment: {before['id']} -> {after['id']}. "
+            "Its results are not saved."
+        )
+
+
 def main() -> None:
     from jobmatch_ai.db.session import get_engine
 
     parser = argparse.ArgumentParser(prog="python -m jobmatch_ai.evals.snapshot")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("save", help="record the current corpus and features")
+    commands.add_parser("freeze", help="save the snapshot and the feature values themselves")
     differ = commands.add_parser("diff", help="compare two saved snapshots")
     differ.add_argument("before")
     differ.add_argument("after")
@@ -158,7 +252,9 @@ def main() -> None:
         return
     with Session(get_engine()) as session:
         snapshot = capture(session)
-    print(save(snapshot), snapshot["coverage"])
+        print(save(snapshot), snapshot["coverage"])
+        if args.command == "freeze":
+            print(save_features(capture_features(session)))
 
 
 if __name__ == "__main__":

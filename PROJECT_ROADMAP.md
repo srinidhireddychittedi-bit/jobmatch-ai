@@ -301,6 +301,13 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** 4B, 7A, and the owner's time for labelling.
 - **Accepted when:** a test set is kept apart from the data used for tuning; a human has reviewed
   a stated share of the labels; intervals are reported; negative results are kept.
+- **Status (2026-12-22): implemented, awaiting review.**
+  - Done: 80 queries and 25 profiles with development and final splits; 743 + 530 new blind AI
+    judgements; paired intervals; ablations, masking, before/after-backfill and simulated
+    personalisation; charts.
+  - Report: [phase-7b-report.md](docs/experiments/phase-7b-report.md).
+  - **Not met:** no human has reviewed labels yet. A 40 + 40 item audit sample is prepared.
+    Until then every result is preliminary.
 
 ### 7C. Larger extraction and agent evaluations
 
