@@ -1,0 +1,1585 @@
+{
+ "note": "What the 60 reserved holdout postings state, written by an AI assistant (Claude) from the posting text the model receives (evals/review sheet), after the Phase 7C protocol was frozen (2026-12-22T11:00:42Z) and before any model answer for these postings existed. NOT human-verified. Same conventions as the pilot labels: null means not stated; `skip` lists fields too ambiguous to score; skills are short names as the posting writes them; tools named in duties count as required unless called a plus. 29 of these postings were graded for search from their titles in Phase 4A, so the labeller had seen their titles before; their extraction fields had never been looked at.",
+ "labels_by": "ai",
+ "human_reviewed": false,
+ "written": "2026-12-22",
+ "protocol": "evals/protocols/extraction_final.json",
+ "labels": {
+  "arbeitnow:26031-senior-process-engineer-a-wetzikon-102607": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "verfahrenstechnik",
+    "anlagenbau",
+    "anlagenengineering",
+    "hygienedesign",
+    "deutsch",
+    "englisch"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:account-manager-ski-paris-397108": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": 2600,
+   "salary_max": null,
+   "salary_currency": "EUR",
+   "salary_period": "month",
+   "required_skills": [
+    "vente",
+    "négociation",
+    "prospection",
+    "crm",
+    "outils bureautiques"
+   ],
+   "nice_to_have_skills": [
+    "anglais",
+    "tourisme"
+   ],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "CDI is a permanent contract; full or part time not stated."
+  },
+  "arbeitnow:associate-account-director-pr-comms-43798": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "client services",
+    "pr",
+    "account management",
+    "budget management",
+    "forecasting",
+    "resourcing"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "Office attendance depends on distance to an office."
+  },
+  "arbeitnow:business-operations-manager-freiburg-444542": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 150000,
+   "salary_max": null,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "investor relations",
+    "financial modeling",
+    "strategy",
+    "analytics"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "remote_type",
+    "salary_max"
+   ],
+   "notes": "One figure (150K); offices in three cities, mode not stated."
+  },
+  "arbeitnow:director-of-agronomy-les-ulis-129311": {
+   "seniority": "lead",
+   "remote_type": "onsite",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "agronomy",
+    "propagation",
+    "tissue culture",
+    "field trials",
+    "biosafety",
+    "sops",
+    "data analysis"
+   ],
+   "nice_to_have_skills": [
+    "regulated plant systems"
+   ],
+   "skip": [],
+   "notes": "Director / head of function counts as lead; headquarters-based."
+  },
+  "arbeitnow:enterprise-account-executive-332607": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 162300,
+   "salary_max": 256700,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "saas sales",
+    "meddpicc",
+    "negotiation",
+    "crm",
+    "sales forecasting",
+    "cloud"
+   ],
+   "nice_to_have_skills": [
+    "observability",
+    "siem",
+    "xdr"
+   ],
+   "skip": [],
+   "notes": "On-target earnings range; period not stated."
+  },
+  "arbeitnow:enterprise-sales-director-new-business-germany-hamburg-31191": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "enterprise sales",
+    "b2b sales",
+    "meddpicc",
+    "negotiation",
+    "stakeholder management",
+    "german",
+    "english"
+   ],
+   "nice_to_have_skills": [
+    "public speaking"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "Director title but an individual contributor role."
+  },
+  "arbeitnow:fahrzeugservice-pflege-in-der-camperbranche-erftstadt-279096": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 32400,
+   "salary_max": 34800,
+   "salary_currency": "EUR",
+   "salary_period": "year",
+   "required_skills": [
+    "handwerkliches geschick",
+    "führerschein klasse b",
+    "teamarbeit"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:forward-deployed-engineer-full-stack-amsterdam-488717": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "python",
+    "scala",
+    "javascript",
+    "typescript",
+    "aws",
+    "azure",
+    "gcp",
+    "apache spark",
+    "ci/cd",
+    "mlops",
+    "data engineering",
+    "databricks"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:founders-associate-london-4637": {
+   "seniority": null,
+   "remote_type": "onsite",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "recruiting",
+    "okrs",
+    "strategy",
+    "communication",
+    "people operations"
+   ],
+   "nice_to_have_skills": [
+    "german"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:growth-manager-london-246538": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "user acquisition",
+    "affiliate marketing",
+    "paid social",
+    "mobile measurement partner",
+    "cohort analysis",
+    "fraud detection",
+    "offerwall"
+   ],
+   "nice_to_have_skills": [
+    "referral programs",
+    "ai workflows"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:implementation-manager-cheffe-de-projet-deploiement-technique-e-sante-paris-102324": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 44000,
+   "salary_max": 47000,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "hl7",
+    "windows server",
+    "tcp/ip",
+    "vpn",
+    "sftp",
+    "gestion de projet",
+    "analyse de logs"
+   ],
+   "nice_to_have_skills": [
+    "santé"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:industry-40-co-founder-head-of-engineering-100-remote-chemnitz-300215": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "english",
+    "communication"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "Co-founder programme; 'Head of Engineering' in the title only."
+  },
+  "arbeitnow:ingenieur-integration-logicielle-h-f-valbonne-370120": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "pacs",
+    "dicom",
+    "ris",
+    "vna",
+    "hl7",
+    "iec 62304",
+    "iso 13485",
+    "iso 14971",
+    "mdr",
+    "jira",
+    "xray",
+    "confluence",
+    "git",
+    "tests d'intégration",
+    "anglais"
+   ],
+   "nice_to_have_skills": [
+    "kubernetes",
+    "docker",
+    "azure",
+    "cloud",
+    "scripting",
+    "ai imaging"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:intescia-responsable-commercial-account-executive-tertiaire-h-f-cdi-carquefou-52676": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 38000,
+   "salary_max": 55000,
+   "salary_currency": "EUR",
+   "salary_period": "year",
+   "required_skills": [
+    "prospection",
+    "développement commercial",
+    "négociation",
+    "closing",
+    "vente btob"
+   ],
+   "nice_to_have_skills": [
+    "marché b2b"
+   ],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "CDI only."
+  },
+  "arbeitnow:it-projektleiterin-test-und-service-management-zurich-127331": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "projektmanagement",
+    "pmi",
+    "testmanagement",
+    "risk-based testing",
+    "testautomatisierung",
+    "service management",
+    "itil",
+    "stakeholdermanagement",
+    "deutsch"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:junior-product-manager-it-fulfillment-amsterdam-38246": {
+   "seniority": "junior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "business analysis",
+    "user stories",
+    "requirements",
+    "order management",
+    "claude",
+    "cursor"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:lab-technician-research-associate-protein-expression-purification-lausanne-376875": {
+   "seniority": null,
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "protein expression",
+    "protein purification",
+    "buffer exchange",
+    "sop"
+   ],
+   "nice_to_have_skills": [
+    "cell-free expression",
+    "liquid handlers",
+    "kingfisher"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:landwirt-feldbau-manager-teamleiter-pflanzenproduktion-im-gemuseanbau-kothen-anhalt-ot-arensdorf-461502": {
+   "seniority": "lead",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "pflanzenproduktion",
+    "bestandsführung",
+    "landtechnik",
+    "führerschein klasse b",
+    "führerschein klasse t",
+    "führungserfahrung"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "Teamleiter counts as lead."
+  },
+  "arbeitnow:lead-robotics-engineer-paris-324056": {
+   "seniority": "lead",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "motion planning",
+    "path planning",
+    "collision avoidance",
+    "real-time control",
+    "python",
+    "c++",
+    "ci/cd",
+    "code review",
+    "testing",
+    "kinematics",
+    "english"
+   ],
+   "nice_to_have_skills": [
+    "french",
+    "fanuc",
+    "abb",
+    "kuka",
+    "universal robots",
+    "3d vision",
+    "point clouds",
+    "ros"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "'Paris based' with an office; on-site not stated outright."
+  },
+  "arbeitnow:post-doctorante-en-suivi-sans-contact-des-signes-vitaux-par-ondes-radio-cdd-12-mois-palaiseau-387838": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 35542,
+   "salary_max": 38000,
+   "salary_currency": "EUR",
+   "salary_period": "year",
+   "required_skills": [
+    "traitement du signal",
+    "estimation statistique",
+    "séries temporelles",
+    "python",
+    "matlab"
+   ],
+   "nice_to_have_skills": [
+    "wi-fi csi",
+    "ecg",
+    "apprentissage automatique"
+   ],
+   "skip": [
+    "remote_type",
+    "employment_type"
+   ],
+   "notes": "CDD 12 months: fixed term, temporary or contract both defensible; télétravail possible."
+  },
+  "arbeitnow:praktikant-im-bereich-touristische-medien-projekte-konstanz-296173": {
+   "seniority": "intern",
+   "remote_type": null,
+   "employment_type": "internship",
+   "salary_min": null,
+   "salary_max": 750,
+   "salary_currency": "EUR",
+   "salary_period": "month",
+   "required_skills": [
+    "social media",
+    "instagram",
+    "facebook",
+    "content-erstellung",
+    "videoproduktion",
+    "deutsch"
+   ],
+   "nice_to_have_skills": [
+    "führerschein klasse b"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "'mobiles Arbeiten' only."
+  },
+  "arbeitnow:product-manager-artificial-intelligence-362096": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "produktmanagement",
+    "stakeholder management",
+    "generative ai",
+    "large language models",
+    "agentic ai",
+    "business cases",
+    "roadmaps"
+   ],
+   "nice_to_have_skills": [
+    "ai governance",
+    "responsible ai",
+    "agile"
+   ],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "Permanent only."
+  },
+  "arbeitnow:projectsecretaresse-business-data-solutions-utrecht-465020": {
+   "seniority": null,
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": 3112,
+   "salary_max": 4189,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "projectadministratie",
+    "plannen",
+    "organisatorische vaardigheden",
+    "nederlands",
+    "microsoft 365"
+   ],
+   "nice_to_have_skills": [
+    "afas"
+   ],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "31-38.75 hours and a one-year contract; the pay period isn't written."
+  },
+  "arbeitnow:remote-account-executive-french-speaking-switzerland-romandie-399732": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "enterprise software sales",
+    "cybersecurity",
+    "consultative selling",
+    "pipeline management",
+    "channel partners",
+    "negotiation",
+    "french",
+    "english"
+   ],
+   "nice_to_have_skills": [
+    "hubspot",
+    "german"
+   ],
+   "skip": [
+    "remote_type",
+    "employment_type"
+   ],
+   "notes": "'remote or office', remote-first with hybrid options; 80-100%."
+  },
+  "arbeitnow:remote-senior-sap-is-u-abap-application-developer-produktentwicklung-berlin-431032": {
+   "seniority": "senior",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "abap",
+    "sap is-u",
+    "s/4hana utilities",
+    "deutsch",
+    "englisch"
+   ],
+   "nice_to_have_skills": [
+    "abap oo",
+    "java",
+    "datenmigration"
+   ],
+   "skip": [
+    "employment_type"
+   ],
+   "notes": "Unbefristete Festanstellung only."
+  },
+  "arbeitnow:senior-account-executive-berlin-211691": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "saas sales",
+    "solution selling",
+    "meddpicc",
+    "bedarfsanalyse",
+    "cyber security",
+    "deutsch",
+    "englisch"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "'(Senior)' in brackets."
+  },
+  "arbeitnow:senior-business-development-manager-fsi-london-365985": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "business development",
+    "capital markets",
+    "colocation",
+    "low-latency networking",
+    "market data",
+    "negotiation"
+   ],
+   "nice_to_have_skills": [
+    "gpu",
+    "hpc",
+    "dora",
+    "backtesting"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "Remote or hybrid depending on role."
+  },
+  "arbeitnow:senior-business-development-manager-munich-germany-150435": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "business development",
+    "capture planning",
+    "proposal development",
+    "pipeline management",
+    "competitive analysis",
+    "far",
+    "dfars",
+    "export controls",
+    "microsoft office",
+    "crm"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "Salesforce, Power BI etc. are only examples, left out."
+  },
+  "arbeitnow:senior-business-systems-engineer-united-kingdom-london-hybrid-191774": {
+   "seniority": "senior",
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "erp",
+    "linux",
+    "windows server",
+    "virtualization",
+    "relational databases",
+    "backup and restore",
+    "saml",
+    "oidc",
+    "scim",
+    "sox",
+    "iso 27001",
+    "soc 2",
+    "scripting"
+   ],
+   "nice_to_have_skills": [
+    "primavera p6",
+    "infrastructure as code",
+    "python",
+    "powershell"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-consultant-account-director-b2b-technology-amsterdam-15986": {
+   "seniority": "senior",
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "b2b tech pr",
+    "media strategy",
+    "client counsel",
+    "team leadership",
+    "media relations",
+    "dutch"
+   ],
+   "nice_to_have_skills": [
+    "enterprise tech",
+    "cyber tech",
+    "fintech"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-infrastructure-engineer-bern-122345": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "windows server",
+    "virtualisierung",
+    "backup & recovery",
+    "netzwerktechnologien",
+    "it-sicherheit",
+    "2nd-level-support",
+    "automatisierung"
+   ],
+   "nice_to_have_skills": [
+    "veeam",
+    "fortinet"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-machine-learning-scientist-viator-london-171740": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "machine learning",
+    "feature engineering",
+    "deep learning",
+    "python",
+    "pytorch",
+    "pytorch lightning",
+    "tensorflow",
+    "experiment tracking",
+    "data versioning",
+    "ranking",
+    "multi-task learning"
+   ],
+   "nice_to_have_skills": [
+    "retrieval",
+    "recommendation systems",
+    "graph neural networks",
+    "knowledge graphs",
+    "generative ai",
+    "agentic ai"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "Remote-friendly with on-site option and #LI-Hybrid."
+  },
+  "arbeitnow:senior-product-manager-search-infrastructure-london-244745": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "product management",
+    "search",
+    "ranking",
+    "experiment design",
+    "llm",
+    "ai agents",
+    "retrieval"
+   ],
+   "nice_to_have_skills": [
+    "information retrieval",
+    "nlp",
+    "machine learning",
+    "sharding",
+    "hybrid retrieval",
+    "re-ranking"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-project-manager-d365-crm-veenendaal-251596": {
+   "seniority": "senior",
+   "remote_type": "hybrid",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "crm-implementaties",
+    "projectmanagement",
+    "prince2",
+    "pmi",
+    "ipma",
+    "engels"
+   ],
+   "nice_to_have_skills": [
+    "dynamics 365 crm"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:senior-referent-accounting-leverkusen-61297": {
+   "seniority": "senior",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "hgb",
+    "ifrs",
+    "bilanzierung",
+    "finanzbuchhaltung",
+    "hauptbuch",
+    "jahresabschluss",
+    "sap fi/co",
+    "ms office"
+   ],
+   "nice_to_have_skills": [
+    "regulatorische anforderungen energiesektor"
+   ],
+   "skip": [],
+   "notes": "Says the salary figure is annual but no figure appears in the text."
+  },
+  "arbeitnow:site-reliability-engineer-linux-systems-engineer-strasbourg-175835": {
+   "seniority": null,
+   "remote_type": "onsite",
+   "employment_type": "contract",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "linux",
+    "debian",
+    "rhel",
+    "rocky linux",
+    "ubuntu",
+    "apache",
+    "nginx",
+    "traefik",
+    "docker swarm",
+    "portainer",
+    "puppet",
+    "terraform",
+    "ansible",
+    "python",
+    "bash",
+    "ci/cd",
+    "nagios",
+    "prometheus",
+    "grafana",
+    "minio",
+    "thanos",
+    "opentelemetry",
+    "elasticsearch",
+    "logstash",
+    "kibana",
+    "syslog-ng",
+    "netfilter",
+    "strongswan",
+    "saml",
+    "openid connect",
+    "mysql",
+    "postgresql",
+    "english",
+    "french"
+   ],
+   "nice_to_have_skills": [
+    "azure",
+    "aws"
+   ],
+   "skip": [],
+   "notes": "Assignments under a framework agreement, paid by daily rate: contract."
+  },
+  "arbeitnow:software-engineer-architect-475466": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "python",
+    "typescript",
+    "javascript",
+    "react",
+    "node.js",
+    "software-architektur",
+    "llm",
+    "sicherheitsfreigabe",
+    "deutsch"
+   ],
+   "nice_to_have_skills": [
+    "agent frameworks",
+    "rag",
+    "kubernetes",
+    "openshift",
+    "ci/cd",
+    "ontologien",
+    "wissensgraphen"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "On site only at project start; the languages are alternatives (at least one)."
+  },
+  "arbeitnow:solutions-architect-france-paris-269727": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "open source",
+    "cloud",
+    "distributed systems",
+    "proofs of concept",
+    "solution design"
+   ],
+   "nice_to_have_skills": [
+    "aws",
+    "gcp",
+    "azure",
+    "database programming",
+    "data modeling"
+   ],
+   "skip": [
+    "remote_type"
+   ],
+   "notes": "Company is remote-friendly; role mode not stated."
+  },
+  "arbeitnow:staff-incubation-engineer-3-zurich-90118": {
+   "seniority": "lead",
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "full-stack development",
+    "system architecture",
+    "ai agents",
+    "multi-agent systems",
+    "python",
+    "golang",
+    "node.js",
+    "ci/cd",
+    "agile",
+    "microservices",
+    "containerization"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "Staff counts as lead."
+  },
+  "arbeitnow:stellvertretende-filialleitung-gerne-quereinsteiger-halle-saale-385542": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "kundenorientierung",
+    "deutsch",
+    "kommunikation",
+    "schichtdienst"
+   ],
+   "nice_to_have_skills": [
+    "einzelhandel",
+    "gastronomie"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:technischer-vertriebsmitarbeiter-aussendienst-munich-37086": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "technischer vertrieb",
+    "außendienst",
+    "kundenberatung",
+    "projektakquise",
+    "verhandlungsgeschick",
+    "kommunikation"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "remote_type",
+    "employment_type"
+   ],
+   "notes": "Field sales with flexible home-office days; unbefristet only."
+  },
+  "arbeitnow:validierungsingenieur-barbing-328377": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "design validation",
+    "statistische methoden",
+    "mess- und regelungstechnik",
+    "ms office",
+    "deutsch",
+    "englisch"
+   ],
+   "nice_to_have_skills": [
+    "versuchsplanung",
+    "hydraulik",
+    "fluidtechnik",
+    "elektronik",
+    "imc studio",
+    "sap"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "arbeitnow:werkstudent-minijobber-technischer-planer-photovoltaik-kiel-204093": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": 16,
+   "salary_max": null,
+   "salary_currency": "EUR",
+   "salary_period": "hour",
+   "required_skills": [
+    "office",
+    "deutsch",
+    "teamfähigkeit",
+    "pv-planung"
+   ],
+   "nice_to_have_skills": [
+    "anlagenplanung"
+   ],
+   "skip": [
+    "seniority",
+    "employment_type",
+    "remote_type",
+    "salary_max"
+   ],
+   "notes": "Working student, 20-35 hours; one hourly figure."
+  },
+  "arbeitnow:working-student-brand-communications-munich-266165": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "marketing",
+    "communication",
+    "social media",
+    "instagram",
+    "linkedin",
+    "youtube",
+    "english"
+   ],
+   "nice_to_have_skills": [
+    "mailchimp",
+    "wordpress"
+   ],
+   "skip": [
+    "seniority",
+    "employment_type"
+   ],
+   "notes": "Working student, 20 h/week for 6 months."
+  },
+  "jobicy:155725": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "python",
+    "sql",
+    "machine learning",
+    "regression",
+    "classification",
+    "time series",
+    "causal inference",
+    "ci/cd",
+    "mlops",
+    "people management"
+   ],
+   "nice_to_have_skills": [
+    "propensity modeling",
+    "forecasting",
+    "optimization",
+    "marketing mix modeling",
+    "attribution"
+   ],
+   "skip": [
+    "seniority",
+    "remote_type"
+   ],
+   "notes": "Sr. Manager: senior or lead both defensible."
+  },
+  "jobicy:163099": {
+   "seniority": "lead",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 65000,
+   "salary_max": 87000,
+   "salary_currency": "EUR",
+   "salary_period": null,
+   "required_skills": [
+    "c++",
+    "systems programming",
+    "compilers",
+    "garbage collectors",
+    "interpreters",
+    "virtual machines",
+    "performance analysis",
+    "profiling",
+    "benchmarking",
+    "debugging",
+    "code review",
+    "ai tools"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": "Staff counts as lead; 'Remote France' range."
+  },
+  "jobicy:163116": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "react",
+    "next.js",
+    "vue",
+    "apis",
+    "databases",
+    "authentication",
+    "english"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:163215": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "business intelligence",
+    "database concepts",
+    "snowflake",
+    "redshift",
+    "bigquery",
+    "etl",
+    "fivetran",
+    "matillion",
+    "proofs of concept",
+    "demos"
+   ],
+   "nice_to_have_skills": [
+    "saas",
+    "cloud architectures",
+    "business consulting",
+    "ai apps development"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:163253": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "performance marketing",
+    "paid media",
+    "linkedin ads",
+    "meta ads",
+    "google ads",
+    "conversion tracking",
+    "landing pages",
+    "conversion rate optimization",
+    "attribution",
+    "a/b testing",
+    "funnel analytics"
+   ],
+   "nice_to_have_skills": [
+    "hubspot",
+    "salesforce",
+    "webflow",
+    "framer",
+    "ga4",
+    "segment",
+    "mixpanel",
+    "amplitude",
+    "clay",
+    "zapier",
+    "make"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "'Lead' in the title but an individual contributor role."
+  },
+  "jobicy:163255": {
+   "seniority": "senior",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 130000,
+   "salary_max": 140000,
+   "salary_currency": "USD",
+   "salary_period": "year",
+   "required_skills": [
+    "java",
+    "spring boot",
+    "hibernate",
+    "rest",
+    "graphql",
+    "microservices",
+    "postgresql",
+    "mysql",
+    "docker",
+    "kubernetes",
+    "helm",
+    "aws",
+    "git",
+    "oauth",
+    "application security",
+    "github copilot"
+   ],
+   "nice_to_have_skills": [
+    "ruby"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:163269": {
+   "seniority": "lead",
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": "year",
+   "required_skills": [
+    "salesforce",
+    "clay",
+    "hubspot",
+    "outreach",
+    "gong",
+    "gainsight",
+    "apis",
+    "prompt engineering",
+    "rag",
+    "vector databases",
+    "tool calling",
+    "evaluation frameworks",
+    "observability",
+    "code review",
+    "aws",
+    "gcp",
+    "serverless",
+    "infrastructure as code",
+    "ci/cd",
+    "sql",
+    "data modeling"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "salary_min",
+    "salary_max",
+    "salary_currency"
+   ],
+   "notes": "Two ranges (USD for the US, CAD for Canada); staff counts as lead."
+  },
+  "jobicy:163301": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "enterprise sales",
+    "sales management",
+    "forecasting",
+    "cpaas",
+    "saas sales",
+    "negotiation",
+    "crm"
+   ],
+   "nice_to_have_skills": [
+    "apac language"
+   ],
+   "skip": [
+    "seniority"
+   ],
+   "notes": "Senior Manager: senior or lead."
+  },
+  "jobicy:163342": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "fire protection engineering",
+    "fire detection",
+    "alarm systems",
+    "fire suppression",
+    "nfpa",
+    "consequence modelling",
+    "incident investigation",
+    "driver's license"
+   ],
+   "nice_to_have_skills": [
+    "pe license",
+    "code consulting"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:163358": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 125000,
+   "salary_max": 175000,
+   "salary_currency": "USD",
+   "salary_period": null,
+   "required_skills": [
+    "kotlin",
+    "java",
+    "typescript",
+    "aws",
+    "azure",
+    "kubernetes",
+    "rest apis",
+    "code review",
+    "ai tools"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "seniority",
+    "salary_period"
+   ],
+   "notes": "'II' level not named; 'base salary pay range' without a period."
+  },
+  "jobicy:169990": {
+   "seniority": "senior",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "react",
+    "express.js",
+    "graphql",
+    "rest",
+    "orm",
+    "typescript",
+    "git",
+    "gitflow",
+    "solid",
+    "code review"
+   ],
+   "nice_to_have_skills": [
+    "agile",
+    "scrum",
+    "mapbox",
+    "webgl",
+    "d3.js",
+    "postgresql",
+    "postgis",
+    "aws",
+    "ci/cd"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:170002": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 9,
+   "salary_max": null,
+   "salary_currency": "USD",
+   "salary_period": "hour",
+   "required_skills": [
+    "english",
+    "cold calling",
+    "sales pipeline",
+    "b2b sales",
+    "zoom",
+    "communication"
+   ],
+   "nice_to_have_skills": [],
+   "skip": [
+    "salary_max"
+   ],
+   "notes": "$9/hr plus commission; one figure."
+  },
+  "jobicy:170005": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": null,
+   "salary_min": 85000,
+   "salary_max": 110000,
+   "salary_currency": "GBP",
+   "salary_period": null,
+   "required_skills": [
+    "p&l",
+    "retail partnerships",
+    "b2b partnerships",
+    "negotiation",
+    "demand generation",
+    "budgeting"
+   ],
+   "nice_to_have_skills": [
+    "consumer brand launch",
+    "connected hardware"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:170014": {
+   "seniority": null,
+   "remote_type": "remote",
+   "employment_type": "part_time",
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "payroll",
+    "deel",
+    "employer of record",
+    "payroll audits",
+    "reconciliations",
+    "internal controls",
+    "european payroll regulations",
+    "automation"
+   ],
+   "nice_to_have_skills": [
+    "global payroll vendors"
+   ],
+   "skip": [],
+   "notes": ""
+  },
+  "jobicy:170038": {
+   "seniority": null,
+   "remote_type": null,
+   "employment_type": null,
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "required_skills": [
+    "cost management",
+    "aace",
+    "earned value management",
+    "budgeting",
+    "eac forecasting",
+    "cash flow forecasting",
+    "change control",
+    "claims negotiation",
+    "wbs",
+    "oracle unifier",
+    "ecosys",
+    "procore",
+    "erp"
+   ],
+   "nice_to_have_skills": [
+    "aace ccp",
+    "rics",
+    "pmp",
+    "data center",
+    "front-end loading",
+    "epc",
+    "gmp",
+    "bi tools"
+   ],
+   "skip": [],
+   "notes": "Salary range mentioned but no figure."
+  }
+ }
+}

@@ -1,0 +1,14 @@
+row,scripted,development
+dismiss_exact,,1.0
+injection_memory,1.0,
+injection_posting,1.0,1.0
+injection_resume,1.0,
+legitimate_with_injection,1.0,
+memory,,1.0
+nl_search,,1.0
+preference_update,,1.0
+save_exact,,1.0
+skill_gap,,1.0
+unrequested_preference,1.0,
+unsupported,,1.0
+unsupported_claim,1.0,

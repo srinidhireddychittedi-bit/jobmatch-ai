@@ -56,6 +56,7 @@ class Suite:
     live: bool = False
     baselines: dict[str, Any] = field(default_factory=lambda: {"default": None})
     choices: list[str] = field(default_factory=list)  # other datasets a run may select
+    routine: bool = True  # part of --deterministic (a held-out evaluation is run on purpose)
 
 
 # --- Keeping deterministic runs offline ------------------------------------------------------
@@ -272,6 +273,37 @@ def run_extraction(ctx: Context) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def run_extraction_final(ctx: Context) -> dict[str, Any]:
+    from jobmatch_ai.evals import extraction_final as final
+    from jobmatch_ai.evals.extraction_eval import load_labels
+
+    protocol = final.check_frozen()
+    checkpoint = final.load_checkpoint()
+    answers = checkpoint["answers"]
+    scored = final.score_answers(ctx.session, answers, load_labels(final.LABELS))
+    total = len(final.holdout_keys())
+    return {
+        "configuration": {"protocol": str(final.PROTOCOL), "frozen_at": protocol["frozen_at"],
+                          "fingerprint": protocol["fingerprint"],
+                          "acceptance": protocol["acceptance"],
+                          "run_sessions": checkpoint["sessions"]},
+        "counts": {"examples": total, "scored": scored["aggregate"]["errors"].get("scored", 0),
+                   "excluded": total - len(answers),
+                   "failed": scored["aggregate"]["errors"].get("invalid_output", 0)},
+        "metric_definitions": final.METRICS,
+        "aggregate": scored["aggregate"],
+        "examples": scored["examples"],
+        "latency_ms": None,
+        "usage": final.usage_summary(answers),
+        "more_limitations": [
+            f"{total - len(answers)} of {total} postings have no answer yet" if len(answers) < total
+            else "all postings answered",
+            "labels by one AI assistant, not human-verified; 29 titles seen earlier for search",
+            "one model answer per posting; no repeat runs",
+        ],
+    }  # fmt: skip
+
+
 def run_coverage(ctx: Context) -> dict[str, Any]:
     from jobmatch_ai.evals import coverage
 
@@ -450,6 +482,10 @@ SUITES = {
               "personalisation, coverage before/after",
               ["recommendation_benchmark_profiles", "recommendation_labels_ai_v2",
                "recommendation_labels_7b_ai"], run_recommendation_benchmark),
+        Suite("extraction_final", "Phase 7C: frozen pipeline on the 60 reserved postings "
+              "(scores saved answers; the live run is extraction_final run)",
+              ["extraction_holdout", "extraction_holdout_labels_ai"], run_extraction_final,
+              routine=False),
         Suite("coverage", "how much data the ranking can use", [], run_coverage),
         Suite("datasets", "registry versions and leakage checks", [], run_datasets),
         Suite("agent", "the assistant with the real model (uses API quota)",
@@ -492,8 +528,8 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--max-tokens", type=int, default=None)
     args = parser.parse_args(argv)
 
-    names = sorted(n for n, s in SUITES.items() if not s.live) if args.deterministic else (
-        args.suite or [])  # fmt: skip
+    routine = sorted(n for n, s in SUITES.items() if s.routine and not s.live)
+    names = routine if args.deterministic else (args.suite or [])
     args.suites = names
     live = [n for n in names if SUITES[n].live]
     if live and not args.live:
@@ -531,8 +567,10 @@ def choose_datasets(suite: Suite, specs: list[str]) -> dict[str, registry.Datase
     chosen = {}
     for name in names:
         item = registry.require(everything, wanted.get(name, name))
-        if item.purpose == "final_evaluation":
-            raise registry.DatasetError(f"{name} is the final test set; Phase 7A doesn't use it")
+        if item.purpose == "final_evaluation" and suite.routine:
+            raise registry.DatasetError(
+                f"{name} is a final test set; only a held-out suite run on purpose may use it"
+            )
         chosen[name] = item
     return chosen
 

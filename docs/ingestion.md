@@ -506,6 +506,15 @@ snapshot above has the latest.
 - **Truncation:** 96% of descriptions are longer than the 2,000 characters we
   embed, so later sections never affect similarity.
 
+## Frozen for the final test (Phase 7C)
+
+On 2026-12-22 the prompt (`extract-v2`), schema, grounding code, vocabulary (516a4788c756) and
+model settings were frozen in
+[evals/protocols/extraction_final.json](../evals/protocols/extraction_final.json) before the 60
+reserved postings were labelled or extracted. Holdout answers are kept in
+`evals/results/extraction_final_answers.json` and are never written to the extraction cache or
+the jobs table. Changing any frozen part means the reserved set can't be used again.
+
 ## Tests (no network, no real LLM)
 
 - Connectors: fixtures with the real response structure (recorded by

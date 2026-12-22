@@ -41,7 +41,8 @@ def test_bad_arguments_are_refused(
 def test_deterministic_means_every_suite_without_a_model() -> None:
     args = run.parse(["--deterministic"])
     assert "agent" not in args.suites
-    assert set(args.suites) == {n for n, s in run.SUITES.items() if not s.live}
+    assert set(args.suites) == {n for n, s in run.SUITES.items() if s.routine and not s.live}
+    assert "extraction_final" not in args.suites  # a held-out evaluation is run on purpose
 
 
 def test_a_dry_run_shows_the_plan_and_touches_nothing(capsys: pytest.CaptureFixture[str]) -> None:

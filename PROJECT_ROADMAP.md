@@ -18,8 +18,8 @@ Each phase starts only after it is approved.
 | 6B | Feedback, admin statistics, limits, friendly errors | Done: tested locally; password reset and email check wait for approval of an email service |
 | 6C | Reliability audit, agent and extraction hardening | Done: guard, grounding, search-filter and eval-check defects fixed with regression tests; injection tests with an obeying model. Scripted tests only: repeated live runs are in 7C |
 | 7A | One evaluation command, human labelling, versioned datasets | Done: runner, registry, snapshots, metrics, comparisons, blind annotation. No human labels yet |
-| 7B | Larger search and recommendation benchmarks | Next. Protocol written |
-| 7C | Larger extraction and agent evaluations | Blocked by the API quota and human labels |
+| 7B | Larger search and recommendation benchmarks | Done: 80 queries, 25 candidates, AI labels |
+| 7C | Larger extraction and agent evaluations | Infrastructure, frozen protocol, blind AI labels and 42 scenarios done; scripted and development runs pass. Confirmatory runs wait for the code-freeze commit and quota |
 | 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
 | 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
 | 8B | Cloud deployment, dashboard, real-user feedback | Blocked until a deployment is approved |
@@ -316,6 +316,8 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** 5, 6C, 7A, API quota. **Blocked:** 100 requests a day don't cover this.
 - **Prepared:** [60 reserved postings](docs/ingestion.md#reserved-for-the-final-test). The pilot can't serve as
   the final test, because rules were changed after looking at it.
+- **Status (2026-12-22):** frozen, AI-labelled blind (no human labels), benchmark harness and
+  scenarios registered; confirmatory runs pending. See [the report](docs/experiments/phase-7c-report.md).
 - **Accepted when:** rules, prompt and vocabulary are frozen before the reserved postings are extracted, and a
   human has labelled them without seeing the model's answer; the judge's agreement with human labels is reported next to its scores;
   each field has enough labelled values to give an interval.

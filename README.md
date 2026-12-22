@@ -21,7 +21,9 @@ pretrained models only; nothing has been trained. It runs locally and is not pro
 | 6B | Feedback, admin statistics, rate limits, error format, security headers | Done. Tested locally; not load-tested or security-reviewed |
 | 6C | Reliability audit: agent guard, grounding and eval-check fixes, injection tests, coverage snapshot | Done. Scripted tests only; the live agent check was not rerun |
 | 7A | Evaluation infrastructure: one command, dataset registry, corpus snapshots, common metrics, blind annotation | Done. No human labels yet; the recommendation suite needs 3 new judgements before it can score again |
-| 7B–7D | Benchmarks, extraction and agent evaluations, CI | Planned (protocols in [docs/evals.md](docs/evals.md#phase-7-protocols)) |
+| 7B | Search and recommendation benchmarks | Done. AI labels, not human-reviewed |
+| 7C | Extraction and agent evaluation | Harness, frozen protocol and labels done; confirmatory runs pending ([report](docs/experiments/phase-7c-report.md)) |
+| 7D | Regression checks, CI | Planned |
 | 8 | CI/CD, deployment, monitoring | Planned |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
 

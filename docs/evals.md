@@ -345,6 +345,31 @@ reason before the run they affect.
 6. **Provider failures:** a simulated outage after a write, as in `provider_failure`; the
    confirmation must come from the database.
 
+#### 7C as implemented (2026-12-22)
+
+Deviations from the plan above, stated before any final run:
+
+- The holdout labels are by an AI assistant, written blind after the freeze, not by a person
+  (no human labels exist). The `extraction` and `skills` pages can still produce a human set
+  for an agreement figure.
+- No independent judge model: deterministic checks decide pass/fail (see
+  [the report](experiments/phase-7c-report.md)).
+
+Commands:
+
+```
+uv run python -m jobmatch_ai.evals.extraction_final freeze|check|sheet|status
+uv run python -m jobmatch_ai.evals.extraction_final run --max-requests 70 --reserve 10
+uv run python -m jobmatch_ai.evals.run --suite extraction_final   # scores saved answers
+uv run python -m jobmatch_ai.evals.agent_bench prepare|scripted|status|report
+uv run python -m jobmatch_ai.evals.agent_bench run --split final --repeats 3 --max-requests 80
+uv run python -m jobmatch_ai.evals.charts_7c [--extraction RESULT.json]
+```
+
+`extraction_final` is the only suite allowed to read a `final_evaluation` dataset, and it is
+left out of `--deterministic`, so a routine run never touches the held-out set. Results and
+status: [docs/experiments/phase-7c-report.md](experiments/phase-7c-report.md).
+
 ### 7D: regression checks and CI
 
 1. **CI:** run `evals.run --deterministic` against the test database with a fake embedder and

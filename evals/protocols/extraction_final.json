@@ -1,0 +1,68 @@
+{
+ "frozen_at": "2026-12-22T11:00:42+00:00",
+ "commit": "8839943-dirty",
+ "working_tree_clean": false,
+ "fingerprint": {
+  "prompt_version": "extract-v2",
+  "system_prompt_sha": "c249887c45d3d7af",
+  "schema_sha": "1d854588e355c176",
+  "max_description_chars": 10000,
+  "model": "openai/gpt-oss-20b",
+  "reasoning_effort": "low",
+  "vocabulary_version": "516a4788c756",
+  "source_sha": {
+   "ingest/extraction.py": "d81d7587a838d317",
+   "ingest/skills.py": "63d39115a6928cc2",
+   "ingest/skills_vocabulary.json": "516a4788c756b7b4",
+   "llm/structured.py": "31e1410372e79efc",
+   "llm/groq_client.py": "e167dffaf6ddb89c"
+  },
+  "holdout_sha": "6591aa62dd5b03f9"
+ },
+ "stages": [
+  "A: model answer",
+  "B: after grounding",
+  "C: after vocabulary"
+ ],
+ "metric_definitions": {
+  "validity": "answers that parsed against the schema (first try or after the one retry) over postings sent; provider errors are counted apart",
+  "skills A/B": "exact match of skill names after lower-casing and punctuation removal, answer versus label, with no vocabulary",
+  "skills C": "vocabulary skills linked from the answer versus vocabulary skills linked from the label (what production stores); label skills outside the vocabulary are reported as vocabulary misses, not model misses",
+  "precision / recall / f1": "micro-averaged over all postings; None when the denominator is 0; required and preferred skills are also scored alone",
+  "field accuracy": "right / judged (a field in the label's skip list is not judged)",
+  "invented": "a value given although the label says the posting doesn't state one (unsupported attribute)",
+  "wrong": "a value given where the posting states a different one (incorrect attribute)",
+  "missed": "no value although the posting states one",
+  "unknown handling": "postings whose label is null for a field and the answer is also null"
+ },
+ "acceptance": {
+  "validity_rate": {
+   "min": 0.95
+  },
+  "skills_C_precision": {
+   "min": 0.8
+  },
+  "skills_C_recall": {
+   "min": 0.6
+  },
+  "seniority_accuracy": {
+   "min": 0.75
+  },
+  "remote_type_accuracy": {
+   "min": 0.8
+  },
+  "employment_type_accuracy": {
+   "min": 0.8
+  },
+  "invented_rate_after_grounding": {
+   "max": 0.05
+  }
+ },
+ "rules": [
+  "each posting is sent once; only provider errors (no answer) are retried",
+  "labels are written from the posting text before any model answer exists",
+  "no prompt, rule, vocabulary or threshold change after seeing results; a bug fix produces a separate, labelled re-run and the first result is kept",
+  "answers are not written to the extraction cache or the jobs table"
+ ],
+ "known_exposure": "29 of the 60 postings were graded for search from their titles in Phase 4A; their extraction fields were never looked at"
+}

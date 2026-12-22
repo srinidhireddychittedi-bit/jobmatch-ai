@@ -262,6 +262,17 @@ more defects. Each was reproduced in a failing test before it was fixed
 The live check was not rerun after these fixes: that is part of the repeated live evaluation in
 Phase 7C. The fixes are shown by scripted tests only.
 
+### Phase 7C benchmark
+
+[evals/agent_bench.py](../src/jobmatch_ai/evals/agent_bench.py) runs the 42 registered
+scenarios of [agent_bench_scenarios.json](../evals/data/agent_bench_scenarios.json) in an
+isolated database copy (`jobmatch_agent_eval`). Each run uses a new fictional user, and the
+scenarios target six synthetic postings, so expected job ids are exact. Each run is checked
+against the database before and after, the trace (tools, exact job, refused writes) and the
+reply (phrases that must not appear). Scripted scenarios replace the model with a script that
+obeys an injection, to test the guard alone. Status and numbers:
+[phase-7c-report.md](experiments/phase-7c-report.md).
+
 ### Prompt injection, deterministic tests
 
 [tests/test_agent_injection.py](../tests/test_agent_injection.py) uses a fake model that *obeys*

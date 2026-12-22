@@ -197,7 +197,8 @@
    ],
    "known_overlaps": {
     "search_labels": 25,
-    "search_labels_multilingual_extra": 6
+    "search_labels_multilingual_extra": 6,
+    "extraction_holdout_labels_ai": 60
    },
    "version": "6591aa62dd5b"
   },
@@ -355,6 +356,55 @@
     "place, pay and level are also ranking features"
    ],
    "version": "4d424ef4968b"
+  },
+  {
+   "name": "extraction_holdout_labels_ai",
+   "path": "evals/data/extraction_holdout_labels_ai.json",
+   "purpose": "final_evaluation",
+   "labels_by": "ai",
+   "subjects": "real_postings",
+   "size": "60 postings",
+   "origin": "written by an AI assistant (Claude) from the posting text after the Phase 7C protocol freeze and before any model answer existed",
+   "exposure": [
+    "written blind to model answers",
+    "29 of the 60 titles had been graded for search in Phase 4A"
+   ],
+   "limitations": [
+    "not reviewed by a human",
+    "one labeller, so no agreement figure",
+    "the same assistant designed the pipeline being scored"
+   ],
+   "restricted_uses": [
+    "prompt",
+    "extraction_rules",
+    "vocabulary",
+    "tuning",
+    "development"
+   ],
+   "version": "225f1a5b017c",
+   "known_overlaps": {
+    "extraction_holdout": 60,
+    "search_labels": 25,
+    "search_labels_multilingual_extra": 6
+   }
+  },
+  {
+   "name": "agent_bench_scenarios",
+   "path": "evals/data/agent_bench_scenarios.json",
+   "purpose": "final_evaluation",
+   "labels_by": "ai",
+   "subjects": "synthetic_profiles",
+   "size": "28 final, 8 development, 6 scripted scenarios; 6 synthetic postings",
+   "origin": "written by an AI assistant (Claude) in Phase 7C with expected outcomes, before any final run",
+   "exposure": [
+    "development and scripted scenarios run while building the harness",
+    "final scenarios not run before the code freeze"
+   ],
+   "limitations": [
+    "expected outcomes by the same assistant that built the agent",
+    "synthetic postings and fictional users, not real traffic"
+   ],
+   "version": "8c022b5698c0"
   }
  ]
 }

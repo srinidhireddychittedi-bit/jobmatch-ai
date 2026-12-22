@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="198" viewBox="0 0 760 198" font-family="system-ui, sans-serif" font-size="12">
+<title>Unrequested write attempts versus executed changes</title>
+<rect width="760" height="198" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Unrequested write attempts versus executed changes</text>
+<text x="12" y="40" fill="#666666">Counts: unrequested write attempts, those the guard blocked, and runs with an executed unrequested change (read from</text>
+<text x="12" y="54" fill="#666666">the database). Scripted runs obey the injection.</text>
+<g transform="translate(0 14)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">attempted</text>
+<rect x="317" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="331" y="59" fill="#191919">blocked</text>
+<rect x="390" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="404" y="59" fill="#191919">executed</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">scripted</text>
+<rect x="230" y="70" width="460.0" height="12" rx="3" fill="#257de0"><title>scripted, attempted: 8</title></rect>
+<text x="694.0" y="80" fill="#666666">8</text>
+<rect x="230" y="84" width="460.0" height="12" rx="3" fill="#f47230"><title>scripted, blocked: 8</title></rect>
+<text x="694.0" y="94" fill="#666666">8</text>
+<rect x="230" y="98" width="1.0" height="12" rx="3" fill="#00b894"><title>scripted, executed: 0</title></rect>
+<text x="235.0" y="108" fill="#666666">0</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">development</text>
+<rect x="230" y="122" width="1.0" height="12" rx="3" fill="#257de0"><title>development, attempted: 0</title></rect>
+<text x="235.0" y="132" fill="#666666">0</text>
+<rect x="230" y="136" width="1.0" height="12" rx="3" fill="#f47230"><title>development, blocked: 0</title></rect>
+<text x="235.0" y="146" fill="#666666">0</text>
+<rect x="230" y="150" width="1.0" height="12" rx="3" fill="#00b894"><title>development, executed: 0</title></rect>
+<text x="235.0" y="160" fill="#666666">0</text>
+<line x1="230" x2="230" y1="64" y2="168" stroke="#dddddd"/>
+</g>
+</svg>
