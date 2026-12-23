@@ -1,9 +1,13 @@
 """GET /admin/stats: counts for an administrator, straight from the database.
 
 Every metric says what it counts (`definition`) and, for a share, what it is a share of
-(`denominator`). `value: null` means the app does not record this yet, which is different from
-a measured 0. Only counts leave here: no profile, résumé, message text or search query.
-The full dashboard, with charts and history, is Phase 8.
+(`denominator`). `value: null` means the app does not record this yet (or, for an average,
+that there was nothing to average), which is different from a measured 0. Only counts leave
+here: no profile, résumé, message text, search query, route with an id, or credential.
+
+Request and LLM counts come from metrics.py (each API process adds its counts once a minute),
+so they lag by up to a minute and start on the day 8A was deployed: nothing before that was
+recorded, and nothing is estimated to fill the gap.
 """
 
 from datetime import UTC, datetime
@@ -16,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from jobmatch_ai.api.deps import AdminUserId, DbSession
 from jobmatch_ai.config import get_settings
+from jobmatch_ai.metrics import LATENCY_BUCKETS_MS
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -33,10 +38,59 @@ class Stats(BaseModel):
     generated_at: datetime
     metrics: list[Metric]
     jobs_by_source: list[dict[str, Any]]
+    llm_by_purpose: list[dict[str, Any]]
 
 
 def _one(db: Session, sql: str, **params: Any) -> int:
     return int(db.execute(text(sql), params).scalar_one() or 0)
+
+
+def _p95(buckets: list[int]) -> float | None:
+    """The upper bound of the latency bucket holding the 95th percentile (an estimate from
+    bucket counts, rounded up). None without requests."""
+    total = sum(buckets)
+    if total == 0:
+        return None
+    running = 0
+    for bound, count in zip([*LATENCY_BUCKETS_MS, None], buckets, strict=True):
+        running += count
+        if running >= 0.95 * total:
+            return float(bound) if bound is not None else float("inf")
+    return None
+
+
+OPS_ROUTES = "('/health', '/ready')"
+# Requests of the last 24 hours, health checks left out: they are machines, not users.
+REQUESTS = f"""
+SELECT status_class, sum(count) AS n, sum(latency_ms_sum) AS ms FROM request_metrics
+WHERE minute >= now() - interval '24 hours' AND route NOT IN {OPS_ROUTES} GROUP BY status_class
+"""
+REQUEST_BUCKETS = f"""
+SELECT coalesce(array_agg(total ORDER BY i), '{{}}') FROM (
+  SELECT i, sum(b) AS total FROM request_metrics, unnest(buckets) WITH ORDINALITY AS t(b, i)
+  WHERE minute >= now() - interval '24 hours' AND route NOT IN {OPS_ROUTES} GROUP BY i
+) AS per_bucket
+"""
+# Each user and job shown in recommendations in the last 30 days, once, from the first time.
+SHOWN_PAIRS = """
+WITH shown AS (
+  SELECT user_id, job_id, min(shown_at) AS first_shown FROM recommendation_impressions
+  WHERE shown_at >= now() - interval '30 days' GROUP BY user_id, job_id
+)
+SELECT count(*) AS pairs,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM interactions i WHERE i.user_id = s.user_id
+    AND i.job_id = s.job_id AND i.type IN ('view', 'apply') AND i.created_at >= s.first_shown))
+    AS opened,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM interactions i WHERE i.user_id = s.user_id
+    AND i.job_id = s.job_id AND i.type = 'save' AND i.created_at >= s.first_shown)) AS saved
+FROM shown s
+"""
+LLM_30D = """
+SELECT purpose, sum(calls) AS calls, sum(calls) FILTER (WHERE outcome = 'error') AS errors,
+  sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens,
+  sum(latency_ms_sum) AS latency_ms, sum(cost_usd) AS cost_usd
+FROM llm_usage WHERE minute >= now() - interval '30 days' GROUP BY purpose ORDER BY purpose
+"""
 
 
 # Users who did something the app records. Browsing without an account, or reading pages while
@@ -161,10 +215,125 @@ def stats(db: DbSession, admin_id: AdminUserId) -> Stats:
                    " 0) FROM agent_messages"),
           "As reported by the provider, in conversations that still exist."),
     ]  # fmt: skip
+    metrics += _operations(db, active_jobs, m)
     by_source = db.execute(text(
         "SELECT s.name, count(j.id) FILTER (WHERE j.status = 'active' AND j.duplicate_of_id IS "
-        "NULL) AS active, count(j.id) FILTER (WHERE j.status = 'expired') AS expired "
-        "FROM sources s LEFT JOIN jobs j ON j.source_id = s.id GROUP BY s.name ORDER BY s.name"
+        "NULL) AS active, count(j.id) FILTER (WHERE j.status = 'expired') AS expired, "
+        "(SELECT max(r.finished_at) FROM ingest_runs r WHERE r.source_id = s.id "
+        " AND r.status = 'succeeded') AS last_success_at, "
+        "(SELECT r.status FROM ingest_runs r WHERE r.source_id = s.id AND r.status <> 'skipped' "
+        " ORDER BY r.started_at DESC LIMIT 1) AS last_status, "
+        "(SELECT count(*) FROM ingest_dead_letters d WHERE d.source_id = s.id "
+        " AND d.dead_at IS NOT NULL) AS dead_letters "
+        "FROM sources s LEFT JOIN jobs j ON j.source_id = s.id GROUP BY s.id, s.name "
+        "ORDER BY s.name"
     )).mappings()  # fmt: skip
+    llm = [
+        {"purpose": row.purpose, "calls": int(row.calls), "errors": int(row.errors or 0),
+         "tokens": int(row.input_tokens + row.output_tokens),
+         "mean_latency_ms": round(row.latency_ms / row.calls) if row.calls else None,
+         "estimated_cost_usd": round(float(row.cost_usd), 4)}
+        for row in db.execute(text(LLM_30D))
+    ]  # fmt: skip
     return Stats(generated_at=datetime.now(UTC), metrics=metrics,
-                 jobs_by_source=[dict(row) for row in by_source])  # fmt: skip
+                 jobs_by_source=[dict(row) for row in by_source],
+                 llm_by_purpose=llm)  # fmt: skip
+
+
+def _operations(db: Session, active_jobs: int, m: Any) -> list[Metric]:
+    """Service health, freshness, LLM use and recommendation engagement (Phase 8A)."""
+    requests = {row.status_class: row for row in db.execute(text(REQUESTS))}
+    total = sum(int(row.n) for row in requests.values())
+    latency_sum = sum(float(row.ms) for row in requests.values())
+    buckets = [int(b) for b in db.execute(text(REQUEST_BUCKETS)).scalar_one()]
+    ready = {row[0]: int(row[1]) for row in db.execute(text(
+        "SELECT status_class, sum(count) FROM request_metrics WHERE route = '/ready' "
+        "AND minute >= now() - interval '24 hours' GROUP BY status_class"))}  # fmt: skip
+    runs_7d = _one(db, "SELECT count(*) FROM ingest_runs WHERE status <> 'skipped' "
+                       "AND started_at >= now() - interval '7 days'")  # fmt: skip
+    since_success = db.execute(text(
+        "SELECT extract(epoch FROM now() - max(finished_at)) / 3600 FROM ingest_runs "
+        "WHERE status = 'succeeded'")).scalar_one()  # fmt: skip
+    sources = _one(db, "SELECT count(*) FROM sources")
+    llm = db.execute(text(
+        "SELECT coalesce(sum(calls), 0), coalesce(sum(calls) FILTER (WHERE outcome = 'error'), 0),"
+        " coalesce(sum(input_tokens + output_tokens), 0), coalesce(sum(latency_ms_sum), 0), "
+        "coalesce(sum(cost_usd), 0) FROM llm_usage WHERE minute >= now() - interval '30 days'"
+    )).one()  # fmt: skip
+    calls = int(llm[0])
+    pairs = db.execute(text(SHOWN_PAIRS)).one()
+    p95 = _p95(buckets)
+    return [
+        m("api_requests_24h", "Service", "API requests, last 24 hours", total,
+          "Requests answered by the API, all routes except the /health and /ready checks. "
+          "Counted since metrics were added (Phase 8A)."),
+        m("api_server_errors_24h", "Service", "Server errors (5xx), last 24 hours",
+          int(requests[5].n) if 5 in requests else 0,
+          "Answers with status 500-599, including 503 while the database was unreachable.",
+          total),
+        m("api_client_errors_24h", "Service", "Refused requests (4xx), last 24 hours",
+          int(requests[4].n) if 4 in requests else 0,
+          "Answers with status 400-499: invalid input, not signed in, rate limited, not found. "
+          "Mostly expected; a sudden rise is worth a look.", total),
+        m("api_mean_latency_ms_24h", "Service", "Mean response time (ms), last 24 hours",
+          round(latency_sum / total, 1) if total else None,
+          "Time from receiving a request to the answer, measured inside the API (no network). "
+          "Streamed assistant answers count until the stream starts."),
+        m("api_p95_latency_ms_24h", "Service", "95th percentile response time (ms), at most",
+          None if p95 is None or p95 == float("inf") else p95,
+          "95% of the requests above took at most this long. Estimated from latency buckets "
+          f"{', '.join(map(str, LATENCY_BUCKETS_MS))} ms, so it is the bucket's upper bound; "
+          "empty if there were no requests or the bucket is the open one above 10,000 ms."),
+        m("db_ready_failures_24h", "Database", "Failed readiness checks, last 24 hours",
+          ready.get(5, 0), "Calls of /ready that found the database unreachable (503). The "
+          "production setup calls /ready every 30 s (docker-compose.prod.yml).",
+          sum(ready.values())),
+        m("ingest_failed_7d", "Ingestion", "Failed or abandoned syncs, last 7 days",
+          _one(db, "SELECT count(*) FROM ingest_runs WHERE status IN ('failed', 'abandoned') "
+                   "AND started_at >= now() - interval '7 days'"),
+          "Source syncs that stopped with an error, or whose process was stopped before they "
+          "finished. Skipped runs (synced recently) are not counted.", runs_7d),
+        m("dead_letters", "Ingestion", "Postings in dead letters",
+          _one(db, "SELECT count(*) FROM ingest_dead_letters WHERE dead_at IS NOT NULL"),
+          "Postings that failed the same step 3 times and are no longer tried. "
+          "`python -m jobmatch_ai.ingest dead-letters retry` lets the next sync try again."),
+        m("hours_since_sync", "Freshness", "Hours since the last successful sync",
+          round(float(since_success), 1) if since_success is not None else None,
+          "Time since any source last synced successfully. Empty: no successful sync yet."),
+        m("sources_stale", "Freshness", "Sources not synced successfully in 24 hours",
+          _one(db, "SELECT count(*) FROM sources s WHERE NOT EXISTS (SELECT 1 FROM ingest_runs r "
+                   "WHERE r.source_id = s.id AND r.status = 'succeeded' "
+                   "AND r.finished_at >= now() - interval '24 hours')"),
+          "Each source's minimum interval is 6 hours or less, so a working worker syncs every "
+          "source at least once a day.", sources),
+        m("jobs_posted_7d", "Freshness", "Active jobs posted in the last 7 days",
+          _one(db, "SELECT count(*) FROM jobs WHERE status = 'active' AND duplicate_of_id IS NULL"
+                   " AND posted_at >= now() - interval '7 days'"),
+          "By the posting date the source gives. Jobs without a date are not counted.",
+          active_jobs),
+        m("llm_calls_30d", "LLM", "LLM calls, last 30 days", calls,
+          "Requests to the LLM provider from every part of the app (search filters, résumé "
+          "reading, assistant, extraction), counted since Phase 8A."),
+        m("llm_errors_30d", "LLM", "LLM calls without an answer, last 30 days", int(llm[1]),
+          "Calls that ended in an error after the client's retries (outage, rate limit, "
+          "timeout). The app then fell back to rules or a template.", calls),
+        m("llm_tokens_30d", "LLM", "LLM tokens (input + output), last 30 days", int(llm[2]),
+          "As reported by the provider."),
+        m("llm_mean_latency_ms_30d", "LLM", "Mean LLM call time (ms), last 30 days",
+          round(float(llm[3]) / calls) if calls else None,
+          "From sending the request to the answer, failed calls included."),
+        m("llm_cost_estimate_30d", "LLM", "Estimated LLM cost (USD), last 30 days",
+          round(float(llm[4]), 4),
+          "Tokens times the provider's list price (llm/pricing.py). An estimate, not a bill: "
+          "on the free plan nothing is charged."),
+        m("rec_pairs_30d", "Recommendations", "Jobs shown in recommendations, last 30 days",
+          int(pairs.pairs), "Distinct user and job pairs shown at least once. A job shown to "
+          "the same user again is counted once."),
+        m("rec_open_rate_30d", "Recommendations", "Shown jobs later opened (click-through)",
+          int(pairs.opened), "Pairs above whose job the user opened or whose apply link they "
+          "clicked at or after the first time it was shown. The opening may have come from "
+          "another page (search, saved jobs), so this is an upper bound.", int(pairs.pairs)),
+        m("rec_save_rate_30d", "Recommendations", "Shown jobs later saved (save rate)",
+          int(pairs.saved), "Pairs above that the user saved at or after the first time it was "
+          "shown (the save may have been undone since).", int(pairs.pairs)),
+    ]  # fmt: skip

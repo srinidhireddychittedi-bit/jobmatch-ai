@@ -1,6 +1,6 @@
 # Project roadmap
 
-Status on 2026-12-21. Phases 0 to 7 rebuild and extend the earlier
+Status on 2026-12-23. Phases 0 to 7 rebuild and extend the earlier
 [jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch) project; phases 8 and 9 are new.
 Each phase starts only after it is approved.
 
@@ -21,7 +21,7 @@ Each phase starts only after it is approved.
 | 7B | Larger search and recommendation benchmarks | Done: 80 queries, 25 candidates, AI labels |
 | 7C | Larger extraction and agent evaluations | Infrastructure, frozen protocol, blind AI labels and 42 scenarios done; scripted and development runs pass. Confirmatory runs wait for the code-freeze commit and quota |
 | 7D | Regression tests, CI, design comparisons | Built and checked locally (2026-12-23): CI workflow, quality gate, targeted fault tests, [design comparisons](docs/design-comparisons.md). Not yet run on GitHub; waits in a separate worktree until 7C is done |
-| 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
+| 8A | Production infrastructure, scheduled worker, monitoring, privacy | Built and checked locally (2026-12-23), uncommitted in the 7D worktree: images, production Compose, worker with lock/checkpoints/dead letters, metrics, export and deletion, retention, restore rehearsal. Not deployed; worker kill test simulated only |
 | 8B | Cloud deployment, dashboard, real-user feedback | Blocked until a deployment is approved |
 | 9A | Supervised learning-to-rank | Blocked by missing labels |
 | 9B | Documentation, portfolio, interview material | Pending |
@@ -341,6 +341,23 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** 6B, 7D.
 - **Accepted when:** the whole system starts locally from the images; killing the worker halfway
   loses nothing; a restore has been tried; deleting an account removes all of its rows (tested).
+- **Done (2026-12-23, local only):** multi-stage non-root images for the API (also worker and
+  migrations) and the web app; `docker-compose.prod.yml` with Caddy as the only open port,
+  secrets as files, an internal database network, separate owner and app database roles, health
+  checks, restart policies and graceful stop ([deploy.md](docs/deploy.md)). Worker: advisory
+  lock against overlap, stage checkpoints, abandoned-run recovery, backoff with jitter,
+  long `Retry-After` deferred, dead letters with a retry command ([operations.md](docs/operations.md)).
+  Metrics for requests, readiness, ingestion, freshness, LLM use and cost estimate, and
+  recommendation engagement, each with its denominator on the admin page. Data export, account
+  deletion with password and confirmation, configurable retention ([privacy.md](docs/privacy.md)).
+  Backup and restore scripts with a verified rehearsal on synthetic data
+  ([backup-restore.md](docs/backup-restore.md)). Security self-review with open risks
+  ([security.md](docs/security.md#phase-8a-security-review)). CI gains a `containers` job
+  (images, Compose, smoke test, restore rehearsal); not yet run on GitHub.
+- **Acceptance status:** starts from the images ✅ (smoke test 15/15); restore tried ✅; account
+  deletion removes all rows ✅ (tested); killing the worker halfway ◐: simulated in tests (a crash
+  after storing, a dropped lock connection), not by killing a container during a real sync.
+- **Open:** HTTPS, alerting, off-site backups and image scanning (8B or approval); a load test.
 
 ### 8B. Deployment
 

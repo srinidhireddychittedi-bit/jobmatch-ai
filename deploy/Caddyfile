@@ -1,0 +1,27 @@
+# The only container reachable from outside (docker-compose.prod.yml). It forwards everything
+# to the web app, which forwards /api/* to the API.
+#
+# X-Forwarded-For: Caddy ignores the value a client sends and sets the address it really saw
+# (no trusted_proxies configured here), so the API can believe the header from this network.
+# Docs: https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#headers
+{
+	# No admin API: nothing may reconfigure the proxy at run time.
+	admin off
+	# 8A runs on a local port over plain HTTP. 8B replaces ":8080" with the real domain and
+	# Caddy then gets and renews certificates itself (and /data must be a volume).
+	auto_https off
+}
+
+:8080 {
+	request_body {
+		# The largest request is a 5 MB résumé; the API checks again.
+		max_size 6MB
+	}
+	reverse_proxy web:3000
+	header -Server
+	# Access log as JSON. Caddy redacts Cookie and Authorization headers by default.
+	log {
+		output stdout
+		format json
+	}
+}

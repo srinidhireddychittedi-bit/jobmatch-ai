@@ -1,0 +1,9 @@
+# Only what the image needs is sent to the builder: never .env, secrets, evaluation data,
+# backups or the virtual environment.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!src/
+src/**/__pycache__

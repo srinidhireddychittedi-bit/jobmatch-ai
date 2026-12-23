@@ -21,6 +21,7 @@ from jobmatch_ai.config import Settings
 from jobmatch_ai.db.models import Job, JobEmbedding, QueryLog, Source
 from jobmatch_ai.db.session import get_session
 from jobmatch_ai.llm.groq_client import GroqClient
+from jobmatch_ai.llm.metered import MeteredClient
 from jobmatch_ai.search.filters import SearchFilters, filter_conditions
 from jobmatch_ai.search.retrieval import fulltext_ids, vector_ids
 from jobmatch_ai.search.service import SearchRequest, SearchServices, search
@@ -329,5 +330,6 @@ def test_search_llm_gives_up_quickly(monkeypatch: pytest.MonkeyPatch) -> None:
     llm = get_search_services().llm
     get_search_services.cache_clear()
 
-    assert isinstance(llm, GroqClient)
-    assert (llm._client.timeout, llm._client.max_retries) == (5.0, 0)
+    assert isinstance(llm, MeteredClient) and llm.purpose == "query_parsing"
+    assert isinstance(llm.inner, GroqClient)
+    assert (llm.inner._client.timeout, llm.inner._client.max_retries) == (5.0, 0)

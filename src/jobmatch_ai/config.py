@@ -5,8 +5,15 @@ Docs: https://docs.pydantic.dev/latest/concepts/pydantic_settings/
 Every setting has the prefix JOBMATCH_, e.g. JOBMATCH_LOG_LEVEL=DEBUG.
 Real environment variables win over values in .env, so production never
 depends on a file that might be left lying around.
+
+Secrets can also come from files: with JOBMATCH_SECRETS_DIR=/run/secrets, the file
+/run/secrets/jobmatch_jwt_secret holds JOBMATCH_JWT_SECRET (Docker Compose secrets mount them
+there). A file isn't shown by `docker inspect` or inherited by child processes, as an
+environment variable would be. Order: environment variable, then .env, then the secret file.
 """
 
+import ipaddress
+import os
 from functools import lru_cache
 from typing import Literal, Self
 
@@ -101,7 +108,16 @@ class Settings(BaseSettings):
     # Addresses of proxies whose X-Forwarded-For header we believe (docs/security.md). Empty:
     # the client's address is the connection's. Never list a proxy that passes on what
     # browsers send, such as Next.js on its own.
+    # An entry is an address or a network ("172.30.0.0/24"), for proxies with changing
+    # addresses inside a private container network (docker-compose.prod.yml).
     trusted_proxies: list[str] = []
+
+    @field_validator("trusted_proxies")
+    @classmethod
+    def valid_networks(cls, value: list[str]) -> list[str]:
+        for entry in value:
+            ipaddress.ip_network(entry, strict=False)  # ValueError names the bad entry
+        return value
 
     # --- Limits (docs/security.md) ---------------------------------------------------
     rate_limits_enabled: bool = True
@@ -133,6 +149,20 @@ class Settings(BaseSettings):
     # Jobs without an explicit expiry are expired this many days after posting.
     job_max_age_days: int = 60
 
+    # --- Operations (metrics.py, maintenance.py; docs/operations.md, docs/privacy.md) -------
+    # How often each API process adds its request and LLM counts to the database. 0: never
+    # (the counts stay in memory; for tests).
+    metrics_flush_seconds: float = Field(default=60.0, ge=0, le=3600)
+    # Retention, in days. 0 keeps the data forever. Applied by `python -m
+    # jobmatch_ai.maintenance cleanup` (the worker runs it after each sync with --cleanup).
+    retention_query_log_days: int = Field(default=90, ge=0)
+    retention_conversation_days: int = Field(default=180, ge=0)
+    retention_impression_days: int = Field(default=180, ge=0)
+    retention_metrics_days: int = Field(default=90, ge=0)
+    retention_ingest_run_days: int = Field(default=365, ge=0)
+    # Ended sign-in sessions (expired or signed out) are kept this long, for support questions.
+    retention_session_days: int = Field(default=30, ge=0)
+
 
 @lru_cache
 def get_settings() -> Settings:
@@ -141,4 +171,4 @@ def get_settings() -> Settings:
     Wrapped in a function (rather than a module-level global) so tests can
     clear the cache with `get_settings.cache_clear()` after changing env vars.
     """
-    return Settings()
+    return Settings(_secrets_dir=os.environ.get("JOBMATCH_SECRETS_DIR") or None)

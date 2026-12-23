@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from jobmatch_ai.ratelimit import RateLimited
@@ -101,6 +102,15 @@ def install(app: FastAPI) -> None:
                   for e in exc.errors()[:10]]  # fmt: skip
         summary = "; ".join(f"{e['field']}: {e['message']}" for e in errors[:3])
         return JSONResponse(body(422, f"Please check: {summary}.", errors=errors), 422)
+
+    @app.exception_handler(OperationalError)
+    async def database_down(request: Request, exc: OperationalError) -> JSONResponse:
+        # Most often the database is unreachable or restarting: the request may work again
+        # in a moment, so 503 with a short Retry-After, not a 500 that says "bug".
+        logger.error("database unavailable", extra={"path": request.url.path})
+        return JSONResponse(
+            body(503, FRIENDLY[503], "database_unavailable"), 503, headers={"Retry-After": "5"}
+        )
 
     @app.exception_handler(RateLimited)
     async def limited(request: Request, exc: RateLimited) -> JSONResponse:

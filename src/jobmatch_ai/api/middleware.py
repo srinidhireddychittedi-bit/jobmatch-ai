@@ -5,6 +5,7 @@ For every HTTP request this:
   - puts it in a ContextVar so every log line during the request carries it,
   - returns it in the X-Request-ID response header (so a user can quote it in a bug report),
   - logs one "request finished" line with method, path, status and latency,
+  - counts it for the metrics (metrics.py) under its route template, never its real path,
   - turns an unexpected exception into a safe 500 answer that quotes the request id, and
   - adds the standard security headers to every answer.
 """
@@ -21,6 +22,7 @@ from fastapi.responses import JSONResponse
 from jobmatch_ai.api import errors
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.logging_config import request_id_var
+from jobmatch_ai.metrics import RECORDER
 
 logger = logging.getLogger("jobmatch.access")
 
@@ -69,6 +71,9 @@ async def request_id_middleware(
         return response
     finally:
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
+        route = request.scope.get("route")
+        RECORDER.request(getattr(route, "path", "unmatched"), request.method, status_code,
+                         latency_ms)  # fmt: skip
         logger.info(
             "request finished",
             extra={

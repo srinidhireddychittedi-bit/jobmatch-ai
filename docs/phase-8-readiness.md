@@ -1,5 +1,14 @@
 # Phase 8 readiness checklist
 
+**Update after Phase 8A (2026-12-23, uncommitted in the `phase-7d-ci` worktree):** ticked items
+were built and checked locally; see [deploy.md](deploy.md), [operations.md](operations.md),
+[privacy.md](privacy.md), [backup-restore.md](backup-restore.md) and
+[security.md](security.md#phase-8a-security-review). Partly done, left unticked: the
+worker-kill test is simulated in tests, not done by killing a container mid-sync against the
+real sources; daily backups are a script with a suggested cron line, not scheduled anywhere and
+not stored off the machine; "HTTPS" items wait for 8B. The table below is the audit from before
+8A and is kept as it was.
+
 Audit of the code on branch `phase-7d-ci` (based on `7ee8cd5`), 2026-12-23. Nothing has been
 deployed and no service has been chosen or paid for. ✅ exists and is tested, ◐ partly there,
 ❌ missing. Items marked **approval** need your decision (cost, account or terms) before work starts.
@@ -24,65 +33,65 @@ deployed and no service has been chosen or paid for. ✅ exists and is tested, �
 ## Checklist
 
 ### API
-- [ ] Dockerfile for the API: `uv sync --locked --no-dev`, non-root user, `uvicorn` with a fixed
+- [x] Dockerfile for the API: `uv sync --locked --no-dev`, non-root user, `uvicorn` with a fixed
       number of workers, `HEALTHCHECK` on `/health`.
-- [ ] Run migrations as a separate release step (`alembic upgrade head`), never on app startup.
-- [ ] Production settings checklist: `JOBMATCH_ENVIRONMENT=production`, own `JWT_SECRET`,
+- [x] Run migrations as a separate release step (`alembic upgrade head`), never on app startup.
+- [x] Production settings checklist: `JOBMATCH_ENVIRONMENT=production`, own `JWT_SECRET`,
       `WEB_ORIGINS` = the real web address only, secure cookies over HTTPS.
-- [ ] Load the embedding model once at startup and include it in the image, so the first
+- [x] Load the embedding model once at startup and include it in the image, so the first
       request doesn't download 67 MB.
-- [ ] Graceful shutdown: finish in-flight requests on SIGTERM (uvicorn's timeout).
+- [x] Graceful shutdown: finish in-flight requests on SIGTERM (uvicorn's timeout).
 
 ### Web application
-- [ ] Dockerfile for Next.js standalone output (`output: "standalone"`), `next start` behind HTTPS.
-- [ ] `API_URL` points at the internal API address; the browser never talks to the API directly
+- [x] Dockerfile for Next.js standalone output (`output: "standalone"`), `next start` behind HTTPS.
+- [x] `API_URL` points at the internal API address; the browser never talks to the API directly
       (current design, keep it).
-- [ ] Check that the security headers tested in `e2e/reliability.spec.ts` survive the host's proxy.
+- [x] Check that the security headers tested in `e2e/reliability.spec.ts` survive the host's proxy.
 
 ### Scheduled ingestion
-- [ ] A worker image (same as the API image, different command) run by the host's cron.
+- [x] A worker image (same as the API image, different command) run by the host's cron.
 - [ ] Prove "killing the worker halfway loses nothing" (roadmap acceptance test): kill it during a
       sync and check the next run completes and duplicates nothing.
 - [ ] Alert when a sync exits 1 twice in a row.
 - [ ] **Approval:** re-read Arbeitnow's non-commercial condition, Jobicy's and Remotive's terms,
       and Groq's terms before any public deployment (roadmap 8B).
-- [ ] Keep the LLM extraction backfill a manual command with its daily cap; never on the schedule
+- [x] Keep the LLM extraction backfill a manual command with its daily cap; never on the schedule
       by default.
 
 ### Database and backups
 - [ ] **Approval:** managed Postgres with pgvector, or a self-managed VM.
 - [ ] Daily `pg_dump --format=custom`, kept for 7 to 30 days, stored outside the database host.
-- [ ] A restore rehearsal into a fresh database, then `alembic current`, row counts and a search:
+- [x] A restore rehearsal into a fresh database, then `alembic current`, row counts and a search:
       the roadmap requires that a restore "has been tried".
-- [ ] Separate database users: the app user can't drop tables; migrations run as the owner.
+- [x] Separate database users: the app user can't drop tables; migrations run as the owner.
 
 ### Observability
 - [ ] Ship the JSON logs to the host's log viewer; search by request id.
-- [ ] A few metrics: request rate, error rate and p95 latency per route; LLM calls, tokens and
+- [x] A few metrics: request rate, error rate and p95 latency per route; LLM calls, tokens and
       failures; last successful sync per source.
 - [ ] Uptime check on `/ready` with an alert (email is enough).
 - [ ] An error budget for the assistant: share of answers that fall back to the template.
 
 ### Privacy
-- [ ] Account deletion endpoint, plus a test that checks no row with the user's id remains in any
+- [x] Account deletion endpoint, plus a test that checks no row with the user's id remains in any
       table (roadmap acceptance test).
-- [ ] Data export endpoint (profile, saved and dismissed jobs, memories, conversations) as JSON.
-- [ ] Retention: delete query logs and agent conversations after a fixed period (for example 90
+- [x] Data export endpoint (profile, saved and dismissed jobs, memories, conversations) as JSON.
+- [x] Retention: delete query logs and agent conversations after a fixed period (for example 90
       days), with a scheduled job and a test.
-- [ ] A short privacy notice: what is stored, why, how long, and that résumés go to the LLM
+- [x] A short privacy notice: what is stored, why, how long, and that résumés go to the LLM
       provider when the assistant is used.
-- [ ] Logs never contain résumé text, passwords or tokens (spot-check the JSON formatter's
+- [x] Logs never contain résumé text, passwords or tokens (spot-check the JSON formatter's
       `extra` fields).
 
 ### Failure recovery
-- [ ] Document what happens when Groq is down: search falls back to rules, the assistant to its
+- [x] Document what happens when Groq is down: search falls back to rules, the assistant to its
       template answers, extraction stops (already built and tested in 5 and 6C; write it up for
       operators).
-- [ ] Database down: `/ready` fails, so the host stops sending traffic; check the web app shows
+- [x] Database down: `/ready` fails, so the host stops sending traffic; check the web app shows
       the friendly error page.
-- [ ] Rollback: deploy by image tag, so the previous tag can be redeployed; migrations must be
+- [x] Rollback: deploy by image tag, so the previous tag can be redeployed; migrations must be
       backward-compatible for one release.
-- [ ] A runbook page: restart, restore, rotate secrets, revoke all sessions.
+- [x] A runbook page: restart, restore, rotate secrets, revoke all sessions.
 
 ### Before going public (8B, blocked)
 - [ ] **Approval:** host, monthly cost ceiling, accounts, domain.

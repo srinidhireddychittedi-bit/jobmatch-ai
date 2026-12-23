@@ -121,8 +121,12 @@ trust; an `X-Forwarded-For` header can be written by anyone.
 - **Run uvicorn with `--no-proxy-headers`.** By default uvicorn believes `X-Forwarded-For`
   from 127.0.0.1, which is where Next runs, and would hand the API whatever the browser wrote.
   The browser-test server sets `proxy_headers=False` for the same reason.
-- In production, an edge proxy (load balancer) must overwrite `X-Forwarded-For`, and its
-  address goes into `JOBMATCH_TRUSTED_PROXIES` (8A, with deployment).
+- In production (8A, [deploy.md](deploy.md)), Caddy is the only container reachable from
+  outside, and it **overwrites** `X-Forwarded-For` with the address it saw. The Compose file
+  sets `JOBMATCH_TRUSTED_PROXIES=["172.30.0.0/24"]`, the network that only Caddy and the web
+  server share with the API. Entries may be single addresses or networks (CIDR); a malformed
+  entry stops the app from starting instead of being ignored. The smoke test sends a spoofed
+  header through the real proxy and checks that the per-address limit still applies.
 
 ## Input limits
 
@@ -223,8 +227,8 @@ token is httpOnly. The LLM key exists only in the API's environment.
 - Feedback stores a rating, an optional reason code and an optional comment; the comment box
   asks not to include personal details.
 
-Deleting the profile, conversations, memories and feedback works today. Deleting a whole
-account, and how long anything is kept, are 8A.
+Account deletion, data export, retention and the list of what each LLM call sends are in
+[privacy.md](privacy.md) (8A).
 
 ## Limits of this testing
 
@@ -234,5 +238,48 @@ account, and how long anything is kept, are 8A.
 - The résumé time limit is tested with a limit too short to start a process, not with a real
   slow file, which is hard to build reliably.
 - The CSP check covers the pages listed above. A page added later needs its own check.
-- Not covered yet: email verification, password reset, account deletion, retention, a CAPTCHA,
-  and audit logging of admin actions.
+- Not covered yet: email verification, password reset, a CAPTCHA, and audit logging of admin
+  actions.
+
+## Phase 8A security review
+
+A structured self-review of the code and the production setup on 2026-12-23, **not a
+professional audit or penetration test**. It says what was checked and how; it doesn't make
+the application safe for real users. ✅ checked and tested, ◐ partly, ❌ open.
+
+| Area | State | What was checked |
+|---|---|---|
+| Passwords | ✅ | Argon2id (pwdlib); a dummy hash is checked for unknown emails so timing doesn't reveal accounts |
+| Sessions | ✅ | HS256 token carrying a session id that must exist in `auth_sessions`, not revoked, not expired (8 h default). Sign-out, account deletion and the operator's revoke-all end sessions at once. Cookie `HttpOnly`, `SameSite=Strict`, `Secure` in production (smoke test) |
+| Signing secret | ✅ | Production refuses to start without one of ≥ 32 characters; read from a secret file, never from the image |
+| CSRF | ✅ | Every POST/PUT/DELETE: `Origin` must be our own or listed, `Sec-Fetch-Site: cross-site` refused; plus `SameSite=Strict`. Smoke test through the real proxy |
+| Trusted proxies | ✅ | Caddy overwrites `X-Forwarded-For`; only the internal network is trusted; uvicorn runs with `--no-proxy-headers`; spoofing tested through the stack |
+| Rate limits | ◐ | Counted in PostgreSQL across processes; new limits for export (10/h) and account deletion (5/h). Not load-tested |
+| Security headers | ✅ | Nonce CSP, `nosniff`, `DENY` framing, no `Server` header; checked after both proxies by the smoke test |
+| Input and upload limits | ✅ | Proxy refuses bodies over 6 MB; the API keeps its own limits (64 KB default, 5 MB résumé, parser time limit) |
+| Logging and secrets | ✅ | Spot-check of the whole stack's logs after the smoke test: none of the secret values (or 12+ character fragments of the database URLs) appear, no email address appears, Caddy redacts `Cookie` and `Set-Cookie`. `docker inspect` shows no secret in any container's environment; `docker history` of both images contains none |
+| Database privileges | ✅ | App role can't create, alter or drop tables (tested with SQL); migrations run as the owner in a separate container |
+| Containers | ✅ | Non-root users, read-only root file system, `cap_drop: ALL`, `no-new-privileges`, base images pinned by digest; the database has no published port and no internet route |
+| Python dependencies | ◐ | `pip-audit` on the 194 locked runtime packages (2026-12-23): 1 known vulnerability, pillow 13.0.0, CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 (a crash in `ImageMath` integer division on crafted TIFF images). Pillow comes in through fastembed; this app never imports PIL or processes images, so the code path isn't reachable. No fixed version was listed; re-check and upgrade when one exists |
+| npm dependencies | ✅ | `npm audit`: 0 vulnerabilities, production and development dependencies (2026-12-23) |
+| Container images | ❌ | No image scanner (Trivy, Grype) was run: it would be a new tool. The base images' OS packages are as of their pinned digests and need regular rebuilds |
+| TLS | ❌ | 8A serves plain HTTP on 127.0.0.1 only; HTTPS (Caddy's automatic certificates) is 8B |
+
+**Open risks**, in rough order of importance before any real user:
+
+1. No HTTPS yet; must exist before anything is reachable from another machine.
+2. No email verification or password reset (needs an email service: approval).
+3. No external monitoring or alerting: an outage is noticed only by looking.
+4. Backups stay on the same machine; no off-site copy, no encryption at rest beyond file modes.
+5. Images aren't scanned and rebuilds aren't scheduled, so OS-level fixes arrive only when
+   someone rebuilds.
+6. The pillow advisory above stays open until a fixed release exists.
+7. The migrate container uses the database owner, which can drop anything; it runs only at
+   start-up, but its secret is on the same disk as the others.
+8. Rate limits and the résumé reader's concurrency limit weren't tested under load; the
+   résumé limit is per process.
+9. Docker doesn't restart unhealthy containers, only exited ones; a hung API stays hung until
+   someone acts.
+10. Deleted accounts remain in backups for up to 14 days, and come back after a restore unless
+    the deletion is re-applied by hand.
+11. No audit log of admin actions.

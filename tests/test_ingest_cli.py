@@ -1,5 +1,6 @@
 """Regression tests for problems found in the original project's first real ingestion run."""
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any
 
@@ -24,6 +25,8 @@ def test_sync_command_exit_code_after_session_closes(
     monkeypatch.setattr(cli, "get_engine", lambda: None)
     monkeypatch.setattr(cli, "all_connectors", lambda: [FakeConnector(jobs=[make_raw()])])
     monkeypatch.setattr(cli, "make_embedder", lambda settings: FakeEmbedder())
+    monkeypatch.setattr(cli, "sync_lock", lambda engine: nullcontext(True))
+    monkeypatch.setattr(cli, "flush_all", lambda: True)
 
     assert cli.main(["sync", "--no-llm"]) == 0
 

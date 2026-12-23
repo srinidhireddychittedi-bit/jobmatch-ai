@@ -21,3 +21,7 @@ build/
 
 # Review pages contain full job descriptions, which are not ours to publish
 evals/review/
+
+# Production secrets and database backups (docs/deploy.md, docs/backup-restore.md)
+deploy/secrets/
+backups/

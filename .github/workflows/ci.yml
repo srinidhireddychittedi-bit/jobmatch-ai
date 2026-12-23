@@ -63,11 +63,11 @@ jobs:
       - name: Lock file matches pyproject.toml
         run: uv lock --check
       - name: Lint
-        run: uv run ruff check src tests experiments
+        run: uv run ruff check src tests experiments scripts
       - name: Formatting
-        run: uv run ruff format --check src tests experiments
+        run: uv run ruff format --check src tests experiments scripts
       - name: Types
-        run: uv run mypy src tests experiments
+        run: uv run mypy src tests experiments scripts
       - name: Migrations apply, match the models, roll back and apply again
         run: |
           uv run alembic upgrade head
@@ -146,3 +146,55 @@ jobs:
         working-directory: web
       - run: npx playwright test
         working-directory: web
+
+  # Phase 8A: the production images and docker-compose.prod.yml, started as they would be on a
+  # server (without the worker, which would contact the real job sources), then checked from
+  # outside through the proxy. Also rehearses a backup and restore on throwaway databases.
+  containers:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      API_IMAGE: jobmatch-api:ci
+      WEB_IMAGE: jobmatch-web:ci
+      COMPOSE_PROJECT: jobmatch-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the images
+        run: |
+          docker build -t "$API_IMAGE" .
+          docker build -t "$WEB_IMAGE" --build-arg API_URL=http://api:8000 web
+      - name: Start the stack (no LLM)
+        run: |
+          scripts/make-secrets.sh
+          docker compose -f docker-compose.prod.yml -p "$COMPOSE_PROJECT" up -d --wait
+      - name: Smoke test through the proxy
+        run: python3 scripts/smoke_test.py http://127.0.0.1:8480
+      - name: Containers run as non-root on read-only file systems
+        shell: bash
+        run: |
+          set -euo pipefail
+          for service in api web; do
+            id="$(docker compose -f docker-compose.prod.yml -p "$COMPOSE_PROJECT" ps -q "$service")"
+            [ "$(docker inspect --format '{{.Config.User}}' "$id")" != "" ]
+            [ "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$id")" = "true" ]
+            if docker exec "$id" sh -c 'touch /app/probe' 2>/dev/null; then
+              echo "$service: /app is writable" >&2; exit 1
+            fi
+          done
+      - name: Container logs
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml -p "$COMPOSE_PROJECT" logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f docker-compose.prod.yml -p "$COMPOSE_PROJECT" down -v
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Backup and restore rehearsal (synthetic data)
+        run: scripts/restore_rehearsal.sh backups/rehearsal

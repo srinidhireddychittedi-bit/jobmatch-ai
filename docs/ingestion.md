@@ -463,6 +463,13 @@ enforced in code whatever the schedule. Hourly is a sensible schedule, at a minu
 source then syncs as often as its terms allow, and no more. The command
 exits with code 1 if any source failed, so the scheduler can alert.
 
+**Phase 8A** adds `python -m jobmatch_ai.ingest schedule`, the same sync in a loop with a sleep,
+for the worker container, so the production setup needs no cron of its own. It keeps the
+properties above (each run is independent, a failed run doesn't stop the loop) and adds an
+advisory lock against overlapping runs, stage checkpoints, dead letters, jittered backoff and a
+cap on how long a `Retry-After` is honoured. A run that would start in minute 00 of the hour
+(UTC) waits until minute 01, for Jobicy. Details: [operations.md](operations.md#scheduled-ingestion).
+
 ## First real sync (2026-12-20)
 
 Full numbers: [`evals/results/`](../evals/results/). No LLM key was set, so no

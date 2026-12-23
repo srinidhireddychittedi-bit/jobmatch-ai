@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from jobmatch_ai.ingest.http import SourceFetchError, get_json
+from jobmatch_ai.ingest.http import SourceFetchError, backoff_seconds, get_json
 
 
 def scripted_client(responses: list[httpx.Response | Exception]) -> httpx.Client:
@@ -25,8 +25,10 @@ def test_retries_server_errors_then_succeeds() -> None:
         [httpx.Response(503), httpx.Response(502), httpx.Response(200, json={"ok": True})]
     )
 
-    assert get_json(client, "https://x.test/", sleep=waits.append) == {"ok": True}
-    assert waits == [1.0, 2.0]  # exponential backoff
+    assert get_json(client, "https://x.test/", sleep=waits.append, jitter=lambda: 1.0) == {
+        "ok": True
+    }
+    assert waits == [1.0, 2.0]  # exponential backoff, at the top of the jitter range
 
 
 def test_honours_retry_after_header() -> None:
@@ -68,3 +70,37 @@ def test_non_json_success_response_is_a_source_error() -> None:
 
     with pytest.raises(SourceFetchError, match="not JSON"):
         get_json(client, "https://x.test/", sleep=lambda _: None)
+
+
+def test_jitter_keeps_each_wait_between_half_and_all_of_the_backoff() -> None:
+    for jitter, expected in [(0.0, [0.5, 1.0, 2.0]), (0.5, [0.75, 1.5, 3.0])]:
+        waits: list[float] = []
+        script: list[httpx.Response | Exception] = [httpx.Response(503)] * 3
+        client = scripted_client([*script, httpx.Response(200, json=[])])
+        fixed = lambda j=jitter: j  # noqa: E731
+        get_json(client, "https://x.test/", attempts=4, sleep=waits.append, jitter=fixed)
+        assert waits == expected
+
+
+def test_backoff_is_capped() -> None:
+    assert backoff_seconds(30, 1.0) == 30.0
+
+
+def test_long_retry_after_stops_instead_of_hammering_or_waiting() -> None:
+    """A source that asks for ten minutes gets them: we stop and come back on the next run."""
+    waits: list[float] = []
+    client = scripted_client([httpx.Response(429, headers={"Retry-After": "600"})])
+
+    with pytest.raises(SourceFetchError, match="asked to wait 600 s"):
+        get_json(client, "https://x.test/", sleep=waits.append)
+    assert waits == []
+
+
+def test_negative_or_garbled_retry_after_falls_back_to_backoff() -> None:
+    for header in ["-5", "soon"]:
+        waits: list[float] = []
+        client = scripted_client(
+            [httpx.Response(503, headers={"Retry-After": header}), httpx.Response(200, json=[])]
+        )
+        get_json(client, "https://x.test/", sleep=waits.append, jitter=lambda: 0.0)
+        assert waits == [0.5]

@@ -26,6 +26,7 @@ from sqlalchemy import (
     CheckConstraint,
     Computed,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -291,7 +292,11 @@ class ExtractionCache(Base):
     created_at: Mapped[datetime] = created_at_column()
 
 
-INGEST_RUN_STATUSES = ("running", "succeeded", "failed", "skipped")
+# "abandoned": the process stopped (killed, crashed, machine restarted) while the run was going;
+# the next sync marks it so, then picks up the unfinished work.
+INGEST_RUN_STATUSES = ("running", "succeeded", "failed", "skipped", "abandoned")
+# The last step a run finished, in order. Each is committed before the next starts (checkpoint).
+INGEST_STAGES = ("fetched", "stored", "expired", "extracted", "embedded", "deduplicated")
 
 
 class IngestRun(Base):
@@ -324,11 +329,46 @@ class IngestRun(Base):
     output_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
     cost_usd: Mapped[Decimal] = mapped_column(Numeric(10, 6), server_default="0")
     error: Mapped[str | None] = mapped_column(Text)
+    stage: Mapped[str | None] = mapped_column(Text)
+    # Postings not tried again because they are in the dead-letter table.
+    skipped_dead: Mapped[int] = mapped_column(Integer, server_default="0")
 
     __table_args__ = (
         one_of("status", INGEST_RUN_STATUSES),
+        one_of("stage", INGEST_STAGES),
         # "Latest runs per source" for the dashboard and the min-interval check.
         Index("ix_ingest_runs_source_id_started_at", "source_id", text("started_at DESC")),
+    )
+
+
+DEAD_LETTER_TASKS = ("store", "extract")
+
+
+class IngestDeadLetter(Base):
+    """A posting that failed the same step several times (ingest/deadletters.py).
+
+    `dead_at` set: the sync stops trying it until its content changes or an operator retries it.
+    A success deletes the row. Source outages are not recorded here: they are not the posting's
+    fault and are retried on the next schedule.
+    """
+
+    __tablename__ = "ingest_dead_letters"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id", ondelete="CASCADE"))
+    task: Mapped[str] = mapped_column(Text)
+    external_id: Mapped[str] = mapped_column(Text)
+    # The content that failed. Different content gets a fresh set of attempts.
+    content_hash: Mapped[str | None] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer)
+    error: Mapped[str] = mapped_column(Text)
+    first_failed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_failed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    dead_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        one_of("task", DEAD_LETTER_TASKS),
+        UniqueConstraint("source_id", "task", "external_id"),
     )
 
 
@@ -625,3 +665,45 @@ class Feedback(Base):
         Index("uq_feedback_user_message", "user_id", "message_id", unique=True,
               postgresql_where=text("message_id IS NOT NULL")),
     )  # fmt: skip
+
+
+# --- Operations (jobmatch_ai/metrics.py) -------------------------------------------------
+
+
+class RequestMetric(Base):
+    """API requests per minute, route and status class, added up over all API processes.
+
+    `route` is the route's template ("/jobs/{job_id}"), never the real path, so no id or
+    search text is stored. `buckets[i]` counts requests that took at most
+    metrics.LATENCY_BUCKETS_MS[i]; the last one counts the slower rest.
+    """
+
+    __tablename__ = "request_metrics"
+
+    minute: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    route: Mapped[str] = mapped_column(Text, primary_key=True)
+    method: Mapped[str] = mapped_column(Text, primary_key=True)
+    status_class: Mapped[int] = mapped_column(SmallInteger, primary_key=True)  # 2, 3, 4 or 5
+    count: Mapped[int] = mapped_column(Integer)
+    latency_ms_sum: Mapped[float] = mapped_column(Float)
+    buckets: Mapped[list[int]] = mapped_column(ARRAY(Integer))
+
+
+class LlmUsage(Base):
+    """Calls to the LLM provider per minute, purpose, model and outcome.
+
+    Tokens are as the provider reported them. `cost_usd` is an estimate at list price
+    (llm/pricing.py), not a bill: on a free plan nothing is charged.
+    """
+
+    __tablename__ = "llm_usage"
+
+    minute: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    purpose: Mapped[str] = mapped_column(Text, primary_key=True)
+    model: Mapped[str] = mapped_column(Text, primary_key=True)
+    outcome: Mapped[str] = mapped_column(Text, primary_key=True)  # "ok" or "error"
+    calls: Mapped[int] = mapped_column(Integer)
+    input_tokens: Mapped[int] = mapped_column(BigInteger)
+    output_tokens: Mapped[int] = mapped_column(BigInteger)
+    latency_ms_sum: Mapped[float] = mapped_column(Float)
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))

@@ -5,7 +5,7 @@ FastAPI. It is being built in phases. **So far it collects real job postings,
 removes duplicates, searches them by keyword and by meaning, turns a résumé into a
 profile that the user reviews, recommends jobs with reasons, and has a chat assistant that can
 use these through tools. A Next.js web app with accounts puts it all in the browser.** It uses
-pretrained models only; nothing has been trained. It runs locally and is not production-ready.
+pretrained models only; nothing has been trained. It runs locally, also as production-style containers, but has not been deployed, has no real users and is not ready for them.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -23,8 +23,9 @@ pretrained models only; nothing has been trained. It runs locally and is not pro
 | 7A | Evaluation infrastructure: one command, dataset registry, corpus snapshots, common metrics, blind annotation | Done. No human labels yet; the recommendation suite needs 3 new judgements before it can score again |
 | 7B | Search and recommendation benchmarks | Done. AI labels, not human-reviewed |
 | 7C | Extraction and agent evaluation | Harness, frozen protocol and labels done; confirmatory runs pending ([report](docs/experiments/phase-7c-report.md)) |
-| 7D | Regression checks, CI | Planned |
-| 8 | CI/CD, deployment, monitoring | Planned |
+| 7D | Regression checks, CI | Built and checked locally; not yet run on GitHub |
+| 8A | Production images, scheduled worker, monitoring, privacy, backups | Built and checked locally on one machine; not deployed |
+| 8B | Cloud deployment | Waiting for approval |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
 
 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) has the detailed phases, an audit against the original
@@ -64,6 +65,22 @@ addresses it knows, and Next.js would silently move to another port if 3000 were
 [docs/web.md](docs/web.md) and [docs/auth.md](docs/auth.md).
 
 `docker compose down` stops the database and keeps its data.
+
+## Production-style containers
+
+The same system as containers, one machine, localhost only (Phase 8A):
+
+```bash
+docker build -t jobmatch-api:local . && docker build -t jobmatch-web:local web
+scripts/make-secrets.sh                                   # random secrets in deploy/secrets/
+docker compose -f docker-compose.prod.yml up -d --wait    # http://127.0.0.1:8480
+python3 scripts/smoke_test.py http://127.0.0.1:8480
+```
+
+A Caddy proxy is the only open port; the web app, the API, a one-shot migration container and
+PostgreSQL sit behind it, and an optional worker (`--profile worker`) syncs the job sources on a
+schedule. Guides: [deploy](docs/deploy.md), [operations and metrics](docs/operations.md),
+[privacy, export and deletion](docs/privacy.md), [backup and restore](docs/backup-restore.md).
 
 ## Collect jobs
 
@@ -208,7 +225,7 @@ export JOBMATCH_TEST_DATABASE_URL=postgresql+psycopg://jobmatch:jobmatch@localho
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
-uv run mypy src tests experiments
+uv run mypy src tests experiments scripts
 uv run alembic check             # fails if models and migrations differ
 uv lock --check
 uv run python -m jobmatch_ai.evals.run --deterministic   # evaluation suites, no LLM calls
@@ -241,6 +258,9 @@ src/jobmatch_ai/
   accounts.py          passwords, sessions, device cookies
   admin.py             command line for the admin role
   ratelimit.py         rate limits counted in PostgreSQL
+  metrics.py           request and LLM counters, written to the database every minute
+  privacy.py           data export and account deletion
+  maintenance.py       retention cleanup
   api/                 FastAPI app, sign-in, feedback, admin stats, errors, middleware
   db/
     models.py          all tables, constraints and indexes
@@ -256,6 +276,8 @@ src/jobmatch_ai/
   llm/                 LLM and embedding clients behind small interfaces
   evals/               measures search, extraction, recommendations and the assistant; saves results
 experiments/           one-off comparisons and small educational scripts
+scripts/               secrets, smoke test, backup, restore and the restore rehearsal
+deploy/                Caddyfile and the database's init script for docker-compose.prod.yml
 tests/                 unit tests, database tests against real PostgreSQL, the browser tests' API
 web/                   Next.js web app: pages, components, API client, Playwright tests
 docs/                  design documents, and a learning guide per phase
