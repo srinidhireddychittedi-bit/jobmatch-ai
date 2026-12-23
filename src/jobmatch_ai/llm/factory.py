@@ -25,8 +25,11 @@ def make_llm(
 
     Returning None (instead of raising) lets callers degrade gracefully:
     ingestion still stores jobs without LLM extraction. Every client is wrapped so its calls
-    are counted under `purpose` (llm/metered.py).
+    are counted under `purpose` (llm/metered.py). The public demonstration never has one,
+    whatever the provider settings say.
     """
+    if settings.demo_mode:
+        return None
     client = _make_client(settings, model, timeout, max_retries)
     return None if client is None else MeteredClient(client, purpose)
 
@@ -60,4 +63,4 @@ def make_reranker(settings: Settings) -> Reranker | None:
 
 
 def make_embedder(settings: Settings) -> Embedder:
-    return FastEmbedEmbedder(settings.embedding_model)
+    return FastEmbedEmbedder(settings.embedding_model, batch_size=settings.embedding_batch_size)

@@ -7,6 +7,9 @@ that reacts to words in the message ("find", "save #id", "remember", "slow", "fa
 
 The database named in JOBMATCH_E2E_DATABASE_URL is dropped and recreated on every start,
 so its name must end in "_test".
+
+With E2E_DEMO=1 it is the portfolio demonstration instead (web/playwright.demo.config.ts):
+demo mode on, the synthetic dataset, one job of a hidden source, and no accounts.
 """
 
 import json
@@ -21,6 +24,9 @@ E2E_DB = os.environ.get(
 )
 API_PORT = int(os.environ.get("E2E_API_PORT", "8123"))
 WEB_PORT = int(os.environ.get("E2E_WEB_PORT", "3123"))
+DEMO = os.environ.get("E2E_DEMO") == "1"
+if DEMO:
+    os.environ.update(JOBMATCH_DEMO_MODE="true", JOBMATCH_JOB_SOURCES='["demo"]')
 
 # Before any jobmatch_ai import: settings are read once.
 os.environ.update(
@@ -52,6 +58,7 @@ from jobmatch_ai.api.deps import (  # noqa: E402
     get_search_services,
 )
 from jobmatch_ai.db.models import JobSkill, Skill, User  # noqa: E402
+from jobmatch_ai.demo.seed import seed_jobs  # noqa: E402
 from jobmatch_ai.ingest.skills import sync_vocabulary  # noqa: E402
 from jobmatch_ai.llm.base import ChatTurn, LLMUnavailableError, Message, Usage  # noqa: E402
 from jobmatch_ai.search.service import SearchServices  # noqa: E402
@@ -215,11 +222,27 @@ def assistant(messages: list[Message]) -> ChatTurn:
                     "scripted")  # fmt: skip
 
 
+def seed_demo(embedder: FakeEmbedder) -> None:
+    """The synthetic jobs, and one job of another source that demo mode must not show."""
+    engine = create_engine(E2E_DB)
+    with Session(engine) as db:
+        seed_jobs(db, embedder)
+        source = make_source(db, attribution="Job listing from Example Board (made up for tests)")
+        company = make_company(db, "Hidden Source Company")
+        add_job(db, source, embedder, company_id=company.id, title="Hidden Payments Engineer",
+                description="Payments work from a source the demo leaves out.")  # fmt: skip
+        db.commit()
+    engine.dispose()
+
+
 def build_app() -> Any:
     embedder = FakeEmbedder()
     reset_database()
-    seed(embedder)
-    write_files()
+    if DEMO:
+        seed_demo(embedder)
+    else:
+        seed(embedder)
+        write_files()
     chat = FakeChat(default=assistant)
     app = create_app()
     app.dependency_overrides[get_embedder] = lambda: embedder

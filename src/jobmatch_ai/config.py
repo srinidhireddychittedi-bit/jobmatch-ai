@@ -22,6 +22,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from jobmatch_ai.recommendations.weights import DEFAULT_WEIGHTS
 
+# The connectors' names (ingest/connectors) and "demo", the synthetic dataset (demo/seed.py).
+KNOWN_SOURCES = ("remotive", "arbeitnow", "jobicy", "demo")
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -66,6 +69,11 @@ class Settings(BaseSettings):
 
     # --- Embeddings ------------------------------------------------------------
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Texts the model embeds at once; FastEmbed's own default is 256. Peak memory grows with it.
+    # Measured in the API container on 64 synthetic 2,000-character texts: 64 -> 2,050 MB,
+    # 16 -> 679 MB, about 9% slower, vectors equal to within 5e-4
+    # (evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md).
+    embedding_batch_size: int = Field(default=16, ge=1, le=256)
 
     # --- Search ----------------------------------------------------------------
     # LLM for reading filters out of a typed query. Empty = extraction_model.
@@ -148,6 +156,22 @@ class Settings(BaseSettings):
     # --- Ingestion -------------------------------------------------------------
     # Jobs without an explicit expiry are expired this many days after posting.
     job_max_age_days: int = 60
+    # The sources that are synced and whose jobs are shown, e.g. ["demo"] or ["remotive",
+    # "jobicy"]. None: all of them. A source left out is neither fetched nor shown in search,
+    # recommendations and job pages, even if its jobs are already stored.
+    job_sources: list[str] | None = None
+
+    @field_validator("job_sources")
+    @classmethod
+    def known_sources(cls, value: list[str] | None) -> list[str] | None:
+        if value is not None and (unknown := set(value) - set(KNOWN_SOURCES)):
+            raise ValueError(f"unknown job sources: {sorted(unknown)}; known: {KNOWN_SOURCES}")
+        return value
+
+    # --- Portfolio demonstration (docs/demo-mode.md) -----------------------------------
+    # A public, read-only demonstration: only search, job pages and the recorded walkthrough
+    # answer; accounts, résumés, the assistant and the LLM are switched off in the API itself.
+    demo_mode: bool = False
 
     # --- Operations (metrics.py, maintenance.py; docs/operations.md, docs/privacy.md) -------
     # How often each API process adds its request and LLM counts to the database. 0: never

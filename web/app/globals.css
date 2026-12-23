@@ -660,3 +660,35 @@ pre {
 .table-scroll {
   overflow-x: auto;
 }
+
+/* Portfolio demonstration (components/Demo.tsx, app/demo) */
+
+.demo-banner {
+  background: var(--warn-bg);
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.walkthrough > li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.walkthrough h2 {
+  font-size: 1.15rem;
+  margin-top: 0.25rem;
+}
+
+.badge-real {
+  background: var(--ok-bg);
+}
+
+.badge-scripted,
+.badge-simulated_failure {
+  background: var(--warn-bg);
+}

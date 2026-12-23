@@ -16,7 +16,9 @@ export function JobCard({ job, children, snippet }: Props) {
         <Link href={`/jobs/${job.id}`}>{job.title}</Link>
       </h3>
       <p className="company">{job.company ?? "Company not stated"}</p>
-      {job.status !== "active" && <p className="badge warning">This posting has {job.status}.</p>}
+      {job.status && job.status !== "active" && (
+        <p className="badge warning">This posting has {job.status}.</p>
+      )}
       <dl className="facts">
         <div>
           <dt>Location</dt>

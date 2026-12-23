@@ -260,9 +260,9 @@ the application safe for real users. ✅ checked and tested, ◐ partly, ❌ ope
 | Logging and secrets | ✅ | Spot-check of the whole stack's logs after the smoke test: none of the secret values (or 12+ character fragments of the database URLs) appear, no email address appears, Caddy redacts `Cookie` and `Set-Cookie`. `docker inspect` shows no secret in any container's environment; `docker history` of both images contains none |
 | Database privileges | ✅ | App role can't create, alter or drop tables (tested with SQL); migrations run as the owner in a separate container |
 | Containers | ✅ | Non-root users, read-only root file system, `cap_drop: ALL`, `no-new-privileges`, base images pinned by digest; the database has no published port and no internet route |
-| Python dependencies | ◐ | `pip-audit` on the 194 locked runtime packages (2026-12-23): 1 known vulnerability, pillow 13.0.0, CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 (a crash in `ImageMath` integer division on crafted TIFF images). Pillow comes in through fastembed; this app never imports PIL or processes images, so the code path isn't reachable. No fixed version was listed; re-check and upgrade when one exists |
+| Python dependencies | ◐ | `pip-audit` on the 194 locked runtime packages (2026-12-23): 1 known vulnerability, pillow 13.0.0, CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 (a crash in `ImageMath` integer division on crafted images). No fixed version on PyPI. *Corrected in Phase 8B:* this row first said the app never imports PIL; it does (pypdf imports it in every process). See "Dependency and container scanning" below for the evidence |
 | npm dependencies | ✅ | `npm audit`: 0 vulnerabilities, production and development dependencies (2026-12-23) |
-| Container images | ❌ | No image scanner (Trivy, Grype) was run: it would be a new tool. The base images' OS packages are as of their pinned digests and need regular rebuilds |
+| Container images | ◐ | 8A: not scanned. 8B: Trivy, see "Dependency and container scanning" below |
 | TLS | ❌ | 8A serves plain HTTP on 127.0.0.1 only; HTTPS (Caddy's automatic certificates) is 8B |
 
 **Open risks**, in rough order of importance before any real user:
@@ -271,8 +271,8 @@ the application safe for real users. ✅ checked and tested, ◐ partly, ❌ ope
 2. No email verification or password reset (needs an email service: approval).
 3. No external monitoring or alerting: an outage is noticed only by looking.
 4. Backups stay on the same machine; no off-site copy, no encryption at rest beyond file modes.
-5. Images aren't scanned and rebuilds aren't scheduled, so OS-level fixes arrive only when
-   someone rebuilds.
+5. Rebuilds aren't scheduled, so OS-level fixes arrive only when someone rebuilds (8B adds
+   image scanning and a monthly rebuild to the checklist, not an automatic rebuild).
 6. The pillow advisory above stays open until a fixed release exists.
 7. The migrate container uses the database owner, which can drop anything; it runs only at
    start-up, but its secret is on the same disk as the others.
@@ -283,3 +283,66 @@ the application safe for real users. ✅ checked and tested, ◐ partly, ❌ ope
 10. Deleted accounts remain in backups for up to 14 days, and come back after a restore unless
     the deletion is re-applied by hand.
 11. No audit log of admin actions.
+
+## Dependency and container scanning (Phase 8B)
+
+Run locally on 2026-12-23 and automated in `.github/workflows/security.yml` (every push and
+pull request, and every Monday, because advisories appear without code changes). Dependabot
+(`.github/dependabot.yml`) proposes updates weekly and security fixes when they exist. None of
+this has run on GitHub yet: the repository hasn't been pushed with these files.
+
+| Scanner | What | Fails on | Local result (2026-12-23) |
+|---|---|---|---|
+| pip-audit 2.10.1 | every package in `uv.lock`, by exact version and hash, nothing installed | any known vulnerability | **fails**: 1, pillow 13.0.0, CVE-2026-137940, no fix version |
+| npm audit (npm 11.21.3) | `web/package-lock.json` | runtime packages: any; build tools: high or critical | 0 vulnerabilities |
+| Trivy 0.77.0 | the API and web images (OS and language packages) | high or critical **with a released fix** | passes, after one change (below) |
+
+**Nothing is suppressed.** There is no `--ignore-vuln`, `.trivyignore` or audit exception in the
+repository, so the Security workflow will fail on Pillow until a fixed version is published.
+That is deliberate: a red check that names a known, documented risk is more honest than a green
+one that hides it.
+
+**Trivy, in detail** (full JSON, all severities, arm64 images built locally):
+
+- API image (Debian 13.8): 0 critical, 53 high, 77 medium, 69 low, 22 unknown. Every high
+  finding is in a Debian package (util-linux, glibc, sqlite, systemd libraries, ncurses, dpkg,
+  perl) with no released fix ("affected" or "fix deferred" by Debian). Pillow shows up as medium
+  with no fix.
+- Web image (Debian 12.15): 1 critical (zlib, CVE-2023-45853, "will not fix" by Debian),
+  34 high. The 22 high findings that had a fix were all in `tar` **inside npm** (and npm's
+  `promzard` had one more, without a fix); the Node base image ships npm, but the server never
+  uses it. The runtime stage now deletes npm, npx,
+  corepack and yarn (`web/Dockerfile`); after that, the high/critical-with-fix scan passes for
+  both images.
+- `ignore-unfixed` is a policy, not a suppression of one advisory: a finding without a released
+  fix can't be fixed by us, only by the distribution. Those are re-checked at every weekly scan
+  and picked up by the monthly rebuild ([deploy-checklist.md](deploy-checklist.md)). CI builds
+  amd64 images, so its counts may differ from these arm64 ones.
+
+**The Pillow advisory** (GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940). The evidence gathered in Phase 8B
+([deploy-plan-8b.md, section 10](deploy-plan-8b.md#10-pillow-advisory-evidence-not-dismissal)):
+
+- Affected version installed: 13.0.0, pulled in by fastembed 0.9.1. The Pillow project says 13.1.0
+  fixes it; 13.1.0 isn't on PyPI (checked again 2026-12-23).
+- PIL is loaded in every API, worker and résumé-reader process (pypdf imports it).
+- `PIL.ImageMath` was not loaded on any path tested (API and ingest imports, both models,
+  embedding, reranking, a PDF without text, a PDF containing an image), and no installed package
+  outside Pillow references it.
+- Uploads are PDF or DOCX only, decided by the file's first bytes; the reader runs in a
+  time-limited child process, so a crash there would fail one upload, not the API.
+- The public demonstration accepts no uploads at all (below).
+
+Mitigation until a fix exists: the points above, the failing pip-audit check that keeps it
+visible, and Dependabot, which opens a security update when a fixed version appears.
+**Status: open, not resolved.**
+
+## The portfolio demonstration (Phase 8B)
+
+With `JOBMATCH_DEMO_MODE=true` ([demo-mode.md](demo-mode.md)) the API answers only
+`GET /health`, `/ready`, `/config`, `/jobs/{id}`, `/demo/walkthrough`, `POST /search` and
+`GET /auth/me`; everything else gets 403 `demo_mode` before any handler runs, whatever cookie is
+sent. It is an allow-list, so an endpoint added later stays closed in the demonstration until
+someone adds it on purpose; a test walks every route in the OpenAPI schema to prove it. No LLM
+client is ever built, search queries aren't stored, every answer carries
+`X-Robots-Tag: noindex, nofollow`, and `/ready` fails if the database contains any account, so the
+demonstration can't be pointed at a database with people's data by mistake.

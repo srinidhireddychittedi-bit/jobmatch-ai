@@ -6,6 +6,11 @@ pages on 2026-12-23 and change often: check them again on the day of deployment.
 numbers were measured locally (Apple Silicon, Colima VM with 4 CPUs and 5.8 GiB, arm64 images
 built from the 8A code) on synthetic data. This is a plan for decisions, not legal advice.
 
+**Update, 2026-12-23:** the decisions are recorded in [§15](#15-decisions-needed-from-you). The
+demonstration mode, source switch, embedding batch size and scanners are built and tested locally
+([demo-mode.md](demo-mode.md), [security.md](security.md#dependency-and-container-scanning-phase-8b));
+the step-by-step list is now [deploy-checklist.md](deploy-checklist.md), which replaces §13.
+
 ## 1. What the system needs (measured)
 
 Measured with the production Compose stack on 2026-12-23 (throwaway project, removed afterwards):
@@ -22,8 +27,26 @@ Measured with the production Compose stack on 2026-12-23 (throwaway project, rem
 
 Peak memory of that embedding step by batch size (same 64 texts, one process): 8 → 416 MB,
 16 → 643 MB, 32 → 1,054 MB, 64 → 1,228 MB. **A 1 GB server would run out of memory during a
-sync, and a 2 GB server would be tight.** Lowering the batch to 16 would save about 600 MB at
-the cost of a slower sync (not measured). This needs a code change and is a decision (§11).
+sync, and a 2 GB server would be tight.**
+
+**Measured again after the change (2026-12-23)**, with the experiment
+[experiments/embedding_batch_size.py](../experiments/embedding_batch_size.py) in the production API
+image: 64 synthetic texts of 2,000 characters (longer than above, hence the higher peaks), each
+batch size in its own process, median of 3 runs.
+
+| Batch | Peak memory | Median time | Largest vector difference vs 64 | Same 5 nearest neighbours |
+|---|---|---|---|---|
+| 64 | 2,050 MB | 4.32 s | 0 | 64 of 64 |
+| 32 | 1,135 MB | 4.56 s | 0 | 64 of 64 |
+| **16** | **679 MB** | 4.69 s | 0.00047 (cosine ≥ 0.999996) | 62 of 64 |
+| 8 | 448 MB | 4.48 s | 0.00064 | 54 of 64 |
+
+The default is now 16 (`JOBMATCH_EMBEDDING_BATCH_SIZE`): about two thirds less peak memory for
+about 9 % more time on this run. The vectors are not bit-identical (padding to a different
+length changes the floating-point sums slightly); in 2 of the 64 cases two near-tied neighbours
+swapped places. Vectors already stored were not recomputed; a database mixing old and new
+vectors wasn't tested separately. Report:
+[embedding_batch_20261223_183128_c76b38f-dirty.md](../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md).
 
 Search latency through the proxy on 24 synthetic jobs: median 12 ms without reranking, 143 ms
 with reranking (first reranked query 0.31 s). These numbers are for a tiny corpus and are **not**
@@ -309,6 +332,12 @@ After:
 | Take the demo down completely | `docker compose down` (volumes kept), then delete the VM after a final backup; DNS record removed |
 
 ## 15. Decisions needed from you
+
+**Decided 2026-12-23:** don't buy hosting or a domain yet (1–3 open until then); no public LLM
+access (4); leave Arbeitnow out of public deployment until its permissions are clear (5); build
+the restricted demonstration mode on synthetic data (6, done); the holdout guard fix stays
+deferred until 7C is complete (7); embedding batch 16, verified (8, done); add dependency and
+container scanning (done; Dependabot needs no account). 9–11 are still open.
 
 1. **Host:** Hetzner 4 GB VM (≈ €6.50 + VAT, recommended), Oracle Always Free (€0, reclamation
    and capacity risk), or a platform split (more cost or complexity). Region (EU is cheapest at

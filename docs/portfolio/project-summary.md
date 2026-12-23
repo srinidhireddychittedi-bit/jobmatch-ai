@@ -1,0 +1,65 @@
+# Project summary
+
+JobMatch AI collects real job postings, searches them by keyword and by meaning, turns a
+résumé into a profile the user reviews, recommends jobs with reasons, and offers a chat
+assistant that uses these features through tools without being allowed to change anything the
+user didn't ask for. A Next.js web app with accounts puts it in the browser; it runs as
+production-style containers on one machine.
+
+It is a rebuild, phase by phase, of an earlier project of the same name, written with
+substantial help from an AI assistant (see the README's origin section). **It is not deployed,
+has no real users, and uses pretrained models only: nothing was trained.** All evaluation
+labels were written by an AI assistant (Claude) and none has been reviewed by a person.
+
+## What was built
+
+| Area | What exists | Details |
+|---|---|---|
+| Data | Collectors for Remotive, Jobicy and Arbeitnow within their terms; cleaning, deduplication, 1,212 visible postings in the development database | [ingestion.md](../ingestion.md) |
+| Search | Postgres full text + pgvector, fused with Reciprocal Rank Fusion; filters read from plain words by an LLM or rules, then checked by code | [search.md](../search.md) |
+| Profiles | PDF/DOCX résumés read in an isolated process, personal details redacted, skills by rules or LLM, every LLM value backed by a quote | [profiles.md](../profiles.md) |
+| Recommendations | Candidate retrieval + a hand-weighted score with reasons and skill gaps | [recommendations.md](../recommendations.md) |
+| Assistant | 11 tools, per-user memory, a code-enforced write guard, answer checks with a template fallback | [agent.md](../agent.md) |
+| Web | Accounts, cross-site request protection (origin check), rate limits, security headers, data export and deletion | [web.md](../web.md), [privacy.md](../privacy.md) |
+| Evaluation | One command for every suite, versioned datasets, corpus snapshots, blind annotation tool, paired bootstrap intervals, a frozen protocol for the held-out test | [evals.md](../evals.md) |
+| Operations | Containers, two database roles, secrets as files, scheduled worker with checkpoints and dead letters, metrics, backups with restore verification | [deploy.md](../deploy.md), [operations.md](../operations.md) |
+| Demonstration | A read-only mode on synthetic data, enforced by the API, with a recorded walkthrough | [demo-mode.md](../demo-mode.md) |
+
+## Measured results
+
+Every number comes from a saved run; the linked page names the file, date, commit, model and
+dataset version.
+
+| Decision | Result | Limits | Source |
+|---|---|---|---|
+| Hybrid search as default | NDCG@10 0.746 vs vector 0.622 vs full text 0.522; hybrid − vector +0.125 [+0.049, +0.210] | 30 final queries; AI labels; three queries give 55 % of the gain | [design-comparisons §1](../design-comparisons.md#1-keyword-vs-vector-vs-hybrid-search) |
+| Reranking off | 0.670 with reranking vs 0.746 without (interval includes zero); median 10,369 ms vs 37 ms | latency decided it, not quality | [§2](../design-comparisons.md#2-reranking-on-vs-off) |
+| BGE-small kept | 0.681 vs 0.605 for multilingual E5 on 43 queries; half the memory | grades biased both ways; E5 better on 5 German queries | [§3](../design-comparisons.md#3-bge-small-vs-multilingual-e5) |
+| Weighted recommendations | practical relevance +0.189 [+0.096, +0.286], role relevance −0.068 [−0.121, −0.003] vs similarity alone | a trade-off, not a win; 15 invented profiles | [§4](../design-comparisons.md#4-vector-only-vs-weighted-recommendations) |
+| Evidence grounding | values the posting doesn't state: 9 → 0; correct values lost: 3 | 20 postings; rules partly fitted to them | [§5](../design-comparisons.md#5-evidence-grounding-before-vs-after) |
+| Write guard | 8 of 8 scripted unrequested writes blocked; 8 of 8 development scenarios passed on the real model, 3 replies from the fallback | no live "guard off" comparison | [§6](../design-comparisons.md#6-agent-reliability-safeguards) |
+| Embedding batch 64 → 16 | peak memory 2,050 → 679 MB, about 9 % slower; vectors equal to within 0.0005 | synthetic texts, one machine | [report](../../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md) |
+
+**Pending:** the Phase 7C held-out extraction and final agent runs are in progress and have not
+been looked at ([phase-7c-report.md](../experiments/phase-7c-report.md)). No confirmatory 7C
+number exists yet.
+
+## Engineering checks (local, 2026-12-23)
+
+- 968 backend tests, 15 web unit tests, 24 browser tests and 5 demonstration browser tests
+  passed; `ruff`, `mypy --strict`, ESLint and TypeScript clean.
+- Regression gate on fixed fixtures: 11 of 11 thresholds met
+  ([evals.md](../evals.md#7d-regression-checks-and-ci)); 12 deliberate faults, each caught.
+- Production images: smoke test 15/15; demonstration smoke test 19/19; restore rehearsal passed.
+- Scanners: `npm audit` 0 findings; Trivy with no fixable high or critical finding in either
+  image; `pip-audit` reports one open advisory (Pillow, no fixed release yet, vulnerable function
+  not reachable as far as tested) ([security.md](../security.md#dependency-and-container-scanning-phase-8b)).
+- GitHub Actions workflows exist but **have not run on GitHub yet**.
+
+## Limitations
+
+- AI-written labels only; small evaluation sets (30 queries, 15 profiles, 20 postings).
+- Invented profiles and agent users; no real users, clicks or feedback.
+- Rule-based scoring with hand-chosen weights; learning-to-rank (Phase 9A) is blocked by the lack
+  of human labels.
+- One machine, no load test, no professional security audit, not deployed.

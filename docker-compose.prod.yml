@@ -42,6 +42,12 @@ x-app: &app
     # The proxy and web containers live in this network; only the proxy is reachable from
     # outside, and it overwrites X-Forwarded-For (deploy/Caddyfile).
     JOBMATCH_TRUSTED_PROXIES: '["172.30.0.0/24"]'
+    # The public portfolio demonstration (docs/demo-mode.md): "true" leaves only search, job
+    # pages and the recorded walkthrough, with no LLM. Load its jobs with
+    # `docker compose ... run --rm api python -m jobmatch_ai.demo seed`.
+    JOBMATCH_DEMO_MODE: ${JOBMATCH_DEMO_MODE:-false}
+    # Sources synced and shown, as JSON, e.g. '["demo"]' or '["remotive", "jobicy"]'; null = all.
+    JOBMATCH_JOB_SOURCES: ${JOBMATCH_JOB_SOURCES:-null}
   secrets:
     - jobmatch_database_url
     - jobmatch_jwt_secret
@@ -130,6 +136,9 @@ services:
   web:
     <<: *hardening
     image: ${WEB_IMAGE:-jobmatch-web:local}
+    environment:
+      # Read at request time (web/lib/demo.ts): the banner, hidden account pages, noindex.
+      JOBMATCH_DEMO_MODE: ${JOBMATCH_DEMO_MODE:-false}
     tmpfs:
       - /tmp
       - /app/.next/cache

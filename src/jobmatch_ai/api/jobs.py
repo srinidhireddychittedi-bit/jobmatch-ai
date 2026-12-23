@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from jobmatch_ai.api.deps import DbSession, limit_ip
 from jobmatch_ai.api.errors import ApiError
+from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import Job, JobSkill, Skill
 from jobmatch_ai.recommendations.service import JobCard, load_cards
 
@@ -30,7 +31,8 @@ def get_job(job_id: Annotated[int, Path(ge=1, le=2**63 - 1)], db: DbSession) -> 
     marked by `status`, because a saved job can expire."""
     job = db.get(Job, job_id)
     cards = load_cards(db, [job_id])
-    if job is None or not cards:
+    shown = get_settings().job_sources
+    if job is None or not cards or (shown is not None and cards[0].source not in shown):
         raise ApiError(404, "This job doesn't exist.", "job_not_found")
     required: list[str] | None = None
     preferred: list[str] | None = None

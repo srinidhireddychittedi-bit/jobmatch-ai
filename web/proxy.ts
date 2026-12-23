@@ -5,6 +5,8 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 
+import { demoMode, NOINDEX } from "./lib/demo";
+
 export function policy(nonce: string, options: { dev: boolean; https: boolean }): string {
   return [
     "default-src 'self'",
@@ -35,6 +37,10 @@ export function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", value);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", value);
+  if (demoMode()) {
+    // Search engines shouldn't list the demonstration or its made-up jobs (docs/demo-mode.md).
+    response.headers.set("X-Robots-Tag", NOINDEX);
+  }
   if (https) {
     // Only over https: browsers ignore it on http, and on localhost it would stick for
     // every other project served there.

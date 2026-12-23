@@ -211,3 +211,18 @@ export type AdminStats = {
     estimated_cost_usd: number;
   }[];
 };
+
+export type WalkthroughStep = {
+  id: string;
+  title: string;
+  method: "real" | "scripted" | "simulated_failure";
+  method_note: string;
+  summary: string;
+  highlights: string[];
+  details: Record<string, unknown>;
+};
+export type Walkthrough = {
+  meta: Record<string, string | number | null> & { title: string; note: string };
+  methods: Record<string, string>;
+  steps: WalkthroughStep[];
+};

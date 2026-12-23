@@ -41,7 +41,7 @@ from jobmatch_ai.db.models import IngestDeadLetter, Source
 from jobmatch_ai.db.session import get_engine
 from jobmatch_ai.evals.backfill import held_out
 from jobmatch_ai.ingest import deadletters
-from jobmatch_ai.ingest.connectors import all_connectors
+from jobmatch_ai.ingest.connectors import all_connectors, enabled_connectors
 from jobmatch_ai.ingest.http import make_http_client
 from jobmatch_ai.ingest.skills import sync_vocabulary
 from jobmatch_ai.ingest.sync import (
@@ -124,12 +124,18 @@ def main(argv: list[str] | None = None) -> int:
             llm = make_llm(settings, purpose="extraction")
             if llm is None:
                 parser.error("no LLM configured (set JOBMATCH_GROQ_API_KEY)")
+            allowed = settings.job_sources
+            sources = args.source if allowed is None else [
+                name for name in (args.source or allowed) if name in allowed
+            ]  # fmt: skip
+            if sources == []:  # backfill_extractions reads an empty list as "all"
+                parser.error("no enabled source to extract (JOBMATCH_JOB_SOURCES)")
             try:
                 totals = backfill_extractions(
                     session,
                     llm,
                     args.max_per_source,
-                    sources=args.source,
+                    sources=sources,
                     token_budget=args.token_budget,
                     do_not_extract=held_out(),
                 )
@@ -159,11 +165,16 @@ def run_sync(
     should_stop: "threading.Event | None" = None,
 ) -> int:
     settings = get_settings()
-    connectors = all_connectors()
+    connectors = enabled_connectors(settings.job_sources)
     if sources:
-        unknown = set(sources) - {c.name for c in connectors}
+        unknown = set(sources) - {c.name for c in all_connectors()}
+        disabled = set(sources) - unknown - {c.name for c in connectors}
+        message = ""
         if unknown:
             message = f"unknown source(s): {', '.join(sorted(unknown))}"
+        elif disabled:
+            message = f"disabled by JOBMATCH_JOB_SOURCES: {', '.join(sorted(disabled))}"
+        if message:
             if parser:
                 parser.error(message)
             raise ValueError(message)

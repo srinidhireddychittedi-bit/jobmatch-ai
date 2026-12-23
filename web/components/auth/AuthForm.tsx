@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/AuthProvider";
+import { DemoNotice, useDemo } from "@/components/Demo";
 import { api, ApiError } from "@/lib/api";
 import { safeNextPath } from "@/lib/format";
 import type { User } from "@/lib/types";
@@ -24,6 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const registering = mode === "register";
+  const demo = useDemo();
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -41,6 +43,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setBusy(false);
     }
   }
+
+  if (demo) return <DemoNotice what={registering ? "Creating an account" : "Signing in"} />;
 
   return (
     <div className="narrow">

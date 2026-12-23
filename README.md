@@ -25,7 +25,7 @@ pretrained models only; nothing has been trained. It runs locally, also as produ
 | 7C | Extraction and agent evaluation | Harness, frozen protocol and labels done; confirmatory runs pending ([report](docs/experiments/phase-7c-report.md)) |
 | 7D | Regression checks, CI | Built and checked locally; not yet run on GitHub |
 | 8A | Production images, scheduled worker, monitoring, privacy, backups | Built and checked locally on one machine; not deployed |
-| 8B | Cloud deployment | Waiting for approval |
+| 8B | Cloud deployment | Not deployed. Prepared locally: read-only demonstration mode on synthetic data, vulnerability scanning, deployment checklist ([plan](docs/deploy-plan-8b.md)) |
 | 9 | Learning-to-rank, if enough labelled data exists | Planned |
 
 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) has the detailed phases, an audit against the original
@@ -80,7 +80,17 @@ python3 scripts/smoke_test.py http://127.0.0.1:8480
 A Caddy proxy is the only open port; the web app, the API, a one-shot migration container and
 PostgreSQL sit behind it, and an optional worker (`--profile worker`) syncs the job sources on a
 schedule. Guides: [deploy](docs/deploy.md), [operations and metrics](docs/operations.md),
-[privacy, export and deletion](docs/privacy.md), [backup and restore](docs/backup-restore.md).
+[privacy, export and deletion](docs/privacy.md), [backup and restore](docs/backup-restore.md),
+[single-server checklist](docs/deploy-checklist.md).
+
+## Portfolio demonstration
+
+`JOBMATCH_DEMO_MODE=true` turns the same containers into a read-only demonstration on 28 invented
+postings: search and job pages work; registration, sign-in, résumés, the assistant and every other
+endpoint answer 403 from the API; no LLM is called and nothing typed is stored. The features that
+need a person's data are shown in a recorded walkthrough on fictional profiles, with scripted
+model replies labelled as such ([docs/demo-mode.md](docs/demo-mode.md),
+[recording](docs/demo/walkthrough.md)). Portfolio material: [docs/portfolio/](docs/portfolio/).
 
 ## Collect jobs
 
@@ -235,13 +245,17 @@ uv run python -m jobmatch_ai.evals.regression run        # quality gate on fixed
 cd web
 npm run lint && npm run typecheck && npm test && npm run build   # typecheck runs next typegen first
 npm run e2e                      # browser tests: needs the Docker database and Chrome
+npm run e2e:demo                 # the same against the API in demonstration mode
 ```
 
 The browser tests recreate a database called `jobmatch_e2e_test` with five made-up jobs and use
 a scripted assistant: they call no AI service.
 
 GitHub Actions runs all of this on every push and pull request
-([.github/workflows/ci.yml](.github/workflows/ci.yml)), with its own Postgres and no secrets.
+([.github/workflows/ci.yml](.github/workflows/ci.yml)), with its own Postgres and no secrets;
+[security.yml](.github/workflows/security.yml) runs pip-audit, npm audit and Trivy, also weekly
+([docs/security.md](docs/security.md#dependency-and-container-scanning-phase-8b)). Neither has run on
+GitHub yet.
 The quality gate fails the run if a metric falls below its threshold
 ([docs/evals.md](docs/evals.md#7d-regression-checks-and-ci)). Why each design was chosen, with
 the measured evidence and its limits: [docs/design-comparisons.md](docs/design-comparisons.md).

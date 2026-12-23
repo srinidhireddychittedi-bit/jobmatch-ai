@@ -11,6 +11,7 @@ const web = `http://127.0.0.1:${WEB_PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: ["demo.spec.ts"], // playwright.demo.config.ts runs it against a demo backend
   fullyParallel: false,
   workers: 1, // one shared database
   retries: 0,

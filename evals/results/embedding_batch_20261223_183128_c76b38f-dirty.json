@@ -1,0 +1,77 @@
+{
+  "suite": "embedding_batch",
+  "generated_at": "2026-12-23T18:31:28+00:00",
+  "commit": "c76b38f-dirty",
+  "texts": 64,
+  "repeats": 3,
+  "text_chars": 2000,
+  "data": "synthetic: demo-v1:e3af76a3457d",
+  "model": "BAAI/bge-small-en-v1.5",
+  "machine": {
+    "platform": "Linux-6.8.0-117-generic-aarch64-with-glibc2.41",
+    "python": "3.12.16",
+    "cpus": 4
+  },
+  "runs": [
+    {
+      "batch_size": 64,
+      "load_s": 0.23,
+      "peak_after_load_mb": 214.5,
+      "peak_mb": 2050.2,
+      "embed_s": [
+        4.252,
+        4.321,
+        4.436
+      ],
+      "embed_median_s": 4.321,
+      "max_abs_diff_vs_64": 0.0,
+      "min_cosine_vs_64": 0.9999999999999998,
+      "same_top5_neighbours_vs_64": "64/64"
+    },
+    {
+      "batch_size": 32,
+      "load_s": 0.21,
+      "peak_after_load_mb": 214.7,
+      "peak_mb": 1135.3,
+      "embed_s": [
+        4.496,
+        4.558,
+        4.659
+      ],
+      "embed_median_s": 4.558,
+      "max_abs_diff_vs_64": 0.0,
+      "min_cosine_vs_64": 0.9999999999999998,
+      "same_top5_neighbours_vs_64": "64/64"
+    },
+    {
+      "batch_size": 16,
+      "load_s": 0.21,
+      "peak_after_load_mb": 217.5,
+      "peak_mb": 678.8,
+      "embed_s": [
+        4.616,
+        4.69,
+        4.694
+      ],
+      "embed_median_s": 4.69,
+      "max_abs_diff_vs_64": 0.000469207763671875,
+      "min_cosine_vs_64": 0.9999961423162714,
+      "same_top5_neighbours_vs_64": "62/64"
+    },
+    {
+      "batch_size": 8,
+      "load_s": 0.21,
+      "peak_after_load_mb": 214.8,
+      "peak_mb": 448.2,
+      "embed_s": [
+        4.427,
+        4.52,
+        4.483
+      ],
+      "embed_median_s": 4.483,
+      "max_abs_diff_vs_64": 0.0006428658962249756,
+      "min_cosine_vs_64": 0.9999947680927119,
+      "same_top5_neighbours_vs_64": "54/64"
+    }
+  ]
+}

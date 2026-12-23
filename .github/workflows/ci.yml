@@ -146,6 +146,9 @@ jobs:
         working-directory: web
       - run: npx playwright test
         working-directory: web
+      - name: The portfolio demonstration in the browser (demo mode, synthetic jobs)
+        run: npx playwright test -c playwright.demo.config.ts
+        working-directory: web
 
   # Phase 8A: the production images and docker-compose.prod.yml, started as they would be on a
   # server (without the worker, which would contact the real job sources), then checked from
@@ -190,6 +193,22 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose -f docker-compose.prod.yml -p "$COMPOSE_PROJECT" down -v
+      - name: The portfolio demonstration (demo mode, synthetic jobs, no accounts)
+        env:
+          HTTP_PORT: "8481"
+          JOBMATCH_DEMO_MODE: "true"
+          JOBMATCH_JOB_SOURCES: '["demo"]'
+          JOBMATCH_WEB_ORIGINS: '["http://127.0.0.1:8481"]'
+        run: |
+          compose=(docker compose -f docker-compose.prod.yml -p "$COMPOSE_PROJECT-demo")
+          "${compose[@]}" up -d --wait
+          "${compose[@]}" run --rm --no-deps api python -m jobmatch_ai.demo seed
+          status=0
+          python3 scripts/demo_smoke_test.py http://127.0.0.1:8481 || status=$?
+          [ "$status" = 0 ] || "${compose[@]}" logs --no-color
+          "${compose[@]}" down -v
+          exit "$status"
+        shell: bash
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}

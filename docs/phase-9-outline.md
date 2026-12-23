@@ -1,6 +1,7 @@
 # Phase 9B documentation outline
 
-Prepared 2026-12-23 (worktree commit `c52d79b`). An outline for the final portfolio
+Prepared 2026-12-23 (worktree commit `c52d79b`); checklist updated 2026-12-23 after the 8B
+demonstration work. Drafts now exist in [portfolio/](portfolio/). An outline for the final portfolio
 documentation. **It may only use results that exist as saved runs**, each cited with its file.
 Anything not yet measured is listed as pending and must not be written up as a result. Phase 9A
 (learning-to-rank) stays blocked: there are no human labels and no real interactions.
@@ -20,9 +21,9 @@ Anything not yet measured is listed as pending and must not be written up as a r
 
 ### 1. README (portfolio front page)
 - One-paragraph summary: what it does, for whom, what it is not (not deployed, no real users).
-- Architecture diagram (from [deploy.md](deploy.md)) and the request path.
-- Three-minute demo: public search, a recorded walk-through of the signed-in features with
-  fictional data.
+- Architecture diagram ([portfolio/architecture.md](portfolio/architecture.md)) and the request paths.
+- Demonstration: [portfolio/demo-script.md](portfolio/demo-script.md) (search on synthetic data
+  and the recorded walkthrough, [demo-mode.md](demo-mode.md)).
 - Honest status table per phase (from [PROJECT_ROADMAP.md](../PROJECT_ROADMAP.md)).
 - Origin and AI-assistance statement (keep the existing one).
 
@@ -44,8 +45,8 @@ Anything not yet measured is listed as pending and must not be written up as a r
 - 7C protocol: frozen extraction rules, reserved postings, scenario design. **Results: pending.**
 
 ### 4. Reliability and testing
-- Test counts at the 8A commit: 941 backend tests, 14 web unit tests, 24 browser tests, all passing
-  locally on 2026-12-23; regression gate 11/11 metrics.
+- Test counts with the 8B changes: 968 backend tests, 15 web unit tests, 24 browser tests and 5
+  demonstration browser tests, all passing locally on 2026-12-23; regression gate 11/11 metrics.
 - Fault injection: 12 deliberate faults, each caught by at least one test (7D).
 - Graceful degradation tests (8A): LLM down, source down, database down.
 
@@ -55,8 +56,13 @@ Anything not yet measured is listed as pending and must not be written up as a r
 - Measured 2026-12-23: smoke test 15/15; start to healthy 56 s; graceful stop about 1 s; restore
   rehearsal 399 rows / 52 indexes verified, backup 0.09 s and 128,089 bytes on synthetic data
   ([backup-restore.md](backup-restore.md)).
-- Resource profile: API 814 MB with both models, embedding peak 1.2 GB at batch 64
-  ([deploy-plan-8b.md](deploy-plan-8b.md)).
+- Resource profile: API 814 MB with both models; embedding peak 2,050 MB at batch 64 and 679 MB
+  at the new default of 16 on 2,000-character texts
+  ([report](../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md)).
+- Scanning: pip-audit, npm audit, Trivy, Dependabot; the open Pillow advisory
+  ([security.md](security.md#dependency-and-container-scanning-phase-8b)).
+- Demonstration mode enforced by the API ([demo-mode.md](demo-mode.md)); deployment checklist
+  ([deploy-checklist.md](deploy-checklist.md)).
 - Privacy: export, deletion, retention ([privacy.md](privacy.md)).
 - Security self-review and open risks ([security.md](security.md#phase-8a-security-review)).
 
@@ -70,12 +76,35 @@ Anything not yet measured is listed as pending and must not be written up as a r
 - "What I would do next" with reasons: human labels, learning-to-rank once feedback exists,
   load tests, managed failover.
 
-## Pending before 9B can be finished
+## Completion checklist
+
+Done (drafts, to be reviewed by you):
+
+- [x] Architecture diagram: [portfolio/architecture.md](portfolio/architecture.md) (Mermaid; check
+      that GitHub renders it).
+- [x] Evidence-backed summary: [portfolio/project-summary.md](portfolio/project-summary.md).
+- [x] AI/ML contributions guide with accurate wording: [portfolio/ai-ml-guide.md](portfolio/ai-ml-guide.md).
+- [x] Demonstration script and screenshot list: [portfolio/demo-script.md](portfolio/demo-script.md),
+      [portfolio/screenshots.md](portfolio/screenshots.md).
+- [x] Recorded walkthrough on synthetic data: [demo/walkthrough.md](demo/walkthrough.md).
+- [x] Design decisions with evidence: [design-comparisons.md](design-comparisons.md).
+
+Yours to do:
+
+- [ ] Review and commit the 8B work; push when you decide (first hosted CI run).
+- [ ] Capture the screenshots from the list.
+- [ ] Write the personal reflections (placeholder in the AI/ML guide) and "What I learned".
+- [ ] Résumé bullets in your own words, checked against the "words to use" table.
+- [ ] Decide on hosting (deploy-plan §15, items 1–3 and 9–11).
+
+Blocked:
 
 | Item | Blocked on |
 |---|---|
 | 7C extraction and agent confirmatory results | runs finishing; then the report |
+| Holdout guard fix (fail closed) | 7C finishing, then your approval |
 | Human review of any labels | your time; the annotation tool exists |
-| First hosted CI run | pushing the branch (your decision) |
-| Public demo screenshots and URL | 8B approval and deployment |
+| First hosted CI run | pushing the branch (your decision); `security.yml` will report the open Pillow advisory until a fix is released |
+| Public demonstration URL and screenshots of it | hosting decision and deployment |
 | 9A learning-to-rank | human labels or real interactions |
+| README rewrite as the portfolio front page | the items above, so its numbers are final |

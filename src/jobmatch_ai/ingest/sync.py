@@ -66,7 +66,9 @@ from jobmatch_ai.llm.structured import StructuredOutputError
 
 logger = logging.getLogger(__name__)
 
-EMBED_BATCH_SIZE = 64
+# Jobs embedded per commit. Memory is bounded by the embedder's own batch size
+# (JOBMATCH_EMBEDDING_BATCH_SIZE), not by this.
+EMBED_COMMIT_EVERY = 64
 
 # Held by a backfill batch and by a rebuild, so that they never change the same jobs at once.
 EXTRACTION_LOCK = 20261220
@@ -688,8 +690,8 @@ def embed_pending(
     ).all()
 
     embedded: list[int] = []
-    for start in range(0, len(rows), EMBED_BATCH_SIZE):
-        batch = rows[start : start + EMBED_BATCH_SIZE]
+    for start in range(0, len(rows), EMBED_COMMIT_EVERY):
+        batch = rows[start : start + EMBED_COMMIT_EVERY]
         vectors = embedder.embed_documents(
             [embedding_text(r.title, r.name or "", r.location, r.description) for r in batch]
         )

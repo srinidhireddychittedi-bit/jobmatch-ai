@@ -366,6 +366,17 @@ the metrics. Don't change the weights between the two runs.
   non-commercial condition and Groq's terms must be checked again first.
 - **Accepted when:** the deployment can be repeated from the guide and rolled back, and each
   source is credited as its terms require.
+- **Prepared locally (2026-12-23), not deployed:** decisions recorded in
+  [deploy-plan-8b.md §15](docs/deploy-plan-8b.md#15-decisions-needed-from-you): no hosting or
+  domain bought yet, no public LLM, Arbeitnow out of any public instance. Built: a read-only
+  demonstration mode enforced by the API (allow-list, no LLM, nothing stored, `noindex`, source
+  switch) on a synthetic dataset with a recorded walkthrough ([demo-mode.md](docs/demo-mode.md));
+  embedding batch 64 → 16 (peak 2,050 → 679 MB, measured); pip-audit, npm audit, Trivy and
+  Dependabot ([security.md](docs/security.md#dependency-and-container-scanning-phase-8b)); a
+  single-server checklist ([deploy-checklist.md](docs/deploy-checklist.md)); portfolio drafts
+  ([docs/portfolio/](docs/portfolio/)).
+- **Open:** the Pillow advisory (no fixed release yet); the holdout guard fix (after 7C); the
+  first hosted CI run; hosting, domain, off-site backups and monitoring accounts.
 
 ### 9A. Supervised learning-to-rank
 
