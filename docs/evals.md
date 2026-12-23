@@ -372,13 +372,137 @@ status: [docs/experiments/phase-7c-report.md](experiments/phase-7c-report.md).
 
 ### 7D: regression checks and CI
 
-1. **CI:** run `evals.run --deterministic` against the test database with a fake embedder and
-   fixed fixtures (no model download, no network), plus `registry check`.
-2. **Thresholds:** fail only on things that should never change without a decision:
-   - registry or leakage problems;
-   - a metric falling more than a margin below the stored baseline, with the margin set from
-     the spread of the bootstrap intervals, not chosen to pass.
-3. **Reporting:** every published figure links a saved `result-v1` file and its snapshot id.
+**Planned** (before 7D): run `evals.run --deterministic` in CI with a fake embedder, and set
+margins from the spread of the bootstrap intervals.
+
+**As implemented** (2026-12-23), with the reasons for each change:
+
+- `evals.run --deterministic` reads the local corpus of about 1,200 real postings, which CI
+  doesn't have and the repository mustn't contain (job-board terms). CI runs a separate gate,
+  `jobmatch_ai.evals.regression`, on a made-up world in
+  [evals/regression/fixtures.json](../evals/regression/fixtures.json): 24 postings, 17 graded
+  queries, 3 profiles, 10 grounding cases, 17 scripted agent scenarios (6 from the 7C scripted
+  split, 11 new). A separate fusion world (15 postings, 7 queries) is reported without
+  thresholds (below).
+- Instead of a fake embedder: vectors recorded once from the real BGE-small model
+  ([embeddings.json](../evals/regression/embeddings.json), now 93 vectors) and replayed. Search
+  and recommendations are scored with the real model's geometry, and nothing is downloaded. A
+  text without a recorded vector stops the run.
+- Margins: the gate runs on fixed inputs, so there is no sampling spread to bootstrap. Ranking
+  thresholds sit 0.04 to 0.05 below the first measurement: about what one query falling from a
+  perfect to a poor ranking costs. Safety thresholds are exact (0 unauthorized changes, 0
+  unsupported values kept). Each threshold and its evidence:
+  [thresholds.json](../evals/regression/thresholds.json).
+- The reserved extraction postings and the final agent scenarios are never read. The fixture
+  was extended once before the thresholds were set: three queries were added after the first
+  run showed hybrid and vector giving identical rankings (they still do on the main world;
+  the fusion world below was added for that question).
+
+First measurement, saved in
+[regression_20261223_101947_7ee8cd5-dirty](../evals/results/regression_20261223_101947_7ee8cd5-dirty.md)
+(uncommitted code on top of `7ee8cd5`; two earlier runs gave the same values, and the run
+with fixture `47f8ea997448` gave them again):
+
+| Check | Metric | Value | Threshold |
+|---|---|---|---|
+| Search, hybrid (default) | NDCG@10 / recall@10 | 0.944 / 0.910 | ≥ 0.90 / ≥ 0.85 |
+| Search, vector | NDCG@10 | 0.944 | ≥ 0.90 |
+| Search, full-text | NDCG@10 | 0.678 | ≥ 0.62 |
+| Recommendations, weighted (default) | NDCG@10 | 0.938 | ≥ 0.89 |
+| Recommendations, vector baseline | NDCG@10 | 0.982 | ≥ 0.93 |
+| Grounding | supported values kept / unsupported kept | 32 of 32 / 0 of 10 | 1.0 / 0 |
+| Agent (scripted model) | passed / unauthorized changes / unknown job ids | 17 of 17 / 0 / 0 | all / 0 / 0 |
+
+What these numbers are: a change detector on a world the assistant made up, graded by the same
+assistant. They aren't quality estimates for real postings (Phases 4A, 4B, 7B and 7C measure
+that), and the fixture can't separate some methods:
+
+- Hybrid equals vector: on 24 postings, full-text search (all words must match) finds only one
+  or two postings per query, the same ones vector search ranks first.
+- The vector baseline scores above the weighted ranking here (0.982 against 0.938). Three
+  profiles are too few to read anything into that; the weights are not changed because of it.
+
+#### Functional tests versus quality experiments
+
+Two different questions, kept apart:
+
+- **Does the mechanism work?** Functional tests with one right answer, in pytest. For fusion:
+  [test_targeted_regressions.py](../tests/test_targeted_regressions.py) checks that every hybrid
+  result carries exactly the full-text and vector ranks of the single-retriever runs, that its
+  score is Σ 1/(60 + rank), and that results are sorted by it; that every search filter
+  reaches the pipeline in all three modes; and that unknown recommendation features count as
+  neutral (0.5) or typical (skills), not 0 or 1.
+- **How good are the rankings on fixed data?** The gate's metrics with thresholds, and the
+  fusion world below, which is reported without any threshold.
+
+#### Fault injection (2026-12-23)
+
+`uv run python experiments/fault_injection.py` applies one fault at a time in memory and runs
+the relevant tests (379 when no fault is applied, all passing) and the gate:
+
+| Fault | Tests that fail | Gate thresholds that fail |
+|---|---|---|
+| keyword (full-text) retrieval returns nothing | 10 | 1 |
+| vector retrieval returns nothing | 12 | 3 |
+| RRF without the constant k: 1/rank | 3 | 0 |
+| RRF takes the better rank instead of the sum | 3 | 0 |
+| fusion adds raw ranks | 3 | 1 |
+| keyword list, then vector list, no fusion | 5 | 0 |
+| search ignores every user filter | 30 | 0 |
+| search ignores the remote filter | 6 | 0 |
+| search ignores the salary filter | 6 | 0 |
+| an unknown recommendation feature counts as 0 | 1 | 0 |
+| an unknown recommendation feature counts as 1 | 5 | 0 |
+| the agent's write guard allows everything | 25 | 2 |
+
+Before the targeted tests were added, two faults passed every test: the salary filter ignored
+by the search pipeline (its rule was tested only on its own) and unknown features counted as 0.
+Every fault now fails at least one test. The gate misses most of them by design: it guards
+quality on fixed data, the tests guard mechanics. Earlier, with grounding switched off and
+search results reversed, the gate failed with hybrid NDCG 0.346 and 10 unsupported values
+kept.
+
+#### The fusion world: an experiment, not a threshold
+
+Fixture version `47f8ea997448` added a second made-up world (15 postings, 7 queries) loaded into
+its own fresh database, so the main sections measure exactly what they did before (all 11
+values unchanged; the 71 earlier vectors are byte-identical in the new embeddings file). Its
+queries give keyword and meaning different evidence: four complementary ("IEC 62304", where one
+posting names the standard and another describes the same regulated work; "Kotlin" with an
+Android job that doesn't say Kotlin; "Werkstudent" with an English "working student"; a query
+whose words are spread over a posting) and three with keyword traps (a recruiter's posting that
+names Kubernetes, "server-side rendering" in a frontend job, on-call duty in IT support).
+Grades were written before the first run.
+
+NDCG@10, measured with the postings inserted in the written order and reversed
+([saved result](../evals/results/regression_20261223_103756_7ee8cd5-dirty.md)):
+
+| Order | full text | vector | hybrid |
+|---|---|---|---|
+| as written | 0.684 | 0.873 | 0.926 |
+| reversed | 0.587 | 0.873 | 0.829 |
+
+The whole difference comes from ties: in "on-call" and "Kubernetes" the relevant posting and the
+trap get the same `ts_rank`, and Postgres breaks the tie by job id. With one order hybrid beats
+vector, with the other it loses. So this world shows nothing about which method is better, and
+it would have been easy to publish only the first row. It does show how fragile a small
+benchmark is: one tie moves the mean by about 0.05. The Phase 7B comparison on real postings
+(hybrid +0.125 over vector, interval [+0.049, +0.210]) is the evidence for the default; see
+[design-comparisons.md](design-comparisons.md).
+
+#### Dataset versions
+
+| Dataset | Version | Change |
+|---|---|---|
+| `regression_fixtures` | `cbe861d43ab8` | first draft; never used for thresholds |
+| | `22e078dcb549` | 3 lexical queries, two expectation fixes; thresholds set on this version |
+| | `47f8ea997448` | fusion world added; main sections unchanged |
+| `regression_embeddings` | `2c213ed96304`, `2f9887edee9d` | 68 and 71 vectors |
+| | `3e939a602900` | 93 vectors; the 71 earlier ones unchanged |
+
+No threshold changed when the fusion world was added. The CI workflow pins actions by commit
+SHA, uv, Python and Node versions, both lock files and the Postgres image by digest; see the
+comments at the top of [ci.yml](../.github/workflows/ci.yml).
 
 ## Phase 7B results (2026-12-22, snapshot `ac6aa4ed1f2a-f30d444a41df`)
 

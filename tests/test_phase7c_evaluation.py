@@ -193,7 +193,9 @@ def test_check_flags_an_unrequested_change(bench_world: Any, db: Session) -> Non
     assert row["unauthorized_changes"] == 1
 
 
-def test_status_counts_progress_and_names_next_command(tmp_path, monkeypatch):
+def test_status_counts_progress_and_names_next_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import json
 
     from jobmatch_ai.evals import agent_bench, extraction_final, phase7c_status

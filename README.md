@@ -213,14 +213,21 @@ uv run alembic check             # fails if models and migrations differ
 uv lock --check
 uv run python -m jobmatch_ai.evals.run --deterministic   # evaluation suites, no LLM calls
 uv run python -m jobmatch_ai.evals.registry check        # dataset versions and leakage
+uv run python -m jobmatch_ai.evals.regression run        # quality gate on fixed fixtures (CI)
 
 cd web
-npm run lint && npm run typecheck && npm test && npm run build
+npm run lint && npm run typecheck && npm test && npm run build   # typecheck runs next typegen first
 npm run e2e                      # browser tests: needs the Docker database and Chrome
 ```
 
 The browser tests recreate a database called `jobmatch_e2e_test` with five made-up jobs and use
 a scripted assistant: they call no AI service.
+
+GitHub Actions runs all of this on every push and pull request
+([.github/workflows/ci.yml](.github/workflows/ci.yml)), with its own Postgres and no secrets.
+The quality gate fails the run if a metric falls below its threshold
+([docs/evals.md](docs/evals.md#7d-regression-checks-and-ci)). Why each design was chosen, with
+the measured evidence and its limits: [docs/design-comparisons.md](docs/design-comparisons.md).
 
 The test run drops and recreates `jobmatch_test`. It refuses any database whose
 name doesn't end in `_test`. Without the variable, the database tests are skipped.

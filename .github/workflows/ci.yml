@@ -1,0 +1,148 @@
+# Continuous integration: every push and pull request.
+# No secrets are used: no LLM key, no embedding API, no access to anyone's database.
+# Each job starts its own Postgres with pgvector, so a run can't touch real data.
+# Docs: https://docs.github.com/actions/using-containerized-services/about-service-containers
+#
+# Pinned for a reproducible clean checkout:
+#   actions by full commit SHA (a tag can be moved; a SHA can't), with the version as a comment;
+#   uv, Python and Node versions; Python packages by uv.lock (--locked); npm packages by
+#   package-lock.json (npm ci); the database image by digest: pgvector/pgvector:pg17 as pulled
+#   on 2026-12-08 (PostgreSQL 17.12, pgvector 1.0.0), the image the local runs used.
+# Not pinned: the runner image (ubuntu-latest) and the Chrome it ships, used by Playwright.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # tests/conftest.py fails (instead of skipping) database tests when CI is set and no
+  # database is configured, so a green run always includes them.
+  CI: "true"
+  JOBMATCH_DATABASE_URL: postgresql+psycopg://jobmatch:jobmatch@localhost:5432/jobmatch
+  JOBMATCH_TEST_DATABASE_URL: postgresql+psycopg://jobmatch:jobmatch@localhost:5432/jobmatch_test
+  JOBMATCH_E2E_DATABASE_URL: postgresql+psycopg://jobmatch:jobmatch@localhost:5432/jobmatch_e2e_test
+  UV_VERSION: "0.13.13"
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "24"
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+        env:
+          POSTGRES_USER: jobmatch
+          POSTGRES_PASSWORD: jobmatch  # a throwaway container inside the runner, not a secret
+          POSTGRES_DB: jobmatch
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U jobmatch -d jobmatch"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # no token left in .git/config for later steps
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - name: Install dependencies exactly as locked
+        run: uv sync --locked
+      - name: Lock file matches pyproject.toml
+        run: uv lock --check
+      - name: Lint
+        run: uv run ruff check src tests experiments
+      - name: Formatting
+        run: uv run ruff format --check src tests experiments
+      - name: Types
+        run: uv run mypy src tests experiments
+      - name: Migrations apply, match the models, roll back and apply again
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: Datasets match the registry, no leakage
+        run: uv run python -m jobmatch_ai.evals.registry check
+      - name: The frozen Phase 7C extraction protocol is unchanged
+        run: uv run python -m jobmatch_ai.evals.extraction_final check
+      - name: Tests
+        run: uv run pytest
+      - name: Quality regression (fixed fixtures, recorded embeddings, scripted agent)
+        shell: bash
+        run: |
+          set +e -o pipefail
+          uv run python -m jobmatch_ai.evals.regression run --out regression-report | tee regression.txt
+          status=$?
+          { echo '### Quality regression'; echo '```'; cat regression.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck  # runs `next typegen` first: a clean checkout has no .next/types
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    # The real web app against the real API with scripted AI (tests/e2e_server.py).
+    # Uses the Google Chrome that GitHub's Ubuntu image already has (playwright.config.ts).
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+        env:
+          POSTGRES_USER: jobmatch
+          POSTGRES_PASSWORD: jobmatch
+          POSTGRES_DB: jobmatch
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U jobmatch -d jobmatch"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright test
+        working-directory: web

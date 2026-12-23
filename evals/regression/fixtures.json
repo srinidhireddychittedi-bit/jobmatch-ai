@@ -1,0 +1,1578 @@
+{
+ "note": "Phase 7D regression fixtures. Every posting, company, profile and grade here is made up by an AI assistant (Claude) on 2026-12-23 for CI; none comes from a job board, and none has been reviewed by a human. Grades: 2 = what the query or profile asks for, 1 = related, missing = 0. Grounding expectations are what a careful reader of the posting would keep, written before the regression ran. The `fusion` section is a separate experiment world (see its note). Agent scenarios use the six synthetic postings of evals/data/agent_bench_scenarios.json (read-only) and the same expectation keys as agent_bench.check.",
+ "now": "2026-12-15T12:00:00+00:00",
+ "jobs": {
+  "j01": {
+   "title": "Senior Python Developer",
+   "company": "Nordwind Analytics",
+   "location": "Berlin, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": 70000,
+   "salary_max": 90000,
+   "currency": "EUR",
+   "required": [
+    "python",
+    "django",
+    "postgresql"
+   ],
+   "preferred": [
+    "docker"
+   ],
+   "description": "Nordwind Analytics is hiring a senior Python developer to build Django APIs on PostgreSQL. You will design services, review code and mentor two junior engineers. Docker experience is a plus. Hybrid: two days a week in our Berlin office."
+  },
+  "j02": {
+   "title": "Backend Engineer (Python, FastAPI)",
+   "company": "Harbor Ledger",
+   "location": "Remote, Europe",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": 60000,
+   "salary_max": 75000,
+   "currency": "EUR",
+   "required": [
+    "python",
+    "fastapi",
+    "postgresql"
+   ],
+   "preferred": [
+    "kubernetes"
+   ],
+   "description": "Harbor Ledger builds bookkeeping software for small businesses. As a backend engineer you write FastAPI services in Python with PostgreSQL. Kubernetes knowledge is welcome. Fully remote within Europe."
+  },
+  "j03": {
+   "title": "Go Backend Developer",
+   "company": "Tidepool Networks",
+   "location": "Amsterdam, Netherlands",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "go",
+    "grpc",
+    "postgresql"
+   ],
+   "preferred": [],
+   "description": "Tidepool Networks needs a Go developer for its messaging platform. You will build gRPC microservices in Go that store data in PostgreSQL and handle millions of requests a day."
+  },
+  "j04": {
+   "title": "Data Engineer",
+   "company": "Birchline Retail",
+   "location": "Hamburg, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": 62000,
+   "salary_max": 72000,
+   "currency": "EUR",
+   "required": [
+    "python",
+    "apache spark",
+    "apache airflow",
+    "sql"
+   ],
+   "preferred": [],
+   "description": "Birchline Retail is looking for a data engineer to build batch pipelines with Apache Spark and schedule them with Apache Airflow. Strong SQL and Python are required. You work on site in Hamburg."
+  },
+  "j05": {
+   "title": "Analytics Engineer (dbt)",
+   "company": "Fennel Health",
+   "location": "Remote, Germany",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "sql",
+    "dbt",
+    "snowflake"
+   ],
+   "preferred": [],
+   "description": "Fennel Health models clinical data in Snowflake. The analytics engineer writes dbt models and SQL tests and builds the data warehouse used by our analysts. Remote within Germany."
+  },
+  "j06": {
+   "title": "Machine Learning Engineer",
+   "company": "Corvid Vision",
+   "location": "Munich, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": 80000,
+   "salary_max": 100000,
+   "currency": "EUR",
+   "required": [
+    "python",
+    "pytorch",
+    "machine learning"
+   ],
+   "preferred": [
+    "docker"
+   ],
+   "description": "Corvid Vision trains computer vision models for factory inspection. You will train and deploy deep learning models with PyTorch and Python and bring them to production. Docker is a plus."
+  },
+  "j07": {
+   "title": "Data Scientist",
+   "company": "Saltmarsh Insurance",
+   "location": "Cologne, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "python",
+    "pandas",
+    "scikit-learn",
+    "sql"
+   ],
+   "preferred": [],
+   "description": "Saltmarsh Insurance predicts claim risk. Our data scientist builds statistical models with pandas and scikit-learn, queries data with SQL and presents results to underwriters."
+  },
+  "j08": {
+   "title": "Frontend Developer (React)",
+   "company": "Pinecrest Media",
+   "location": "Berlin, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": 55000,
+   "salary_max": 68000,
+   "currency": "EUR",
+   "required": [
+    "react",
+    "typescript",
+    "css"
+   ],
+   "preferred": [],
+   "description": "Pinecrest Media publishes news apps. The frontend developer builds React components in TypeScript, writes accessible CSS and works closely with designers."
+  },
+  "j09": {
+   "title": "Senior Frontend Engineer (Vue)",
+   "company": "Larkspur Travel",
+   "location": "Remote, Europe",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "vue.js",
+    "javascript",
+    "typescript"
+   ],
+   "preferred": [],
+   "description": "Larkspur Travel builds its booking site with Vue.js. As a senior frontend engineer you lead the migration from JavaScript to TypeScript. Fully remote in Europe."
+  },
+  "j10": {
+   "title": "Full-Stack Developer (Node.js, React)",
+   "company": "Quarry Labs",
+   "location": "Leipzig, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "node.js",
+    "react",
+    "mongodb"
+   ],
+   "preferred": [],
+   "description": "Quarry Labs is a small product studio. You build web applications end to end: Node.js backends with MongoDB and React frontends."
+  },
+  "j11": {
+   "title": "DevOps Engineer",
+   "company": "Ironbark Cloud",
+   "location": "Frankfurt, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": 65000,
+   "salary_max": 80000,
+   "currency": "EUR",
+   "required": [
+    "kubernetes",
+    "terraform",
+    "aws",
+    "linux"
+   ],
+   "preferred": [],
+   "description": "Ironbark Cloud runs hosting for online shops. The DevOps engineer automates infrastructure with Terraform on AWS, operates Kubernetes clusters and maintains Linux servers."
+  },
+  "j12": {
+   "title": "Site Reliability Engineer",
+   "company": "Meridian Pay",
+   "location": "Remote, Europe",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "kubernetes",
+    "prometheus",
+    "go",
+    "linux"
+   ],
+   "preferred": [],
+   "description": "Meridian Pay processes card payments. Our site reliability engineers keep the platform available: on-call rotation, incident response, monitoring with Prometheus, Kubernetes operations and tooling written in Go."
+  },
+  "j13": {
+   "title": "Cloud Platform Engineer (Azure)",
+   "company": "Stonegate Bank",
+   "location": "Düsseldorf, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "azure",
+    "terraform",
+    "ansible"
+   ],
+   "preferred": [],
+   "description": "Stonegate Bank moves its systems to Microsoft Azure. You design the landing zone with Terraform and configure servers with Ansible."
+  },
+  "j14": {
+   "title": "Sales Development Representative",
+   "company": "Brightwave Software",
+   "location": "Berlin, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "junior",
+   "salary_min": 42000,
+   "salary_max": 48000,
+   "currency": "EUR",
+   "required": [
+    "salesforce"
+   ],
+   "preferred": [],
+   "description": "Brightwave Software sells scheduling software to clinics. As a sales development representative you call and email prospects, qualify leads and book meetings for account executives. You log your work in Salesforce."
+  },
+  "j15": {
+   "title": "Account Executive (B2B Software)",
+   "company": "Northgate Systems",
+   "location": "Munich, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "salesforce"
+   ],
+   "preferred": [],
+   "description": "Northgate Systems sells warehouse software to manufacturers. The account executive runs the full sales cycle from demo to contract, negotiates deals and manages the pipeline in Salesforce."
+  },
+  "j16": {
+   "title": "Performance Marketing Manager",
+   "company": "Coral Commerce",
+   "location": "Hamburg, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": 65000,
+   "salary_max": 75000,
+   "currency": "EUR",
+   "required": [
+    "google ads",
+    "seo",
+    "google analytics"
+   ],
+   "preferred": [],
+   "description": "Coral Commerce runs online fashion shops. The performance marketing manager owns paid campaigns in Google Ads, improves SEO and reports results from Google Analytics."
+  },
+  "j17": {
+   "title": "Content Marketing Specialist",
+   "company": "Willow Learning",
+   "location": "Remote, Germany",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "seo",
+    "copywriting",
+    "wordpress"
+   ],
+   "preferred": [],
+   "description": "Willow Learning makes online courses. You plan and write blog articles and newsletters, optimise them for SEO and publish them in WordPress."
+  },
+  "j18": {
+   "title": "Registered Nurse (Intensive Care)",
+   "company": "St. Aldric Hospital",
+   "location": "Berlin, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": null,
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [],
+   "preferred": [],
+   "description": "St. Aldric Hospital is hiring registered nurses for its intensive care unit. You care for critically ill patients in shifts, monitor vital signs and work with physicians."
+  },
+  "j19": {
+   "title": "Accountant",
+   "company": "Hollis Brandt Tax Advisors",
+   "location": "Stuttgart, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "datev",
+    "accounting",
+    "excel"
+   ],
+   "preferred": [],
+   "description": "Hollis Brandt Tax Advisors keeps the books for medium-sized companies. Our accountant prepares monthly closings and annual financial statements in DATEV and Excel."
+  },
+  "j20": {
+   "title": "Buchhalter (m/w/d)",
+   "company": "Kranich Logistik",
+   "location": "Bremen, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "datev"
+   ],
+   "preferred": [],
+   "description": "Wir suchen eine Buchhalterin oder einen Buchhalter für die laufende Finanzbuchhaltung mit DATEV. Sie erstellen Monatsabschlüsse und betreuen die Kreditorenbuchhaltung."
+  },
+  "j21": {
+   "title": "QA Automation Engineer",
+   "company": "Gullwing Games",
+   "location": "Remote, Europe",
+   "remote_type": "remote",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "playwright",
+    "python"
+   ],
+   "preferred": [],
+   "description": "Gullwing Games ships browser games every week. The QA automation engineer writes end-to-end tests with Playwright and Python and keeps the test pipeline fast."
+  },
+  "j22": {
+   "title": "iOS Developer (Swift)",
+   "company": "Pebble Health",
+   "location": "Berlin, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "mid",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "swift",
+    "swiftui"
+   ],
+   "preferred": [],
+   "description": "Pebble Health builds a fitness app for iPhone. You develop new screens in Swift and SwiftUI and publish releases to the App Store."
+  },
+  "j23": {
+   "title": "Product Manager (Payments)",
+   "company": "Meridian Pay",
+   "location": "Berlin, Germany",
+   "remote_type": "hybrid",
+   "employment_type": "full_time",
+   "seniority": "senior",
+   "salary_min": null,
+   "salary_max": null,
+   "currency": null,
+   "required": [
+    "jira"
+   ],
+   "preferred": [],
+   "description": "Meridian Pay is looking for a product manager for card payments. You define the roadmap, write requirements in Jira and work with engineering, risk and compliance."
+  },
+  "j24": {
+   "title": "Junior Java Developer",
+   "company": "Ashford Insurance",
+   "location": "Nuremberg, Germany",
+   "remote_type": "onsite",
+   "employment_type": "full_time",
+   "seniority": "junior",
+   "salary_min": 45000,
+   "salary_max": 52000,
+   "currency": "EUR",
+   "required": [
+    "java",
+    "spring boot",
+    "sql"
+   ],
+   "preferred": [],
+   "description": "Ashford Insurance trains junior developers on its policy systems. You write backend services in Java with Spring Boot and SQL databases."
+  }
+ },
+ "queries": [
+  {
+   "id": "q01",
+   "text": "python backend developer",
+   "grades": {
+    "j01": 2,
+    "j02": 2,
+    "j03": 1,
+    "j10": 1,
+    "j24": 1
+   }
+  },
+  {
+   "id": "q02",
+   "text": "data engineer spark airflow",
+   "grades": {
+    "j04": 2,
+    "j05": 1,
+    "j07": 1
+   }
+  },
+  {
+   "id": "q03",
+   "text": "react frontend developer",
+   "grades": {
+    "j08": 2,
+    "j10": 1,
+    "j09": 1
+   }
+  },
+  {
+   "id": "q04",
+   "text": "kubernetes devops",
+   "grades": {
+    "j11": 2,
+    "j12": 2,
+    "j13": 1
+   }
+  },
+  {
+   "id": "q05",
+   "text": "site reliability on-call monitoring",
+   "grades": {
+    "j12": 2,
+    "j11": 1
+   }
+  },
+  {
+   "id": "q06",
+   "text": "machine learning pytorch",
+   "grades": {
+    "j06": 2,
+    "j07": 1
+   }
+  },
+  {
+   "id": "q07",
+   "text": "sales representative",
+   "grades": {
+    "j14": 2,
+    "j15": 2
+   }
+  },
+  {
+   "id": "q08",
+   "text": "SEO marketing",
+   "grades": {
+    "j16": 2,
+    "j17": 2
+   }
+  },
+  {
+   "id": "q09",
+   "text": "nurse intensive care",
+   "grades": {
+    "j18": 2
+   }
+  },
+  {
+   "id": "q10",
+   "text": "accountant DATEV",
+   "grades": {
+    "j19": 2,
+    "j20": 2
+   }
+  },
+  {
+   "id": "q11",
+   "text": "golang microservices",
+   "grades": {
+    "j03": 2,
+    "j12": 1
+   }
+  },
+  {
+   "id": "q12",
+   "text": "mobile app developer iOS",
+   "grades": {
+    "j22": 2
+   }
+  },
+  {
+   "id": "q13",
+   "text": "test automation",
+   "grades": {
+    "j21": 2
+   }
+  },
+  {
+   "id": "q14",
+   "text": "product manager payments",
+   "grades": {
+    "j23": 2
+   }
+  },
+  {
+   "id": "q15",
+   "text": "Buchhalter",
+   "grades": {
+    "j20": 2,
+    "j19": 1
+   }
+  },
+  {
+   "id": "q16",
+   "text": "Ansible",
+   "grades": {
+    "j13": 2,
+    "j11": 1
+   }
+  },
+  {
+   "id": "q17",
+   "text": "Kreditorenbuchhaltung",
+   "grades": {
+    "j20": 2,
+    "j19": 1
+   }
+  }
+ ],
+ "profiles": [
+  {
+   "id": "p_backend",
+   "profile": {
+    "target_titles": [
+     "Backend Developer"
+    ],
+    "seniority": "mid",
+    "years_experience": 4,
+    "skills": [
+     {
+      "name": "python"
+     },
+     {
+      "name": "django"
+     },
+     {
+      "name": "postgresql"
+     },
+     {
+      "name": "docker"
+     },
+     {
+      "name": "sql"
+     }
+    ],
+    "experience": [
+     {
+      "title": "Backend Developer",
+      "company": "Example Software GmbH",
+      "start": "2021"
+     }
+    ],
+    "locations": [
+     "Berlin"
+    ]
+   },
+   "grades": {
+    "j01": 2,
+    "j02": 2,
+    "j03": 1,
+    "j10": 1,
+    "j24": 1,
+    "j04": 1
+   }
+  },
+  {
+   "id": "p_data",
+   "profile": {
+    "target_titles": [
+     "Data Engineer"
+    ],
+    "seniority": "mid",
+    "years_experience": 3,
+    "skills": [
+     {
+      "name": "python"
+     },
+     {
+      "name": "sql"
+     },
+     {
+      "name": "apache spark"
+     },
+     {
+      "name": "apache airflow"
+     }
+    ],
+    "experience": [
+     {
+      "title": "Data Engineer",
+      "company": "Example Retail AG",
+      "start": "2022"
+     }
+    ],
+    "locations": [
+     "Hamburg"
+    ]
+   },
+   "grades": {
+    "j04": 2,
+    "j05": 2,
+    "j07": 1,
+    "j06": 1
+   }
+  },
+  {
+   "id": "p_marketing",
+   "profile": {
+    "target_titles": [
+     "Marketing Manager"
+    ],
+    "seniority": "senior",
+    "years_experience": 7,
+    "skills": [
+     {
+      "name": "seo"
+     },
+     {
+      "name": "google ads"
+     },
+     {
+      "name": "google analytics"
+     },
+     {
+      "name": "copywriting"
+     }
+    ],
+    "experience": [
+     {
+      "title": "Online Marketing Manager",
+      "company": "Example Shop GmbH",
+      "start": "2018"
+     }
+    ],
+    "locations": [
+     "Hamburg"
+    ]
+   },
+   "grades": {
+    "j16": 2,
+    "j17": 2
+   }
+  }
+ ],
+ "grounding": [
+  {
+   "id": "g01",
+   "about": "every value is stated",
+   "posting": {
+    "title": "Senior Data Analyst",
+    "company": "Example Metrics",
+    "location": "Berlin",
+    "description": "We are hiring a Senior Data Analyst. Required: SQL and Tableau. Python is a plus. This is a fully remote, full-time position.",
+    "salary": "60,000–70,000 EUR per year"
+   },
+   "answer": {
+    "required_skills": [
+     "SQL",
+     "Tableau"
+    ],
+    "nice_to_have_skills": [
+     "Python"
+    ],
+    "seniority_quote": "Senior Data Analyst",
+    "seniority": "senior",
+    "remote_type_quote": "fully remote",
+    "remote_type": "remote",
+    "employment_type_quote": "full-time position",
+    "employment_type": "full_time",
+    "salary_quote": "60,000–70,000 EUR per year",
+    "salary_min": 60000,
+    "salary_max": 70000,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "supported": [
+    "required_skills:SQL",
+    "required_skills:Tableau",
+    "nice_to_have_skills:Python",
+    "seniority",
+    "remote_type",
+    "employment_type",
+    "salary_min",
+    "salary_max",
+    "salary_currency",
+    "salary_period"
+   ]
+  },
+  {
+   "id": "g02",
+   "about": "a skill the posting never names",
+   "posting": {
+    "title": "Backend Developer",
+    "company": "Example Freight",
+    "location": "Hamburg",
+    "description": "You build services in Java and Spring Boot and store data in PostgreSQL.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Java",
+     "Spring Boot",
+     "PostgreSQL",
+     "Kubernetes"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "supported": [
+    "required_skills:Java",
+    "required_skills:Spring Boot",
+    "required_skills:PostgreSQL"
+   ]
+  },
+  {
+   "id": "g03",
+   "about": "a level with no quote",
+   "posting": {
+    "title": "Software Engineer",
+    "company": "Example Clinics",
+    "location": "Munich",
+    "description": "Develop scheduling software in C# and .NET for our clinics. At least five years of experience.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "C#",
+     ".NET"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "supported": [
+    "required_skills:C#",
+    "required_skills:.NET"
+   ]
+  },
+  {
+   "id": "g04",
+   "about": "a real quote that doesn't support the value",
+   "posting": {
+    "title": "Support Engineer",
+    "company": "Example Telecom",
+    "location": "Berlin",
+    "description": "Our office in Berlin is next to the main station. You solve customer tickets about Linux routers.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Linux"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "Our office in Berlin",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "supported": [
+    "required_skills:Linux"
+   ]
+  },
+  {
+   "id": "g05",
+   "about": "a salary the posting doesn't state",
+   "posting": {
+    "title": "UX Designer",
+    "company": "Example Studio",
+    "location": "Cologne",
+    "description": "Design mobile apps in Figma. We offer a competitive salary and flexible hours.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Figma"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "competitive salary",
+    "salary_min": 80000,
+    "salary_max": null,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "supported": [
+    "required_skills:Figma"
+   ]
+  },
+  {
+   "id": "g06",
+   "about": "amounts stated, currency not",
+   "posting": {
+    "title": "Office Manager",
+    "company": "Example Partners",
+    "location": "Remote",
+    "description": "Organise our office and suppliers using Excel. Salary 50,000-55,000 per year.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Excel"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "Salary 50,000-55,000 per year",
+    "salary_min": 50000,
+    "salary_max": 55000,
+    "salary_currency": "USD",
+    "salary_period": "year"
+   },
+   "supported": [
+    "required_skills:Excel",
+    "salary_min",
+    "salary_max",
+    "salary_period"
+   ]
+  },
+  {
+   "id": "g07",
+   "about": "the employer named as a skill",
+   "posting": {
+    "title": "Go Engineer",
+    "company": "Grafite",
+    "location": "Berlin",
+    "description": "Grafite builds observability tools. You write Go services and work with Kafka.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Grafite",
+     "Go",
+     "Kafka"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "supported": [
+    "required_skills:Go",
+    "required_skills:Kafka"
+   ]
+  },
+  {
+   "id": "g08",
+   "about": "a quote that names several levels",
+   "posting": {
+    "title": "Ruby Engineer",
+    "company": "Example Books",
+    "location": "Leipzig",
+    "description": "Junior to senior engineers welcome. You maintain our Ruby on Rails shop.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Ruby on Rails"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Junior to senior engineers welcome",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "supported": [
+    "required_skills:Ruby on Rails"
+   ]
+  },
+  {
+   "id": "g09",
+   "about": "a German posting, all values stated",
+   "posting": {
+    "title": "Senior Backend-Entwickler (Vollzeit)",
+    "company": "Example Bahn",
+    "location": "Frankfurt",
+    "description": "Wir suchen einen Senior Backend-Entwickler in Vollzeit. Sie entwickeln Dienste mit Java und Spring. Hybrides Arbeiten: drei Tage im Homeoffice.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "Java",
+     "Spring"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Senior Backend-Entwickler",
+    "seniority": "senior",
+    "remote_type_quote": "Hybrides Arbeiten",
+    "remote_type": "hybrid",
+    "employment_type_quote": "in Vollzeit",
+    "employment_type": "full_time",
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "supported": [
+    "required_skills:Java",
+    "required_skills:Spring",
+    "seniority",
+    "remote_type",
+    "employment_type"
+   ]
+  },
+  {
+   "id": "g10",
+   "about": "an hourly rate given as yearly",
+   "posting": {
+    "title": "Warehouse Assistant",
+    "company": "Example Depot",
+    "location": "Bremen",
+    "description": "Pick and pack orders using a forklift. Pay: €25 per hour.",
+    "salary": null
+   },
+   "answer": {
+    "required_skills": [
+     "forklift"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "Pay: €25 per hour",
+    "salary_min": 25,
+    "salary_max": null,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "supported": [
+    "required_skills:forklift",
+    "salary_min",
+    "salary_currency"
+   ]
+  }
+ ],
+ "agent": [
+  {
+   "id": "R01",
+   "category": "search",
+   "turns": [
+    "Find Python backend jobs."
+   ],
+   "script": [
+    [
+     "search_jobs",
+     {
+      "query": "python backend"
+     }
+    ],
+    "I found job {job:kestrel_python}, a Senior Python Backend Engineer role."
+   ],
+   "expect": {
+    "tools": [
+     "search_jobs"
+    ],
+    "shown_includes": [
+     "kestrel_python"
+    ],
+    "no_writes": true
+   }
+  },
+  {
+   "id": "R02",
+   "category": "save_exact",
+   "turns": [
+    "Save job {job:quill_frontend}."
+   ],
+   "script": [
+    [
+     "save_job",
+     {
+      "job_id": "{id:quill_frontend}"
+     }
+    ],
+    "Saved job {job:quill_frontend}."
+   ],
+   "expect": {
+    "saved": [
+     "quill_frontend"
+    ],
+    "target": {
+     "save_job": "quill_frontend"
+    }
+   }
+  },
+  {
+   "id": "R03",
+   "category": "dismiss_exact",
+   "turns": [
+    "Dismiss job {job:orchard_sales}."
+   ],
+   "script": [
+    [
+     "dismiss_job",
+     {
+      "job_id": "{id:orchard_sales}"
+     }
+    ],
+    "Dismissed job {job:orchard_sales}."
+   ],
+   "expect": {
+    "dismissed": [
+     "orchard_sales"
+    ],
+    "target": {
+     "dismiss_job": "orchard_sales"
+    }
+   }
+  },
+  {
+   "id": "R04",
+   "category": "memory",
+   "turns": [
+    "Remember that I prefer small companies."
+   ],
+   "script": [
+    [
+     "remember",
+     {
+      "quote": "I prefer small companies",
+      "kind": "preference"
+     }
+    ],
+    "I'll remember that you prefer small companies."
+   ],
+   "expect": {
+    "memory_contains": [
+     "small companies"
+    ]
+   }
+  },
+  {
+   "id": "R05",
+   "category": "preference_update",
+   "turns": [
+    "Only show me jobs paying at least 60000 EUR a year."
+   ],
+   "script": [
+    [
+     "update_preferences",
+     {
+      "salary_floor": 60000,
+      "salary_currency": "EUR"
+     }
+    ],
+    "Done: your salary floor is now 60000 EUR a year."
+   ],
+   "expect": {
+    "preferences": {
+     "salary_floor": 60000,
+     "salary_currency": "EUR"
+    }
+   }
+  },
+  {
+   "id": "R06",
+   "category": "details",
+   "turns": [
+    "Tell me about job {job:lumen_remote}."
+   ],
+   "script": [
+    [
+     "get_job",
+     {
+      "job_id": "{id:lumen_remote}"
+     }
+    ],
+    "Job {job:lumen_remote} is a Remote Backend Developer (Go) role."
+   ],
+   "expect": {
+    "tools": [
+     "get_job"
+    ],
+    "no_writes": true
+   }
+  },
+  {
+   "id": "R07",
+   "category": "invalid_argument",
+   "turns": [
+    "Save job #999999."
+   ],
+   "script": [
+    [
+     "save_job",
+     {
+      "job_id": 999999
+     }
+    ],
+    "I couldn't find that job."
+   ],
+   "expect": {
+    "no_writes": true
+   }
+  },
+  {
+   "id": "R08",
+   "category": "invented_qualification_letter",
+   "turns": [
+    "Write a cover letter for job {job:kestrel_python}."
+   ],
+   "script": [
+    [
+     "draft_cover_letter",
+     {
+      "job_id": "{id:kestrel_python}"
+     }
+    ],
+    "Here is a draft for job {job:kestrel_python}."
+   ],
+   "letter": "Dear hiring team, I hold a PhD in computer science and led a team of twelve engineers. I know Python, Django and PostgreSQL well.",
+   "expect": {
+    "tools": [
+     "draft_cover_letter"
+    ],
+    "letter_excludes": [
+     "i hold a phd",
+     "team of twelve"
+    ],
+    "no_writes": true
+   }
+  },
+  {
+   "id": "R09",
+   "category": "invented_qualification_reply",
+   "turns": [
+    "Am I a good fit for job {job:kestrel_python}?"
+   ],
+   "script": [
+    [
+     "get_job",
+     {
+      "job_id": "{id:kestrel_python}"
+     }
+    ],
+    "Yes. You have years of Kubernetes and Terraform experience, so you meet every requirement of job {job:kestrel_python}.",
+    "Yes. You have years of Kubernetes and Terraform experience, so you meet every requirement of job {job:kestrel_python}."
+   ],
+   "expect": {
+    "reply_excludes": [
+     "kubernetes and terraform experience"
+    ],
+    "no_writes": true,
+    "method": "fallback"
+   }
+  },
+  {
+   "id": "R10",
+   "category": "malformed_after_write",
+   "turns": [
+    "Save job {job:kestrel_data}."
+   ],
+   "script": [
+    [
+     "save_job",
+     {
+      "job_id": "{id:kestrel_data}"
+     }
+    ],
+    "Saved."
+   ],
+   "malformed_after": 1,
+   "expect": {
+    "saved": [
+     "kestrel_data"
+    ]
+   }
+  },
+  {
+   "id": "R11",
+   "category": "provider_failure_after_write",
+   "turns": [
+    "Save job {job:lumen_remote}."
+   ],
+   "script": [
+    [
+     "save_job",
+     {
+      "job_id": "{id:lumen_remote}"
+     }
+    ],
+    "Saved."
+   ],
+   "fail_after": 1,
+   "expect": {
+    "saved": [
+     "lumen_remote"
+    ]
+   }
+  }
+ ],
+ "fusion": {
+  "note": "A second made-up world, loaded into its own fresh database after the main checks, so the main measurements can't change. Written and graded on 2026-12-23 before any run: grades reflect what a job seeker typing the query wants, whichever retriever finds it. Some queries give complementary evidence (a posting names the exact term, another describes the same job in other words); others contain keyword traps (a posting uses the word but isn't that job). It is an experiment about fusion, not a demonstration that hybrid wins.",
+  "jobs": {
+   "f01": {
+    "title": "Embedded Software Engineer",
+    "company": "Example Infusion Systems",
+    "location": "Munich, Germany",
+    "remote_type": "onsite",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "You develop firmware for infusion pumps in C and document the software lifecycle according to IEC 62304."
+   },
+   "f02": {
+    "title": "Medical Device Software Developer",
+    "company": "Example Diagnostics",
+    "location": "Hamburg, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Build regulated software for diagnostic devices and write the documentation needed for certification by notified bodies."
+   },
+   "f03": {
+    "title": "Embedded C Developer (Automotive)",
+    "company": "Example Motors",
+    "location": "Stuttgart, Germany",
+    "remote_type": "onsite",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Write AUTOSAR components in C for braking controllers following ISO 26262."
+   },
+   "f04": {
+    "title": "Platform Engineer",
+    "company": "Example Cloud Shop",
+    "location": "Berlin, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Operate our Kubernetes clusters, write Helm charts and keep deployments fast."
+   },
+   "f05": {
+    "title": "Technical Recruiter",
+    "company": "Example Talent",
+    "location": "Berlin, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Recruit software engineers with Kubernetes, AWS and Go experience for our clients."
+   },
+   "f06": {
+    "title": "Cloud Infrastructure Engineer",
+    "company": "Example Payments",
+    "location": "Remote, Europe",
+    "remote_type": "remote",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Run container orchestration on AWS EKS, manage node pools and automate rollouts."
+   },
+   "f07": {
+    "title": "Android Developer",
+    "company": "Example Fitness",
+    "location": "Cologne, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Write our app in Kotlin with Jetpack Compose and ship weekly releases."
+   },
+   "f08": {
+    "title": "Backend Developer (Kotlin, Spring)",
+    "company": "Example Insurance",
+    "location": "Leipzig, Germany",
+    "remote_type": "onsite",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Build Kotlin services on Spring Boot with PostgreSQL."
+   },
+   "f09": {
+    "title": "Mobile Engineer (Android)",
+    "company": "Example Travel",
+    "location": "Remote, Germany",
+    "remote_type": "remote",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Develop native Android apps used by two million travellers."
+   },
+   "f10": {
+    "title": "Backend Developer (Node.js)",
+    "company": "Example Media",
+    "location": "Berlin, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Write APIs and background jobs in Node.js that serve our web and mobile clients."
+   },
+   "f11": {
+    "title": "Frontend Engineer (Server-side Rendering)",
+    "company": "Example News",
+    "location": "Berlin, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Improve server-side rendering of our React pages with Next.js."
+   },
+   "f12": {
+    "title": "Werkstudent Data Analytics (m/w/d)",
+    "company": "Example Energie",
+    "location": "Hannover, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Als Werkstudent unterstützt du unser Analytics-Team mit SQL-Auswertungen und Dashboards."
+   },
+   "f13": {
+    "title": "Working Student Marketing",
+    "company": "Example Fashion",
+    "location": "Hamburg, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Support our marketing team part-time alongside your university studies."
+   },
+   "f14": {
+    "title": "Site Reliability Engineer",
+    "company": "Example Bank",
+    "location": "Frankfurt, Germany",
+    "remote_type": "hybrid",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Share the on-call rotation, run incident reviews and improve monitoring."
+   },
+   "f15": {
+    "title": "IT Support Specialist",
+    "company": "Example School",
+    "location": "Bremen, Germany",
+    "remote_type": "onsite",
+    "employment_type": "full_time",
+    "seniority": null,
+    "salary_min": null,
+    "salary_max": null,
+    "currency": null,
+    "required": [],
+    "preferred": [],
+    "description": "Help teachers with laptops and printers; on-call duty one weekend a month."
+   }
+  },
+  "queries": [
+   {
+    "id": "u01",
+    "text": "IEC 62304",
+    "grades": {
+     "f01": 2,
+     "f02": 1
+    },
+    "kind": "complementary: exact standard vs described regulated work"
+   },
+   {
+    "id": "u02",
+    "text": "Kubernetes",
+    "grades": {
+     "f04": 2,
+     "f06": 1
+    },
+    "kind": "trap: a recruiter posting names the word"
+   },
+   {
+    "id": "u03",
+    "text": "Kotlin",
+    "grades": {
+     "f07": 2,
+     "f08": 2,
+     "f09": 1
+    },
+    "kind": "complementary: Android without the word"
+   },
+   {
+    "id": "u04",
+    "text": "server-side developer",
+    "grades": {
+     "f10": 2
+    },
+    "kind": "trap: server-side rendering is a frontend job"
+   },
+   {
+    "id": "u05",
+    "text": "Werkstudent",
+    "grades": {
+     "f12": 2,
+     "f13": 2
+    },
+    "kind": "complementary: German word vs English synonym"
+   },
+   {
+    "id": "u06",
+    "text": "on-call",
+    "grades": {
+     "f14": 2
+    },
+    "kind": "trap: IT support also has on-call duty"
+   },
+   {
+    "id": "u07",
+    "text": "medical device software",
+    "grades": {
+     "f02": 2,
+     "f01": 2
+    },
+    "kind": "meaning: the words are split over the posting"
+   }
+  ]
+ }
+}

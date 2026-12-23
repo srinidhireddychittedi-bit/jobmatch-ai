@@ -20,7 +20,7 @@ Each phase starts only after it is approved.
 | 7A | One evaluation command, human labelling, versioned datasets | Done: runner, registry, snapshots, metrics, comparisons, blind annotation. No human labels yet |
 | 7B | Larger search and recommendation benchmarks | Done: 80 queries, 25 candidates, AI labels |
 | 7C | Larger extraction and agent evaluations | Infrastructure, frozen protocol, blind AI labels and 42 scenarios done; scripted and development runs pass. Confirmatory runs wait for the code-freeze commit and quota |
-| 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
+| 7D | Regression tests, CI, design comparisons | Built and checked locally (2026-12-23): CI workflow, quality gate, targeted fault tests, [design comparisons](docs/design-comparisons.md). Not yet run on GitHub; waits in a separate worktree until 7C is done |
 | 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
 | 8B | Cloud deployment, dashboard, real-user feedback | Blocked until a deployment is approved |
 | 9A | Supervised learning-to-rank | Blocked by missing labels |
@@ -324,9 +324,14 @@ the metrics. Don't change the weights between the two runs.
 
 ### 7D. Regression tests and CI
 
-- **Done:** deterministic tests with stand-ins for the LLM and embedding models.
-- **Tasks:** GitHub Actions for tests, Ruff, mypy and migrations; a check that fails if search
-  quality drops on a small fixed dataset; a document of design comparisons.
+- **Done:** deterministic tests with stand-ins for the LLM and embedding models. GitHub Actions
+  workflow (backend, frontend, browser tests; actions, tools and the database image pinned)
+  and the quality gate `evals.regression` on made-up fixtures with recorded embeddings. Fault
+  injection (`experiments/fault_injection.py`): 12 deliberate faults, each now failing at
+  least one test. A fusion experiment showing that a small benchmark can flip on a tie.
+  [Design comparisons](docs/design-comparisons.md) from the measured results. All steps pass
+  locally with no API key.
+- **Open:** the first run on GitHub (only a hosted run counts as "CI passes").
 - **Accepted when:** CI passes with no API key and makes no real model call.
 
 ### 8A. Production infrastructure
