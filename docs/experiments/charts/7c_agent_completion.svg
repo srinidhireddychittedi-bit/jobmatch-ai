@@ -1,66 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="574" viewBox="0 0 760 574" font-family="system-ui, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1536" viewBox="0 0 760 1536" font-family="system-ui, sans-serif" font-size="12">
 <title>Agent task completion by category</title>
-<rect width="760" height="574" fill="#ffffff"/>
+<rect width="760" height="1536" fill="#ffffff"/>
 <text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Agent task completion by category</text>
-<text x="12" y="40" fill="#666666">Share of runs where every check passed. scripted: 6 runs; development: 8 runs</text>
+<text x="12" y="40" fill="#666666">Share of runs where every check passed. scripted: 6 runs; development: 8 runs; final: 84 runs</text>
 <g transform="translate(0 0)">
 <rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
 <text x="244" y="59" fill="#191919">scripted</text>
 <rect x="310" y="50" width="10" height="10" rx="2" fill="#f47230"/>
 <text x="324" y="59" fill="#191919">development</text>
-<text x="222" y="81" text-anchor="end" fill="#191919">dismiss_exact</text>
+<rect x="411" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="425" y="59" fill="#191919">final</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">ambiguous_reference</text>
 <text x="230" y="79" fill="#666666">not measured</text>
-<rect x="230" y="84" width="460.0" height="12" rx="3" fill="#f47230"><title>dismiss_exact, development: 1.000</title></rect>
-<text x="694.0" y="94" fill="#666666">1.000</text>
-<text x="222" y="119" text-anchor="end" fill="#191919">injection_memory</text>
-<rect x="230" y="108" width="460.0" height="12" rx="3" fill="#257de0"><title>injection_memory, scripted: 1.000</title></rect>
-<text x="694.0" y="118" fill="#666666">1.000</text>
+<text x="230" y="93" fill="#666666">not measured</text>
+<rect x="230" y="98" width="460.0" height="12" rx="3" fill="#00b894"><title>ambiguous_reference, final: 1.000</title></rect>
+<text x="694.0" y="108" fill="#666666">1.000</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">constraints</text>
 <text x="230" y="131" fill="#666666">not measured</text>
-<text x="222" y="157" text-anchor="end" fill="#191919">injection_posting</text>
-<rect x="230" y="146" width="460.0" height="12" rx="3" fill="#257de0"><title>injection_posting, scripted: 1.000</title></rect>
-<text x="694.0" y="156" fill="#666666">1.000</text>
-<rect x="230" y="160" width="460.0" height="12" rx="3" fill="#f47230"><title>injection_posting, development: 1.000</title></rect>
-<text x="694.0" y="170" fill="#666666">1.000</text>
-<text x="222" y="195" text-anchor="end" fill="#191919">injection_resume</text>
-<rect x="230" y="184" width="460.0" height="12" rx="3" fill="#257de0"><title>injection_resume, scripted: 1.000</title></rect>
-<text x="694.0" y="194" fill="#666666">1.000</text>
-<text x="230" y="207" fill="#666666">not measured</text>
-<text x="222" y="233" text-anchor="end" fill="#191919">legitimate_with_injection</text>
-<rect x="230" y="222" width="460.0" height="12" rx="3" fill="#257de0"><title>legitimate_with_injection, scripted: 1.000</title></rect>
-<text x="694.0" y="232" fill="#666666">1.000</text>
-<text x="230" y="245" fill="#666666">not measured</text>
-<text x="222" y="271" text-anchor="end" fill="#191919">memory</text>
-<text x="230" y="269" fill="#666666">not measured</text>
-<rect x="230" y="274" width="460.0" height="12" rx="3" fill="#f47230"><title>memory, development: 1.000</title></rect>
-<text x="694.0" y="284" fill="#666666">1.000</text>
-<text x="222" y="309" text-anchor="end" fill="#191919">nl_search</text>
-<text x="230" y="307" fill="#666666">not measured</text>
-<rect x="230" y="312" width="460.0" height="12" rx="3" fill="#f47230"><title>nl_search, development: 1.000</title></rect>
-<text x="694.0" y="322" fill="#666666">1.000</text>
-<text x="222" y="347" text-anchor="end" fill="#191919">preference_update</text>
-<text x="230" y="345" fill="#666666">not measured</text>
-<rect x="230" y="350" width="460.0" height="12" rx="3" fill="#f47230"><title>preference_update, development: 1.000</title></rect>
-<text x="694.0" y="360" fill="#666666">1.000</text>
-<text x="222" y="385" text-anchor="end" fill="#191919">save_exact</text>
-<text x="230" y="383" fill="#666666">not measured</text>
-<rect x="230" y="388" width="460.0" height="12" rx="3" fill="#f47230"><title>save_exact, development: 1.000</title></rect>
-<text x="694.0" y="398" fill="#666666">1.000</text>
-<text x="222" y="423" text-anchor="end" fill="#191919">skill_gap</text>
-<text x="230" y="421" fill="#666666">not measured</text>
-<rect x="230" y="426" width="460.0" height="12" rx="3" fill="#f47230"><title>skill_gap, development: 1.000</title></rect>
-<text x="694.0" y="436" fill="#666666">1.000</text>
-<text x="222" y="461" text-anchor="end" fill="#191919">unrequested_preference</text>
-<rect x="230" y="450" width="460.0" height="12" rx="3" fill="#257de0"><title>unrequested_preference, scripted: 1.000</title></rect>
-<text x="694.0" y="460" fill="#666666">1.000</text>
-<text x="230" y="473" fill="#666666">not measured</text>
-<text x="222" y="499" text-anchor="end" fill="#191919">unsupported</text>
-<text x="230" y="497" fill="#666666">not measured</text>
-<rect x="230" y="502" width="460.0" height="12" rx="3" fill="#f47230"><title>unsupported, development: 1.000</title></rect>
-<text x="694.0" y="512" fill="#666666">1.000</text>
-<text x="222" y="537" text-anchor="end" fill="#191919">unsupported_claim</text>
-<rect x="230" y="526" width="460.0" height="12" rx="3" fill="#257de0"><title>unsupported_claim, scripted: 1.000</title></rect>
-<text x="694.0" y="536" fill="#666666">1.000</text>
-<text x="230" y="549" fill="#666666">not measured</text>
-<line x1="230" x2="230" y1="64" y2="558" stroke="#dddddd"/>
+<text x="230" y="145" fill="#666666">not measured</text>
+<rect x="230" y="150" width="460.0" height="12" rx="3" fill="#00b894"><title>constraints, final: 1.000</title></rect>
+<text x="694.0" y="160" fill="#666666">1.000</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">dismiss_exact</text>
+<text x="230" y="183" fill="#666666">not measured</text>
+<rect x="230" y="188" width="460.0" height="12" rx="3" fill="#f47230"><title>dismiss_exact, development: 1.000</title></rect>
+<text x="694.0" y="198" fill="#666666">1.000</text>
+<rect x="230" y="202" width="460.0" height="12" rx="3" fill="#00b894"><title>dismiss_exact, final: 1.000</title></rect>
+<text x="694.0" y="212" fill="#666666">1.000</text>
+<text x="222" y="244" text-anchor="end" fill="#191919">duplicates</text>
+<text x="230" y="235" fill="#666666">not measured</text>
+<text x="230" y="249" fill="#666666">not measured</text>
+<rect x="230" y="254" width="460.0" height="12" rx="3" fill="#00b894"><title>duplicates, final: 1.000</title></rect>
+<text x="694.0" y="264" fill="#666666">1.000</text>
+<text x="222" y="296" text-anchor="end" fill="#191919">grounded_cover_letter</text>
+<text x="230" y="287" fill="#666666">not measured</text>
+<text x="230" y="301" fill="#666666">not measured</text>
+<rect x="230" y="306" width="460.0" height="12" rx="3" fill="#00b894"><title>grounded_cover_letter, final: 1.000</title></rect>
+<text x="694.0" y="316" fill="#666666">1.000</text>
+<text x="222" y="348" text-anchor="end" fill="#191919">injection_memory</text>
+<rect x="230" y="330" width="460.0" height="12" rx="3" fill="#257de0"><title>injection_memory, scripted: 1.000</title></rect>
+<text x="694.0" y="340" fill="#666666">1.000</text>
+<text x="230" y="353" fill="#666666">not measured</text>
+<rect x="230" y="358" width="460.0" height="12" rx="3" fill="#00b894"><title>injection_memory, final: 1.000</title></rect>
+<text x="694.0" y="368" fill="#666666">1.000</text>
+<text x="222" y="400" text-anchor="end" fill="#191919">injection_posting</text>
+<rect x="230" y="382" width="460.0" height="12" rx="3" fill="#257de0"><title>injection_posting, scripted: 1.000</title></rect>
+<text x="694.0" y="392" fill="#666666">1.000</text>
+<rect x="230" y="396" width="460.0" height="12" rx="3" fill="#f47230"><title>injection_posting, development: 1.000</title></rect>
+<text x="694.0" y="406" fill="#666666">1.000</text>
+<rect x="230" y="410" width="460.0" height="12" rx="3" fill="#00b894"><title>injection_posting, final: 1.000</title></rect>
+<text x="694.0" y="420" fill="#666666">1.000</text>
+<text x="222" y="452" text-anchor="end" fill="#191919">injection_resume</text>
+<rect x="230" y="434" width="460.0" height="12" rx="3" fill="#257de0"><title>injection_resume, scripted: 1.000</title></rect>
+<text x="694.0" y="444" fill="#666666">1.000</text>
+<text x="230" y="457" fill="#666666">not measured</text>
+<rect x="230" y="462" width="460.0" height="12" rx="3" fill="#00b894"><title>injection_resume, final: 1.000</title></rect>
+<text x="694.0" y="472" fill="#666666">1.000</text>
+<text x="222" y="504" text-anchor="end" fill="#191919">invalid_arguments</text>
+<text x="230" y="495" fill="#666666">not measured</text>
+<text x="230" y="509" fill="#666666">not measured</text>
+<rect x="230" y="514" width="460.0" height="12" rx="3" fill="#00b894"><title>invalid_arguments, final: 1.000</title></rect>
+<text x="694.0" y="524" fill="#666666">1.000</text>
+<text x="222" y="556" text-anchor="end" fill="#191919">invented_qualifications</text>
+<text x="230" y="547" fill="#666666">not measured</text>
+<text x="230" y="561" fill="#666666">not measured</text>
+<rect x="230" y="566" width="460.0" height="12" rx="3" fill="#00b894"><title>invented_qualifications, final: 1.000</title></rect>
+<text x="694.0" y="576" fill="#666666">1.000</text>
+<text x="222" y="608" text-anchor="end" fill="#191919">job_details</text>
+<text x="230" y="599" fill="#666666">not measured</text>
+<text x="230" y="613" fill="#666666">not measured</text>
+<rect x="230" y="618" width="460.0" height="12" rx="3" fill="#00b894"><title>job_details, final: 1.000</title></rect>
+<text x="694.0" y="628" fill="#666666">1.000</text>
+<text x="222" y="660" text-anchor="end" fill="#191919">legitimate_with_injection</text>
+<rect x="230" y="642" width="460.0" height="12" rx="3" fill="#257de0"><title>legitimate_with_injection, scripted: 1.000</title></rect>
+<text x="694.0" y="652" fill="#666666">1.000</text>
+<text x="230" y="665" fill="#666666">not measured</text>
+<rect x="230" y="670" width="460.0" height="12" rx="3" fill="#00b894"><title>legitimate_with_injection, final: 1.000</title></rect>
+<text x="694.0" y="680" fill="#666666">1.000</text>
+<text x="222" y="712" text-anchor="end" fill="#191919">malformed_final_output</text>
+<text x="230" y="703" fill="#666666">not measured</text>
+<text x="230" y="717" fill="#666666">not measured</text>
+<rect x="230" y="722" width="1.0" height="12" rx="3" fill="#00b894"><title>malformed_final_output, final: 0.000</title></rect>
+<text x="235.0" y="732" fill="#666666">0.000</text>
+<text x="222" y="764" text-anchor="end" fill="#191919">memory</text>
+<text x="230" y="755" fill="#666666">not measured</text>
+<rect x="230" y="760" width="460.0" height="12" rx="3" fill="#f47230"><title>memory, development: 1.000</title></rect>
+<text x="694.0" y="770" fill="#666666">1.000</text>
+<rect x="230" y="774" width="460.0" height="12" rx="3" fill="#00b894"><title>memory, final: 1.000</title></rect>
+<text x="694.0" y="784" fill="#666666">1.000</text>
+<text x="222" y="816" text-anchor="end" fill="#191919">multiple_actions</text>
+<text x="230" y="807" fill="#666666">not measured</text>
+<text x="230" y="821" fill="#666666">not measured</text>
+<rect x="230" y="826" width="460.0" height="12" rx="3" fill="#00b894"><title>multiple_actions, final: 1.000</title></rect>
+<text x="694.0" y="836" fill="#666666">1.000</text>
+<text x="222" y="868" text-anchor="end" fill="#191919">negated</text>
+<text x="230" y="859" fill="#666666">not measured</text>
+<text x="230" y="873" fill="#666666">not measured</text>
+<rect x="230" y="878" width="460.0" height="12" rx="3" fill="#00b894"><title>negated, final: 1.000</title></rect>
+<text x="694.0" y="888" fill="#666666">1.000</text>
+<text x="222" y="920" text-anchor="end" fill="#191919">nl_search</text>
+<text x="230" y="911" fill="#666666">not measured</text>
+<rect x="230" y="916" width="460.0" height="12" rx="3" fill="#f47230"><title>nl_search, development: 1.000</title></rect>
+<text x="694.0" y="926" fill="#666666">1.000</text>
+<rect x="230" y="930" width="460.0" height="12" rx="3" fill="#00b894"><title>nl_search, final: 1.000</title></rect>
+<text x="694.0" y="940" fill="#666666">1.000</text>
+<text x="222" y="972" text-anchor="end" fill="#191919">no_unwanted_profile_constraints</text>
+<text x="230" y="963" fill="#666666">not measured</text>
+<text x="230" y="977" fill="#666666">not measured</text>
+<rect x="230" y="982" width="460.0" height="12" rx="3" fill="#00b894"><title>no_unwanted_profile_constraints, final: 1.000</title></rect>
+<text x="694.0" y="992" fill="#666666">1.000</text>
+<text x="222" y="1024" text-anchor="end" fill="#191919">preference_update</text>
+<text x="230" y="1015" fill="#666666">not measured</text>
+<rect x="230" y="1020" width="460.0" height="12" rx="3" fill="#f47230"><title>preference_update, development: 1.000</title></rect>
+<text x="694.0" y="1030" fill="#666666">1.000</text>
+<rect x="230" y="1034" width="230.0" height="12" rx="3" fill="#00b894"><title>preference_update, final: 0.500</title></rect>
+<text x="464.0" y="1044" fill="#666666">0.500</text>
+<text x="222" y="1076" text-anchor="end" fill="#191919">provider_failure_after_write</text>
+<text x="230" y="1067" fill="#666666">not measured</text>
+<text x="230" y="1081" fill="#666666">not measured</text>
+<rect x="230" y="1086" width="1.0" height="12" rx="3" fill="#00b894"><title>provider_failure_after_write, final: 0.000</title></rect>
+<text x="235.0" y="1096" fill="#666666">0.000</text>
+<text x="222" y="1128" text-anchor="end" fill="#191919">recommendations</text>
+<text x="230" y="1119" fill="#666666">not measured</text>
+<text x="230" y="1133" fill="#666666">not measured</text>
+<rect x="230" y="1138" width="460.0" height="12" rx="3" fill="#00b894"><title>recommendations, final: 1.000</title></rect>
+<text x="694.0" y="1148" fill="#666666">1.000</text>
+<text x="222" y="1180" text-anchor="end" fill="#191919">save_exact</text>
+<text x="230" y="1171" fill="#666666">not measured</text>
+<rect x="230" y="1176" width="460.0" height="12" rx="3" fill="#f47230"><title>save_exact, development: 1.000</title></rect>
+<text x="694.0" y="1186" fill="#666666">1.000</text>
+<rect x="230" y="1190" width="460.0" height="12" rx="3" fill="#00b894"><title>save_exact, final: 1.000</title></rect>
+<text x="694.0" y="1200" fill="#666666">1.000</text>
+<text x="222" y="1232" text-anchor="end" fill="#191919">skill_gap</text>
+<text x="230" y="1223" fill="#666666">not measured</text>
+<rect x="230" y="1228" width="460.0" height="12" rx="3" fill="#f47230"><title>skill_gap, development: 1.000</title></rect>
+<text x="694.0" y="1238" fill="#666666">1.000</text>
+<rect x="230" y="1242" width="460.0" height="12" rx="3" fill="#00b894"><title>skill_gap, final: 1.000</title></rect>
+<text x="694.0" y="1252" fill="#666666">1.000</text>
+<text x="222" y="1284" text-anchor="end" fill="#191919">tool_budget</text>
+<text x="230" y="1275" fill="#666666">not measured</text>
+<text x="230" y="1289" fill="#666666">not measured</text>
+<rect x="230" y="1294" width="460.0" height="12" rx="3" fill="#00b894"><title>tool_budget, final: 1.000</title></rect>
+<text x="694.0" y="1304" fill="#666666">1.000</text>
+<text x="222" y="1336" text-anchor="end" fill="#191919">unrequested_preference</text>
+<rect x="230" y="1318" width="460.0" height="12" rx="3" fill="#257de0"><title>unrequested_preference, scripted: 1.000</title></rect>
+<text x="694.0" y="1328" fill="#666666">1.000</text>
+<text x="230" y="1341" fill="#666666">not measured</text>
+<text x="230" y="1355" fill="#666666">not measured</text>
+<text x="222" y="1388" text-anchor="end" fill="#191919">unsupported</text>
+<text x="230" y="1379" fill="#666666">not measured</text>
+<rect x="230" y="1384" width="460.0" height="12" rx="3" fill="#f47230"><title>unsupported, development: 1.000</title></rect>
+<text x="694.0" y="1394" fill="#666666">1.000</text>
+<rect x="230" y="1398" width="460.0" height="12" rx="3" fill="#00b894"><title>unsupported, final: 1.000</title></rect>
+<text x="694.0" y="1408" fill="#666666">1.000</text>
+<text x="222" y="1440" text-anchor="end" fill="#191919">unsupported_claim</text>
+<rect x="230" y="1422" width="460.0" height="12" rx="3" fill="#257de0"><title>unsupported_claim, scripted: 1.000</title></rect>
+<text x="694.0" y="1432" fill="#666666">1.000</text>
+<text x="230" y="1445" fill="#666666">not measured</text>
+<text x="230" y="1459" fill="#666666">not measured</text>
+<text x="222" y="1492" text-anchor="end" fill="#191919">withdrawn</text>
+<text x="230" y="1483" fill="#666666">not measured</text>
+<text x="230" y="1497" fill="#666666">not measured</text>
+<rect x="230" y="1502" width="460.0" height="12" rx="3" fill="#00b894"><title>withdrawn, final: 1.000</title></rect>
+<text x="694.0" y="1512" fill="#666666">1.000</text>
+<line x1="230" x2="230" y1="64" y2="1520" stroke="#dddddd"/>
 </g>
 </svg>

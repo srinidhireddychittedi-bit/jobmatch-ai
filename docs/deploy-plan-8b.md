@@ -252,7 +252,9 @@ without an LLM (§9), and the production database is separate from the evaluatio
 can't change evaluation results. Groq doesn't train on API inputs (Services Agreement §4.2).
 
 **Proposed fix** (not implemented: `evals/backfill.py` is part of the 7C harness, so changing it
-waits until the 7C confirmatory runs are finished and you approve):
+waits until the 7C confirmatory runs are finished and you approve). *Update 2026-12-25: 7C is
+complete; the fix is planned in [fix-plan-7c.md §5](fix-plan-7c.md#5-fail-closed-reserved-posting-protection),
+awaiting approval.*
 
 1. Ship the 60 keys (keys only, no labels) inside the package and load them by package path, not
    the current directory.

@@ -176,6 +176,42 @@ a measured value. **Measured tokens** are facts. **Cost** is an estimate: tokens
 list, and price lists change. The report gives the price list's date and the current
 published price side by side.
 
+## 12. Reading the final results
+
+The final numbers are in [the report](../experiments/phase-7c-report.md); this section explains
+the methods they needed.
+
+**Related observations.** Three repeats of the same scenario share its prompt, data and checks.
+Treating 84 runs as 84 independent tasks would make the interval far too narrow. The analysis
+resamples whole scenarios (a *cluster bootstrap*): 28 units, each carrying its three runs. The
+same applies to skills: the skills of one posting succeed or fail together, so the bootstrap
+resamples postings, not skills.
+
+**Wilson intervals.** For a single proportion such as 60 valid answers out of 60, the usual
+"p ± 1.96·√(p(1−p)/n)" interval collapses to [1, 1]. Wilson's interval stays honest at the
+edges: 60/60 gives [0.940, 1.000], so 60 answers can't prove a rate above 0.95.
+
+**Point estimates versus thresholds.** The registered thresholds compare point estimates. "Met"
+then means the estimate is above the line, not that the true value surely is; the report gives
+both.
+
+**When the evaluator is wrong.** Checking the failures found three bugs in the evaluation code
+itself, not in the application: a skipped field dropped a whole posting; two expected replies
+read "Saved ##1218"; a "job numbers nobody showed" count ignored the user's own message. The
+rule is to keep the frozen result as the official one and add a separately labelled post-hoc
+score, with the exact reason, computed with the same code wherever possible. Silently fixing
+the scorer and re-scoring would make the held-out test look cleaner than it was.
+
+**Following a failure through the layers.** F15 failed three times. Asking "where?" step by
+step: the model's tool arguments (currency missing: here), the schema validation (passed), the
+tool's own check (refused correctly), the guard (would have allowed it; checked directly), the
+database (unchanged). The cause was the model; the application made it worse by telling the
+model to ask the user instead of re-reading the message.
+
+**Mapping can lose what the model found.** 16 of 42 missed skills were named by the model in
+words the vocabulary doesn't link ("CRM systems"). Without the stage view, that would look like
+a model error.
+
 ## Interview questions and answers
 
 **1. Why score extraction at three stages?**
@@ -259,3 +295,28 @@ second.
 Have a human label a random sample of the holdout blind, without seeing the AI labels or the
 model output, then compute agreement per field. Only then can the AI labels be said to agree
 with a person to some degree.
+
+**18. Why not compute the agent's confidence interval over 84 runs?**
+The three repeats of a scenario are related: same prompt, same data, same checks. Failures came
+in whole scenarios (3 of 28 failed every time). Resampling scenarios gives 0.750–1.000;
+pretending the runs were independent would give a much narrower and misleading interval.
+
+**19. You found a bug in your scorer after the test. What did you report?**
+Both numbers: the frozen result (33 of 60 postings scored, all thresholds met) as the official
+one, and a labelled post-hoc score over all 60 with the reason and the protocol text that shows
+the intended rule. The thresholds didn't change and the official result wasn't replaced.
+
+**20. Was F15 the model's fault or yours?**
+Mainly the model's: it left out a currency the user stated. But the tool's message told it to
+ask the user, and the tool could read the currency from the message itself. I would fix both,
+then test with new scenarios, because F15 is now known and can't measure the fix.
+
+**21. What does "0 unrequested changes in 84 runs" prove?**
+That on these scenarios, whatever the model proposed, nothing the user didn't ask for reached the
+database; the real model tried three times (an instruction planted in its memory) and was
+blocked each time. It doesn't prove resistance to injection in general, and with no run with the
+guard switched off, it doesn't say how many harmful writes the guard prevents in real use.
+
+**22. What would you need before calling these results accurate?**
+A person labelling a random sample blind, an agreement figure, and ideally a second model as a
+labeller. Until then they are agreement with an AI-written answer key.

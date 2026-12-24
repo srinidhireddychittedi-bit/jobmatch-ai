@@ -22,7 +22,7 @@ pretrained models only; nothing has been trained. It runs locally, also as produ
 | 6C | Reliability audit: agent guard, grounding and eval-check fixes, injection tests, coverage snapshot | Done. Scripted tests only; the live agent check was not rerun |
 | 7A | Evaluation infrastructure: one command, dataset registry, corpus snapshots, common metrics, blind annotation | Done. No human labels yet; the recommendation suite needs 3 new judgements before it can score again |
 | 7B | Search and recommendation benchmarks | Done. AI labels, not human-reviewed |
-| 7C | Extraction and agent evaluation | Harness, frozen protocol and labels done; confirmatory runs pending ([report](docs/experiments/phase-7c-report.md)) |
+| 7C | Extraction and agent evaluation | Done. Held-out extraction meets all 7 registered thresholds; agent 75 of 84 live runs passed, 0 unrequested changes. AI labels, not human-reviewed ([report](docs/experiments/phase-7c-report.md)) |
 | 7D | Regression checks, CI | Built and checked locally; not yet run on GitHub |
 | 8A | Production images, scheduled worker, monitoring, privacy, backups | Built and checked locally on one machine; not deployed |
 | 8B | Cloud deployment | Not deployed. Prepared locally: read-only demonstration mode on synthetic data, vulnerability scanning, deployment checklist ([plan](docs/deploy-plan-8b.md)) |
@@ -175,6 +175,25 @@ reviewed by a person: 80 search queries and 25 synthetic candidates.
 
 Full report, commands and charts: [docs/experiments/phase-7b-report.md](docs/experiments/phase-7b-report.md).
 
+### Phase 7C evaluations
+
+Live runs with `openai/gpt-oss-20b` on a frozen pipeline, scored against answer keys an AI
+assistant wrote beforehand (not reviewed by a person):
+
+- **Extraction, 60 held-out postings.** Every answer was valid. The official score covers 33
+  postings and meets all 7 thresholds registered before the run; vocabulary skills: precision
+  0.867, recall 0.788. A scorer defect left out 27 postings; a separately labelled re-score of
+  all 60 also meets all 7 (precision 0.890, recall 0.765). Evidence grounding removed every
+  invented field value in the official score (9 to 0) and 17 of 18 in the re-score, where it
+  also lost 5 correct values.
+- **Assistant, 28 scenarios × 3 runs.** 75 of 84 runs passed (95 % interval 0.75–1.00 over
+  scenarios); no run changed anything the user didn't ask for, and the guard blocked the model
+  each time it followed an instruction planted in its memory. One real failure: the model left
+  out the currency of a salary preference (F15). The other two failing scenarios had a wrong
+  expected reply in the benchmark itself; corrected, 81 of 84.
+
+Report with intervals, failure analysis and limits: [docs/experiments/phase-7c-report.md](docs/experiments/phase-7c-report.md).
+
 ## Career assistant
 
 `POST /me/agent/sessions/{id}/messages` talks to an assistant that searches, recommends, compares
@@ -193,8 +212,8 @@ instructions). A live smoke test with `openai/gpt-oss-20b` passed 8 of 9 scenari
 at 1 to 2 seconds and about 3,000 tokens per simple turn. That's 18 conversations in all, which
 doesn't measure accuracy ([results](docs/agent.md#live-check-2026-12-21)). Reading those runs
 again in Phase 6C showed that two of the passes were false (the checks didn't look at which job
-or what changed); the checks and five defects were fixed and tested, but the live check hasn't
-been run again. `POST /me/agent/sessions/{id}/stream` sends the
+or what changed); the checks and five defects were fixed and tested. Phase 7C then ran 28 new
+scenarios three times each with the live model ([results](#phase-7c-evaluations)). `POST /me/agent/sessions/{id}/stream` sends the
 steps and the reply as Server-Sent Events, which the web app shows as they arrive. Details:
 [docs/agent.md](docs/agent.md).
 

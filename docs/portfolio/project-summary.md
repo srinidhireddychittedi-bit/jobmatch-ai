@@ -38,11 +38,13 @@ dataset version.
 | Weighted recommendations | practical relevance +0.189 [+0.096, +0.286], role relevance −0.068 [−0.121, −0.003] vs similarity alone | a trade-off, not a win; 15 invented profiles | [§4](../design-comparisons.md#4-vector-only-vs-weighted-recommendations) |
 | Evidence grounding | values the posting doesn't state: 9 → 0; correct values lost: 3 | 20 postings; rules partly fitted to them | [§5](../design-comparisons.md#5-evidence-grounding-before-vs-after) |
 | Write guard | 8 of 8 scripted unrequested writes blocked; 8 of 8 development scenarios passed on the real model, 3 replies from the fallback | no live "guard off" comparison | [§6](../design-comparisons.md#6-agent-reliability-safeguards) |
+| Held-out extraction (7C) | 60 of 60 valid answers; vocabulary skills precision 0.867, recall 0.788; all 7 registered thresholds met; invented values after grounding 0 | official frozen scorer judged 33 of 60 postings; a post-hoc view of all 60 gives 0.890 / 0.765, also 7 of 7; AI labels | [phase-7c-report §4](../experiments/phase-7c-report.md#4-extraction-results) |
+| Live assistant runs (7C) | 75 of 84 runs passed (28 scenarios × 3), 0 unrequested changes, 3 of 3 memory-injected writes blocked | synthetic scenarios with AI-written expectations; post-hoc 81 of 84 after correcting a benchmark defect; F15 is a genuine model failure | [phase-7c-report §5](../experiments/phase-7c-report.md#5-agent-results) |
 | Embedding batch 64 → 16 | peak memory 2,050 → 679 MB, about 9 % slower; vectors equal to within 0.0005 | synthetic texts, one machine | [report](../../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md) |
 
-**Pending:** the Phase 7C held-out extraction and final agent runs are in progress and have not
-been looked at ([phase-7c-report.md](../experiments/phase-7c-report.md)). No confirmatory 7C
-number exists yet.
+The 7C rows are live model evaluations scored by code against AI-written answer keys, not
+human-validated results. Quote the official numbers; give the post-hoc ones only with that label
+([phase-7c-report.md §8](../experiments/phase-7c-report.md#8-evaluator-defects-and-post-hoc-views)).
 
 ## Engineering checks (local, 2026-12-23)
 

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="346" viewBox="0 0 760 346" font-family="system-ui, sans-serif" font-size="12">
+<title>Extraction field accuracy before (A) and after (B) grounding, 60 postings</title>
+<rect width="760" height="346" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Extraction field accuracy before (A) and after (B) grounding, 60 postings</text>
+<text x="12" y="40" fill="#666666">POST-HOC per-field skips, right / judged. AI labels, not human-reviewed.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">A</text>
+<rect x="261" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="275" y="59" fill="#191919">B</text>
+<text x="222" y="81" text-anchor="end" fill="#191919">seniority</text>
+<rect x="230" y="70" width="396.9" height="12" rx="3" fill="#257de0"><title>seniority, A: 0.863</title></rect>
+<text x="630.9" y="80" fill="#666666">0.863</text>
+<rect x="230" y="84" width="432.9" height="12" rx="3" fill="#f47230"><title>seniority, B: 0.941</title></rect>
+<text x="666.9" y="94" fill="#666666">0.941</text>
+<text x="222" y="119" text-anchor="end" fill="#191919">remote_type</text>
+<rect x="230" y="108" width="391.5" height="12" rx="3" fill="#257de0"><title>remote_type, A: 0.851</title></rect>
+<text x="625.5" y="118" fill="#666666">0.851</text>
+<rect x="230" y="122" width="440.4" height="12" rx="3" fill="#f47230"><title>remote_type, B: 0.957</title></rect>
+<text x="674.4" y="132" fill="#666666">0.957</text>
+<text x="222" y="157" text-anchor="end" fill="#191919">employment_type</text>
+<rect x="230" y="146" width="441.6" height="12" rx="3" fill="#257de0"><title>employment_type, A: 0.960</title></rect>
+<text x="675.6" y="156" fill="#666666">0.960</text>
+<rect x="230" y="160" width="441.6" height="12" rx="3" fill="#f47230"><title>employment_type, B: 0.960</title></rect>
+<text x="675.6" y="170" fill="#666666">0.960</text>
+<text x="222" y="195" text-anchor="end" fill="#191919">salary_min</text>
+<rect x="230" y="184" width="452.2" height="12" rx="3" fill="#257de0"><title>salary_min, A: 0.983</title></rect>
+<text x="686.2" y="194" fill="#666666">0.983</text>
+<rect x="230" y="198" width="444.4" height="12" rx="3" fill="#f47230"><title>salary_min, B: 0.966</title></rect>
+<text x="678.4" y="208" fill="#666666">0.966</text>
+<text x="222" y="233" text-anchor="end" fill="#191919">salary_max</text>
+<rect x="230" y="222" width="460.0" height="12" rx="3" fill="#257de0"><title>salary_max, A: 1.000</title></rect>
+<text x="694.0" y="232" fill="#666666">1.000</text>
+<rect x="230" y="236" width="460.0" height="12" rx="3" fill="#f47230"><title>salary_max, B: 1.000</title></rect>
+<text x="694.0" y="246" fill="#666666">1.000</text>
+<text x="222" y="271" text-anchor="end" fill="#191919">salary_currency</text>
+<rect x="230" y="260" width="460.0" height="12" rx="3" fill="#257de0"><title>salary_currency, A: 1.000</title></rect>
+<text x="694.0" y="270" fill="#666666">1.000</text>
+<rect x="230" y="274" width="452.2" height="12" rx="3" fill="#f47230"><title>salary_currency, B: 0.983</title></rect>
+<text x="686.2" y="284" fill="#666666">0.983</text>
+<text x="222" y="309" text-anchor="end" fill="#191919">salary_period</text>
+<rect x="230" y="298" width="413.2" height="12" rx="3" fill="#257de0"><title>salary_period, A: 0.898</title></rect>
+<text x="647.2" y="308" fill="#666666">0.898</text>
+<rect x="230" y="312" width="452.2" height="12" rx="3" fill="#f47230"><title>salary_period, B: 0.983</title></rect>
+<text x="686.2" y="322" fill="#666666">0.983</text>
+<line x1="230" x2="230" y1="64" y2="330" stroke="#dddddd"/>
+</g>
+</svg>

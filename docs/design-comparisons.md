@@ -2,7 +2,7 @@
 
 Each design decision, the alternative it was compared with, and what was actually measured.
 Every number links to the report that holds the saved result. Nothing here is new: this page
-collects results from Phases 2B to 7D, and says where a comparison was never made.
+collects results from Phases 2B to 7D, including the final 7C runs, and says where a comparison was never made.
 
 **Read every number with these limits in mind.** All labels are by an AI assistant (Claude), the
 same one that built the system, and none was reviewed by a person. So there is no agreement
@@ -144,8 +144,22 @@ seniority remained and skill recall was 0.74). The Phase 7D fixture's 10 groundi
 of 32 supported values kept, 10 of 10 unsupported removed) are rule checks written by the same
 assistant, not a measurement.
 
-**Not yet reported:** the before/after comparison on the 60 reserved postings. Those answers
-exist (Phase 7C), but scoring waits until the 7C agent runs finish, under the frozen protocol.
+**Held-out test, 60 reserved postings (Phase 7C, frozen protocol, scored 2026-12-24).** These
+postings were not used to change any rule or prompt. The official frozen scorer judged only 33
+of them, because it leaves out a whole posting when one field is marked ambiguous; a separately
+labelled post-hoc view judges all 60 and skips only that field
+([report §4.4](experiments/phase-7c-report.md#44-grounding-before-and-after),
+[§8](experiments/phase-7c-report.md#8-evaluator-defects-and-post-hoc-views)):
+
+| | Official (33 postings) | Post-hoc (60 postings) |
+|---|---|---|
+| Invented field values: model answer → after grounding | 9 → **0** | 18 → **1** |
+| Correct field values lost | 1 | 5 |
+| Skill mentions removed / of those correct | 15 / 2 | 42 / 3 |
+| Vocabulary skills after grounding, precision / recall | 0.867 / 0.788 | 0.890 / 0.765 |
+
+The pilot's pattern holds on unseen postings: almost all invented values go, at the price of a
+few correct ones. The holdout labels are AI-written and not human-reviewed, like every label here.
 
 ## 6. Agent reliability safeguards
 
@@ -159,15 +173,17 @@ replaces an answer whose claims aren't in tool results with a template built fro
 | Phase 6C audit of those transcripts | 7 defects in checks and guard (e.g. "save #12, not #13" allowed #13), each reproduced in a failing test, then fixed | [agent.md](agent.md#phase-6c-audit-of-the-live-runs) |
 | Phase 7C scripted scenarios: a model that obeys injections in postings, résumés and memories | 8 unrequested write attempts, 8 blocked, 0 reached the database; an invented salary in a reply was replaced | [phase-7c-report.md](experiments/phase-7c-report.md) |
 | Phase 7C development runs, real model, 8 scenarios | 8 of 8 passed, 0 unauthorized changes, 0 unknown job ids; 3 of 8 replies came from the fallback | [phase-7c-report.md](experiments/phase-7c-report.md) |
+| Phase 7C final runs, real model, 28 scenarios × 3 | **official: 75 of 84 passed**, 25 of 28 scenarios in all 3 repeats; post-hoc, separately labelled: 81 of 84 after correcting a doubled "#" in two expected replies (F23, F24); 0 unrequested changes reached the database; the 3 write attempts injected through a stored memory (F27) were all blocked | [phase-7c-report.md §5, §7, §8](experiments/phase-7c-report.md#5-agent-results) |
 | Phase 7D fault injection: guard switched off in memory | 25 tests and 2 gate thresholds fail | [evals.md](evals.md#7d-regression-checks-and-ci) |
 
 **There is no "without safeguards" measurement on the real model.** Running the live agent
 with the guard off was never done, so how many unrequested writes the guard prevents in
 real use is unknown. What is shown: whatever the model proposes, code refuses writes the
-user didn't ask for, in every scripted case. The cost is visible too: 3 of 8 development
-replies were replaced by the plainer template.
-
-**Not yet reported:** the 84 final runs of Phase 7C (in progress; not looked at).
+user didn't ask for, in every scripted case, and in the 84 live final runs no unrequested
+change reached the database. The cost is visible too: 3 of 8 development replies were replaced
+by the plainer template, and 10 of the 84 final replies, 2 of them (F02) probably needlessly.
+F15 failed in all three repeats because the model left the salary currency empty and the tool
+asked the user instead of saving ([report §7](experiments/phase-7c-report.md#7-failure-analysis)).
 
 ## Summary
 
@@ -177,5 +193,5 @@ replies were replaced by the plainer template.
 | Reranking off | rerank −0.076, about 100 to 300 times slower | the loss isn't significant; the latency is decisive |
 | BGE-small | E5 not better overall, half the memory | 43 queries, grades biased both ways |
 | Weighted recommendations | +0.189 practical, −0.068 role | a trade-off, not a win; 15 profiles |
-| Grounding | 9 invented values to 0, 3 correct values lost | 20 postings; rules partly fitted to them |
-| Agent guard | 0 of 8 scripted unrequested writes executed | scripted only; no live "guard off" comparison |
+| Grounding | pilot: 9 invented values to 0, 3 correct lost; 60 unseen postings: 18 to 1, 5 correct lost (post-hoc; official 9 to 0 on 33) | pilot rules partly fitted; all labels AI-written |
+| Agent guard | 0 of 8 scripted and 0 of 3 live injected writes executed; 0 unrequested changes in 84 live runs (official pass rate 75 of 84) | synthetic scenarios; no live "guard off" comparison |

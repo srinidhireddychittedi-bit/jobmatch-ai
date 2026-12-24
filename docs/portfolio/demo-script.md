@@ -55,12 +55,13 @@ step is labelled: real code, scripted model, or simulated outage."
 - *Fallback:* "Every LLM call fails here; search, résumé reading and the assistant still
   answer, from rules and templates."
 
-**6. How it's checked (30 s).** "There are 968 backend tests, browser tests for the
+**6. How it's checked (30 s).** "There are 976 backend tests, browser tests for the
 demonstration, a regression gate on fixed data, and fault injection: 12 deliberate bugs, each
 caught. Every result I quoted is in a saved run with its commit and dataset version."
 
-**7. Limits (15 s).** "No real users, AI-written labels, small test sets, not deployed. The
-final held-out evaluation of the LLM parts is still running, so I don't quote numbers from it."
+**7. Limits (15 s).** "No real users, AI-written labels, small test sets, not deployed. On the
+held-out test, 75 of 84 live assistant runs passed and extraction met all 7 thresholds, but no
+person has checked the answer keys."
 
 ## Two-minute cut
 

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="562" viewBox="0 0 760 562" font-family="system-ui, sans-serif" font-size="12">
+<title>Skill extraction by stage, 33 postings</title>
+<rect width="760" height="562" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Skill extraction by stage, 33 postings</text>
+<text x="12" y="40" fill="#666666">official scorer, micro-averaged. A model answer, B after grounding, C after vocabulary mapping. AI labels, not human-</text>
+<text x="12" y="54" fill="#666666">reviewed.</text>
+<g transform="translate(0 14)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">precision</text>
+<rect x="317" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="331" y="59" fill="#191919">recall</text>
+<rect x="383" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="397" y="59" fill="#191919">f1</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">A all</text>
+<rect x="230" y="70" width="187.2" height="12" rx="3" fill="#257de0"><title>A all, precision: 0.407</title></rect>
+<text x="421.2" y="80" fill="#666666">0.407</text>
+<rect x="230" y="84" width="275.2" height="12" rx="3" fill="#f47230"><title>A all, recall: 0.598</title></rect>
+<text x="509.2" y="94" fill="#666666">0.598</text>
+<rect x="230" y="98" width="222.9" height="12" rx="3" fill="#00b894"><title>A all, f1: 0.485</title></rect>
+<text x="456.9" y="108" fill="#666666">0.485</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">A required</text>
+<rect x="230" y="122" width="177.0" height="12" rx="3" fill="#257de0"><title>A required, precision: 0.385</title></rect>
+<text x="411.0" y="132" fill="#666666">0.385</text>
+<rect x="230" y="136" width="268.2" height="12" rx="3" fill="#f47230"><title>A required, recall: 0.583</title></rect>
+<text x="502.2" y="146" fill="#666666">0.583</text>
+<rect x="230" y="150" width="213.3" height="12" rx="3" fill="#00b894"><title>A required, f1: 0.464</title></rect>
+<text x="447.3" y="160" fill="#666666">0.464</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">A preferred</text>
+<rect x="230" y="174" width="135.8" height="12" rx="3" fill="#257de0"><title>A preferred, precision: 0.295</title></rect>
+<text x="369.8" y="184" fill="#666666">0.295</text>
+<rect x="230" y="188" width="200.8" height="12" rx="3" fill="#f47230"><title>A preferred, recall: 0.437</title></rect>
+<text x="434.8" y="198" fill="#666666">0.437</text>
+<rect x="230" y="202" width="162.0" height="12" rx="3" fill="#00b894"><title>A preferred, f1: 0.352</title></rect>
+<text x="396.0" y="212" fill="#666666">0.352</text>
+<text x="222" y="244" text-anchor="end" fill="#191919">B all</text>
+<rect x="230" y="226" width="190.9" height="12" rx="3" fill="#257de0"><title>B all, precision: 0.415</title></rect>
+<text x="424.9" y="236" fill="#666666">0.415</text>
+<rect x="230" y="240" width="272.7" height="12" rx="3" fill="#f47230"><title>B all, recall: 0.593</title></rect>
+<text x="506.7" y="250" fill="#666666">0.593</text>
+<rect x="230" y="254" width="224.6" height="12" rx="3" fill="#00b894"><title>B all, f1: 0.488</title></rect>
+<text x="458.6" y="264" fill="#666666">0.488</text>
+<text x="222" y="296" text-anchor="end" fill="#191919">B required</text>
+<rect x="230" y="278" width="181.2" height="12" rx="3" fill="#257de0"><title>B required, precision: 0.394</title></rect>
+<text x="415.2" y="288" fill="#666666">0.394</text>
+<rect x="230" y="292" width="266.6" height="12" rx="3" fill="#f47230"><title>B required, recall: 0.580</title></rect>
+<text x="500.6" y="302" fill="#666666">0.580</text>
+<rect x="230" y="306" width="215.8" height="12" rx="3" fill="#00b894"><title>B required, f1: 0.469</title></rect>
+<text x="449.8" y="316" fill="#666666">0.469</text>
+<text x="222" y="348" text-anchor="end" fill="#191919">B preferred</text>
+<rect x="230" y="330" width="139.8" height="12" rx="3" fill="#257de0"><title>B preferred, precision: 0.304</title></rect>
+<text x="373.8" y="340" fill="#666666">0.304</text>
+<rect x="230" y="344" width="200.8" height="12" rx="3" fill="#f47230"><title>B preferred, recall: 0.437</title></rect>
+<text x="434.8" y="354" fill="#666666">0.437</text>
+<rect x="230" y="358" width="164.9" height="12" rx="3" fill="#00b894"><title>B preferred, f1: 0.358</title></rect>
+<text x="398.9" y="368" fill="#666666">0.358</text>
+<text x="222" y="400" text-anchor="end" fill="#191919">C all</text>
+<rect x="230" y="382" width="398.7" height="12" rx="3" fill="#257de0"><title>C all, precision: 0.867</title></rect>
+<text x="632.7" y="392" fill="#666666">0.867</text>
+<rect x="230" y="396" width="362.4" height="12" rx="3" fill="#f47230"><title>C all, recall: 0.788</title></rect>
+<text x="596.4" y="406" fill="#666666">0.788</text>
+<rect x="230" y="410" width="379.7" height="12" rx="3" fill="#00b894"><title>C all, f1: 0.825</title></rect>
+<text x="613.7" y="420" fill="#666666">0.825</text>
+<text x="222" y="452" text-anchor="end" fill="#191919">C required</text>
+<rect x="230" y="434" width="363.7" height="12" rx="3" fill="#257de0"><title>C required, precision: 0.791</title></rect>
+<text x="597.7" y="444" fill="#666666">0.791</text>
+<rect x="230" y="448" width="368.0" height="12" rx="3" fill="#f47230"><title>C required, recall: 0.800</title></rect>
+<text x="602.0" y="458" fill="#666666">0.800</text>
+<rect x="230" y="462" width="365.8" height="12" rx="3" fill="#00b894"><title>C required, f1: 0.795</title></rect>
+<text x="599.8" y="472" fill="#666666">0.795</text>
+<text x="222" y="504" text-anchor="end" fill="#191919">C preferred</text>
+<rect x="230" y="486" width="345.0" height="12" rx="3" fill="#257de0"><title>C preferred, precision: 0.750</title></rect>
+<text x="579.0" y="496" fill="#666666">0.750</text>
+<rect x="230" y="500" width="98.6" height="12" rx="3" fill="#f47230"><title>C preferred, recall: 0.214</title></rect>
+<text x="332.6" y="510" fill="#666666">0.214</text>
+<rect x="230" y="514" width="153.3" height="12" rx="3" fill="#00b894"><title>C preferred, f1: 0.333</title></rect>
+<text x="387.3" y="524" fill="#666666">0.333</text>
+<line x1="230" x2="230" y1="64" y2="532" stroke="#dddddd"/>
+</g>
+</svg>

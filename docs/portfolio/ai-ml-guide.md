@@ -62,10 +62,10 @@ been reviewed by a person.
 | "pretrained embedding model", "semantic search with pgvector" | "I trained an embedding model" |
 | "hand-weighted scoring formula, evaluated against similarity alone" | "machine-learning recommendation model", "supervised ranking" |
 | "labels written by an AI assistant, not reviewed by a person" | "human-labelled", "ground truth", "verified" |
-| "tested with a scripted model; a small live check on 8 development scenarios" | "the agent is safe", "proven robust" |
+| "tested with a scripted model and 84 live runs on 28 synthetic scenarios" | "the agent is safe", "proven robust" |
 | "the walkthrough's model replies are scripted" | "a live demo of the LLM" |
 | "runs locally as production-style containers; not deployed" | "deployed to production", "used by real users" |
-| "Phase 7C final results pending" | any held-out extraction or agent number before the report |
+| "75 of 84 live runs passed (official); 81 of 84 in a separately labelled post-hoc view" | "81 of 84" or "96 %" without the post-hoc label; "89 % accurate agent" as a general claim |
 
 ## Simulated and live, in the demonstration
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="118" viewBox="0 0 760 118" font-family="system-ui, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="156" viewBox="0 0 760 156" font-family="system-ui, sans-serif" font-size="12">
 <title>Tokens per agent run</title>
-<rect width="760" height="118" fill="#ffffff"/>
+<rect width="760" height="156" fill="#ffffff"/>
 <text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Tokens per agent run</text>
 <text x="12" y="40" fill="#666666">Measured tokens per scenario run (all turns).</text>
 <g transform="translate(0 0)">
@@ -9,10 +9,15 @@
 <rect x="275" y="50" width="10" height="10" rx="2" fill="#f47230"/>
 <text x="289" y="59" fill="#191919">p95</text>
 <text x="222" y="81" text-anchor="end" fill="#191919">development</text>
-<rect x="230" y="70" width="179.8" height="12" rx="3" fill="#257de0"><title>development, p50: 3168.0</title></rect>
-<text x="413.8" y="80" fill="#666666">3168.0</text>
-<rect x="230" y="84" width="460.0" height="12" rx="3" fill="#f47230"><title>development, p95: 8103.0</title></rect>
-<text x="694.0" y="94" fill="#666666">8103.0</text>
-<line x1="230" x2="230" y1="64" y2="102" stroke="#dddddd"/>
+<rect x="230" y="70" width="174.8" height="12" rx="3" fill="#257de0"><title>development, p50: 3168.0</title></rect>
+<text x="408.8" y="80" fill="#666666">3168.0</text>
+<rect x="230" y="84" width="447.1" height="12" rx="3" fill="#f47230"><title>development, p95: 8103.0</title></rect>
+<text x="681.1" y="94" fill="#666666">8103.0</text>
+<text x="222" y="119" text-anchor="end" fill="#191919">final</text>
+<rect x="230" y="108" width="163.7" height="12" rx="3" fill="#257de0"><title>final, p50: 2966.0</title></rect>
+<text x="397.7" y="118" fill="#666666">2966.0</text>
+<rect x="230" y="122" width="460.0" height="12" rx="3" fill="#f47230"><title>final, p95: 8336.0</title></rect>
+<text x="694.0" y="132" fill="#666666">8336.0</text>
+<line x1="230" x2="230" y1="64" y2="140" stroke="#dddddd"/>
 </g>
 </svg>

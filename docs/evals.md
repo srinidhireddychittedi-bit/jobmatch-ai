@@ -364,11 +364,23 @@ uv run python -m jobmatch_ai.evals.run --suite extraction_final   # scores saved
 uv run python -m jobmatch_ai.evals.agent_bench prepare|scripted|status|report
 uv run python -m jobmatch_ai.evals.agent_bench run --split final --repeats 3 --max-requests 80
 uv run python -m jobmatch_ai.evals.charts_7c [--extraction RESULT.json]
+uv run python -m jobmatch_ai.evals.phase7c_final   # intervals, post-hoc views, failure analysis
 ```
 
 `extraction_final` is the only suite allowed to read a `final_evaluation` dataset, and it is
 left out of `--deterministic`, so a routine run never touches the held-out set. Results and
 status: [docs/experiments/phase-7c-report.md](experiments/phase-7c-report.md).
+
+#### 7C results (2026-12-24)
+
+Both runs complete (60 postings, 84 agent runs). Official, frozen evaluator: extraction meets
+all 7 thresholds on the 33 postings it scored; the agent passed 75 of 84 runs, with 0
+unrequested changes. Three evaluator defects were found afterwards: a skipped field dropped the
+whole posting; two expected replies contained "##"; the unknown-job-number count ignored the
+user's message. `phase7c_final` reports a separately labelled post-hoc view for each (60
+postings, still 7 of 7; 81 of 84 runs) and never changes the official numbers. Intervals
+resample postings or scenarios, not individual skills or repeated runs. Details and links:
+[the report](experiments/phase-7c-report.md#at-a-glance).
 
 ### 7D: regression checks and CI
 

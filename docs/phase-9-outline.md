@@ -14,8 +14,10 @@ Anything not yet measured is listed as pending and must not be written up as a r
   supervised machine learning. Nothing was trained.
 - Users: there are none. No engagement, click-through or satisfaction figure may be reported.
 - CI: "passes locally" until a hosted GitHub Actions run has actually passed.
-- Phase 7C: no confirmatory number until the runs are complete and reported; development and
-  scripted runs must stay labelled as such.
+- Phase 7C: quote the official frozen results first (agent 75 of 84 runs; extraction 7 of 7
+  thresholds on the 33 postings the frozen scorer judged). The post-hoc numbers (81 of 84; 60
+  postings) only with the words "post-hoc, after correcting an evaluator defect". Development
+  and scripted runs stay labelled as such.
 
 ## Planned documents
 

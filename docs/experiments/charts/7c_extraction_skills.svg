@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="236" viewBox="0 0 760 236" font-family="system-ui, sans-serif" font-size="12">
+<title>Skill extraction by stage</title>
+<rect width="760" height="236" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Skill extraction by stage</text>
+<text x="12" y="40" fill="#666666">Micro-averaged over the holdout postings; AI labels, not human-verified.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">precision</text>
+<rect x="317" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="331" y="59" fill="#191919">recall</text>
+<rect x="383" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="397" y="59" fill="#191919">f1</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">A: model answer</text>
+<rect x="230" y="70" width="187.2" height="12" rx="3" fill="#257de0"><title>A: model answer, precision: 0.407</title></rect>
+<text x="421.2" y="80" fill="#666666">0.407</text>
+<rect x="230" y="84" width="275.2" height="12" rx="3" fill="#f47230"><title>A: model answer, recall: 0.598</title></rect>
+<text x="509.2" y="94" fill="#666666">0.598</text>
+<rect x="230" y="98" width="222.9" height="12" rx="3" fill="#00b894"><title>A: model answer, f1: 0.485</title></rect>
+<text x="456.9" y="108" fill="#666666">0.485</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">B: after grounding</text>
+<rect x="230" y="122" width="190.9" height="12" rx="3" fill="#257de0"><title>B: after grounding, precision: 0.415</title></rect>
+<text x="424.9" y="132" fill="#666666">0.415</text>
+<rect x="230" y="136" width="272.7" height="12" rx="3" fill="#f47230"><title>B: after grounding, recall: 0.593</title></rect>
+<text x="506.7" y="146" fill="#666666">0.593</text>
+<rect x="230" y="150" width="224.6" height="12" rx="3" fill="#00b894"><title>B: after grounding, f1: 0.488</title></rect>
+<text x="458.6" y="160" fill="#666666">0.488</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">C: after vocabulary</text>
+<rect x="230" y="174" width="398.7" height="12" rx="3" fill="#257de0"><title>C: after vocabulary, precision: 0.867</title></rect>
+<text x="632.7" y="184" fill="#666666">0.867</text>
+<rect x="230" y="188" width="362.4" height="12" rx="3" fill="#f47230"><title>C: after vocabulary, recall: 0.788</title></rect>
+<text x="596.4" y="198" fill="#666666">0.788</text>
+<rect x="230" y="202" width="379.7" height="12" rx="3" fill="#00b894"><title>C: after vocabulary, f1: 0.825</title></rect>
+<text x="613.7" y="212" fill="#666666">0.825</text>
+<line x1="230" x2="230" y1="64" y2="220" stroke="#dddddd"/>
+</g>
+</svg>
