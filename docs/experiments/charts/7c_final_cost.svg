@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="128" viewBox="0 0 760 128" font-family="system-ui, sans-serif" font-size="12">
+<title>Estimated cost of the confirmatory runs (USD)</title>
+<rect width="760" height="128" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Estimated cost of the confirmatory runs (USD)</text>
+<text x="12" y="40" fill="#666666">At the prices in llm/pricing.py; the runs used the free tier, so nothing was paid.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">USD</text>
+<text x="222" y="74" text-anchor="end" fill="#191919">extraction, 60 postings</text>
+<rect x="230" y="70" width="248.8" height="12" rx="3" fill="#257de0"><title>extraction, 60 postings, USD: 0.0282</title></rect>
+<text x="482.8" y="80" fill="#666666">0.0282</text>
+<text x="222" y="98" text-anchor="end" fill="#191919">agent, 84 runs</text>
+<rect x="230" y="94" width="460.0" height="12" rx="3" fill="#257de0"><title>agent, 84 runs, USD: 0.0521</title></rect>
+<text x="694.0" y="104" fill="#666666">0.0521</text>
+<line x1="230" x2="230" y1="64" y2="112" stroke="#dddddd"/>
+</g>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="444" viewBox="0 0 760 444" font-family="system-ui, sans-serif" font-size="12">
+<title>Unsupported, incorrect and missed values after grounding</title>
+<rect width="760" height="444" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Unsupported, incorrect and missed values after grounding</text>
+<text x="12" y="40" fill="#666666">Counts of judged fields.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">invented</text>
+<rect x="310" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="324" y="59" fill="#191919">wrong</text>
+<rect x="369" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="383" y="59" fill="#191919">missed</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">seniority</text>
+<rect x="230" y="70" width="1.0" height="12" rx="3" fill="#257de0"><title>seniority, invented: 0</title></rect>
+<text x="235.0" y="80" fill="#666666">0</text>
+<rect x="230" y="84" width="1.0" height="12" rx="3" fill="#f47230"><title>seniority, wrong: 0</title></rect>
+<text x="235.0" y="94" fill="#666666">0</text>
+<rect x="230" y="98" width="460.0" height="12" rx="3" fill="#00b894"><title>seniority, missed: 2</title></rect>
+<text x="694.0" y="108" fill="#666666">2</text>
+<text x="222" y="140" text-anchor="end" fill="#191919">remote_type</text>
+<rect x="230" y="122" width="1.0" height="12" rx="3" fill="#257de0"><title>remote_type, invented: 0</title></rect>
+<text x="235.0" y="132" fill="#666666">0</text>
+<rect x="230" y="136" width="1.0" height="12" rx="3" fill="#f47230"><title>remote_type, wrong: 0</title></rect>
+<text x="235.0" y="146" fill="#666666">0</text>
+<rect x="230" y="150" width="230.0" height="12" rx="3" fill="#00b894"><title>remote_type, missed: 1</title></rect>
+<text x="464.0" y="160" fill="#666666">1</text>
+<text x="222" y="192" text-anchor="end" fill="#191919">employment_type</text>
+<rect x="230" y="174" width="1.0" height="12" rx="3" fill="#257de0"><title>employment_type, invented: 0</title></rect>
+<text x="235.0" y="184" fill="#666666">0</text>
+<rect x="230" y="188" width="1.0" height="12" rx="3" fill="#f47230"><title>employment_type, wrong: 0</title></rect>
+<text x="235.0" y="198" fill="#666666">0</text>
+<rect x="230" y="202" width="230.0" height="12" rx="3" fill="#00b894"><title>employment_type, missed: 1</title></rect>
+<text x="464.0" y="212" fill="#666666">1</text>
+<text x="222" y="244" text-anchor="end" fill="#191919">salary_min</text>
+<rect x="230" y="226" width="1.0" height="12" rx="3" fill="#257de0"><title>salary_min, invented: 0</title></rect>
+<text x="235.0" y="236" fill="#666666">0</text>
+<rect x="230" y="240" width="1.0" height="12" rx="3" fill="#f47230"><title>salary_min, wrong: 0</title></rect>
+<text x="235.0" y="250" fill="#666666">0</text>
+<rect x="230" y="254" width="1.0" height="12" rx="3" fill="#00b894"><title>salary_min, missed: 0</title></rect>
+<text x="235.0" y="264" fill="#666666">0</text>
+<text x="222" y="296" text-anchor="end" fill="#191919">salary_max</text>
+<rect x="230" y="278" width="1.0" height="12" rx="3" fill="#257de0"><title>salary_max, invented: 0</title></rect>
+<text x="235.0" y="288" fill="#666666">0</text>
+<rect x="230" y="292" width="1.0" height="12" rx="3" fill="#f47230"><title>salary_max, wrong: 0</title></rect>
+<text x="235.0" y="302" fill="#666666">0</text>
+<rect x="230" y="306" width="1.0" height="12" rx="3" fill="#00b894"><title>salary_max, missed: 0</title></rect>
+<text x="235.0" y="316" fill="#666666">0</text>
+<text x="222" y="348" text-anchor="end" fill="#191919">salary_currency</text>
+<rect x="230" y="330" width="1.0" height="12" rx="3" fill="#257de0"><title>salary_currency, invented: 0</title></rect>
+<text x="235.0" y="340" fill="#666666">0</text>
+<rect x="230" y="344" width="1.0" height="12" rx="3" fill="#f47230"><title>salary_currency, wrong: 0</title></rect>
+<text x="235.0" y="354" fill="#666666">0</text>
+<rect x="230" y="358" width="1.0" height="12" rx="3" fill="#00b894"><title>salary_currency, missed: 0</title></rect>
+<text x="235.0" y="368" fill="#666666">0</text>
+<text x="222" y="400" text-anchor="end" fill="#191919">salary_period</text>
+<rect x="230" y="382" width="1.0" height="12" rx="3" fill="#257de0"><title>salary_period, invented: 0</title></rect>
+<text x="235.0" y="392" fill="#666666">0</text>
+<rect x="230" y="396" width="1.0" height="12" rx="3" fill="#f47230"><title>salary_period, wrong: 0</title></rect>
+<text x="235.0" y="406" fill="#666666">0</text>
+<rect x="230" y="410" width="1.0" height="12" rx="3" fill="#00b894"><title>salary_period, missed: 0</title></rect>
+<text x="235.0" y="420" fill="#666666">0</text>
+<line x1="230" x2="230" y1="64" y2="428" stroke="#dddddd"/>
+</g>
+</svg>

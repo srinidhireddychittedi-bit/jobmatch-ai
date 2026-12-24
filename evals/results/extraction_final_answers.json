@@ -1734,6 +1734,1339 @@
      "messages_hash": "66efbf1b49abadd316c1b1a2136b5ea0bfbf93d8f96f10af70f665327425f961"
     }
    ]
+  },
+  "arbeitnow:senior-referent-accounting-leverkusen-61297": {
+   "at": "2026-12-23T05:24:36+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "HGB",
+     "IFRS",
+     "SAP FI/CO",
+     "MS Office",
+     "KI",
+     "Digitalisierung",
+     "Accounting- und Abschlussprozesse"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Senior Referent",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1600,
+   "output_tokens": 229,
+   "cost_usd": 0.00035444,
+   "seconds": 0.97,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.967,
+     "input_tokens": 1600,
+     "output_tokens": 229,
+     "messages_hash": "2ef826faa9060542c116292058b58f74b173f15496b80b4fb3491202f0db78ad"
+    }
+   ]
+  },
+  "arbeitnow:site-reliability-engineer-linux-systems-engineer-strasbourg-175835": {
+   "at": "2026-12-23T05:24:50+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Linux administration",
+     "Debian",
+     "RHEL",
+     "Rocky Linux",
+     "Ubuntu",
+     "troubleshooting",
+     "web services",
+     "virtualisation",
+     "backup",
+     "containerisation",
+     "automation",
+     "monitoring",
+     "Apache",
+     "Nginx",
+     "Traefik",
+     "Docker Swarm",
+     "Portainer",
+     "Puppet",
+     "Terraform",
+     "Ansible",
+     "Python/Bash",
+     "CI/CD",
+     "Nagios",
+     "Prometheus",
+     "Grafana",
+     "MinIO",
+     "Thanos",
+     "OpenTelemetry",
+     "Elasticsearch",
+     "Logstash",
+     "Kibana",
+     "syslog-ng",
+     "Netfilter",
+     "strongSwan",
+     "SAML 2.0",
+     "OpenID Connect",
+     "MySQL",
+     "PostgreSQL"
+    ],
+    "nice_to_have_skills": [
+     "Azure",
+     "AWS"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "Ability to work on-site daily in Strasbourg; no remote option.",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1659,
+   "output_tokens": 257,
+   "cost_usd": 0.00037455,
+   "seconds": 1.036,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.033,
+     "input_tokens": 1659,
+     "output_tokens": 257,
+     "messages_hash": "cf4325f019e87cbe6e4b6fda2b0f6668d23fad37a7e853d07d69c13fb2e569a7"
+    }
+   ]
+  },
+  "arbeitnow:software-engineer-architect-475466": {
+   "at": "2026-12-23T05:25:06+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Python",
+     "TypeScript",
+     "JavaScript",
+     "React",
+     "Node.js"
+    ],
+    "nice_to_have_skills": [
+     "Agenten-Frameworks",
+     "RAG",
+     "LLM-Integration",
+     "Kubernetes/OpenShift",
+     "CI/CD",
+     "reproduzierbaren Builds",
+     "Ontologien",
+     "Wissensgraphen",
+     "semantischer Datenmodellierung",
+     "sicherheitskritischen oder regulierten Umgebungen"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "vor Ort im Raum Berlin",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2131,
+   "output_tokens": 442,
+   "cost_usd": 0.00052139,
+   "seconds": 1.051,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.047,
+     "input_tokens": 2131,
+     "output_tokens": 442,
+     "messages_hash": "bc0e545410a1ff4dfa6bb925e4142662c87c7338cc9f8d023009bf7c4147345f"
+    }
+   ]
+  },
+  "arbeitnow:solutions-architect-france-paris-269727": {
+   "at": "2026-12-23T05:25:26+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "open source software business models",
+     "cloud and infrastructure technologies",
+     "scalable, highly available distributed systems",
+     "proofs of concept (POCs)",
+     "reference implementations"
+    ],
+    "nice_to_have_skills": [
+     "AWS",
+     "GCP",
+     "Azure",
+     "database programming",
+     "data modeling"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "remote-friendly",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1675,
+   "output_tokens": 214,
+   "cost_usd": 0.00036178999999999996,
+   "seconds": 0.818,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.813,
+     "input_tokens": 1675,
+     "output_tokens": 214,
+     "messages_hash": "6e5673c2028fe97833b2153572c7890b3aa238b8a3a6fed5880fbb6d85a4070e"
+    }
+   ]
+  },
+  "arbeitnow:staff-incubation-engineer-3-zurich-90118": {
+   "at": "2026-12-23T05:25:41+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "AI/ML systems",
+     "deploying intelligent agents",
+     "agentic or multi-agent architectures",
+     "Python",
+     "Golang",
+     "NodeJS",
+     "frameworks",
+     "agile",
+     "CI/CD"
+    ],
+    "nice_to_have_skills": [
+     "early-stage products",
+     "engaging directly with customers",
+     "complex ambiguous technical challenges"
+    ],
+    "seniority_quote": "Staff",
+    "seniority": "lead",
+    "remote_type_quote": "Switzerland - Zurich Office",
+    "remote_type": "onsite",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1978,
+   "output_tokens": 223,
+   "cost_usd": 0.0004165400000000001,
+   "seconds": 0.862,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.858,
+     "input_tokens": 1978,
+     "output_tokens": 223,
+     "messages_hash": "6f0966f5d2deea240a999bbf72ef4b718805438e781ccb2bee5c655adf9ef45a"
+    }
+   ]
+  },
+  "arbeitnow:stellvertretende-filialleitung-gerne-quereinsteiger-halle-saale-385542": {
+   "at": "2026-12-23T05:25:58+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Kassensystem",
+     "Deutschkenntnisse"
+    ],
+    "nice_to_have_skills": [
+     "Einzelhandel",
+     "Gastronomie"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1803,
+   "output_tokens": 226,
+   "cost_usd": 0.00038787000000000007,
+   "seconds": 0.711,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.707,
+     "input_tokens": 1803,
+     "output_tokens": 226,
+     "messages_hash": "bb7b1eb8022ba604b980442fbeb9e56487835b7071dc841a168ef07de390e821"
+    }
+   ]
+  },
+  "arbeitnow:technischer-vertriebsmitarbeiter-aussendienst-munich-37086": {
+   "at": "2026-12-23T05:26:14+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "technische Kenntnisse",
+     "Au\u00dfendienst",
+     "technische Kundenberatung",
+     "Projektakquise",
+     "Verkaufsverhandlungen"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1521,
+   "output_tokens": 267,
+   "cost_usd": 0.00035469,
+   "seconds": 0.853,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.849,
+     "input_tokens": 1521,
+     "output_tokens": 267,
+     "messages_hash": "5f9c60afcecd9b8e8cea8f48471b0a658ba7734c8ee5178a8fdc74e3c17dbec3"
+    }
+   ]
+  },
+  "arbeitnow:validierungsingenieur-barbing-328377": {
+   "at": "2026-12-23T05:26:29+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Design-Validation-Pl\u00e4ne",
+     "Validierungspr\u00fcfungen",
+     "Test- und Versuchspl\u00e4ne",
+     "Mess- und Versuchsdaten",
+     "Pr\u00fcfeinrichtungen",
+     "Requalifizierungspr\u00fcfungen",
+     "Risikoanalysen",
+     "Risikobewertungen",
+     "MS-Office",
+     "SAP",
+     "Mess- und Regelungstechnik",
+     "Mess- und Datenerfassungssystemen",
+     "STUDIO",
+     "technische Normen",
+     "Standards"
+    ],
+    "nice_to_have_skills": [
+     "Hydraulik",
+     "Fluidtechnik",
+     "Elektronik",
+     "statistische Methoden",
+     "technische Normen",
+     "Standards",
+     "SAP"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2132,
+   "output_tokens": 542,
+   "cost_usd": 0.0005575599999999999,
+   "seconds": 1.272,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.268,
+     "input_tokens": 2132,
+     "output_tokens": 542,
+     "messages_hash": "da7dcf360ef6f3cb41971a78e21cdaaaf419095b6d562c1b3349b260d43c3541"
+    }
+   ]
+  },
+  "arbeitnow:werkstudent-minijobber-technischer-planer-photovoltaik-kiel-204093": {
+   "at": "2026-12-23T05:26:50+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Planungssoftware",
+     "Office-Programme",
+     "Software einarbeiten",
+     "PV-Anlagen entwerfen und visualisieren"
+    ],
+    "nice_to_have_skills": [
+     "Planung von Erzeugungs- oder elektrotechnischen Anlagen"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "mobilem Arbeiten",
+    "remote_type": "hybrid",
+    "employment_type_quote": "Teilzeit m\u00f6glich ab ca. 20-35 Stunden / Woche",
+    "employment_type": "part_time",
+    "salary_quote": "16 \u20ac/h",
+    "salary_min": 16.0,
+    "salary_max": 16.0,
+    "salary_currency": "EUR",
+    "salary_period": "hour"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1542,
+   "output_tokens": 334,
+   "cost_usd": 0.00038238000000000004,
+   "seconds": 0.96,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.957,
+     "input_tokens": 1542,
+     "output_tokens": 334,
+     "messages_hash": "2cab00002024bc1334fa683a7297ba5e0fed9eb822c1da55224e97012eb4c39e"
+    }
+   ]
+  },
+  "arbeitnow:working-student-brand-communications-munich-266165": {
+   "at": "2026-12-23T05:27:05+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "marketing",
+     "communications",
+     "social media",
+     "Instagram",
+     "Linkedin",
+     "YouTube",
+     "copywriting"
+    ],
+    "nice_to_have_skills": [
+     "Mailchimp",
+     "WordPress"
+    ],
+    "seniority_quote": "working student",
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1525,
+   "output_tokens": 419,
+   "cost_usd": 0.00041009000000000005,
+   "seconds": 0.995,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.991,
+     "input_tokens": 1525,
+     "output_tokens": 419,
+     "messages_hash": "a2f3962b55842639918603280a3da9281f36c0ad38c05e4f5490830dc78ffb6b"
+    }
+   ]
+  },
+  "jobicy:155725": {
+   "at": "2026-12-23T05:27:21+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Python",
+     "SQL",
+     "applied ML",
+     "regression",
+     "classification",
+     "time-series",
+     "causal methods",
+     "production ML systems",
+     "cloud environments",
+     "CI/CD",
+     "ML Ops",
+     "data science",
+     "ML engineering"
+    ],
+    "nice_to_have_skills": [
+     "US/UK Collaboration",
+     "Advanced Business ML",
+     "Customer Behavior & Propensity Modeling",
+     "Applied Forecasting",
+     "Optimization",
+     "Marketing Measurement",
+     "Industry Experience"
+    ],
+    "seniority_quote": "Senior Manager",
+    "seniority": "senior",
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2694,
+   "output_tokens": 246,
+   "cost_usd": 0.00054654,
+   "seconds": 0.917,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.912,
+     "input_tokens": 2694,
+     "output_tokens": 246,
+     "messages_hash": "418fda70f5cbf298d6e0b611a92f424e8d1eedbc18cb82364e985e4b38f60e5c"
+    }
+   ]
+  },
+  "jobicy:163099": {
+   "at": "2026-12-23T05:27:44+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "C++",
+     "compilers",
+     "garbage collectors",
+     "interpreters",
+     "virtual machines",
+     "performance analysis",
+     "profiling",
+     "benchmarking",
+     "systems architecture",
+     "debugging",
+     "code review",
+     "AI assisted tools"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Staff",
+    "seniority": "lead",
+    "remote_type_quote": "Remote France",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "\u20ac65.000\u2014\u20ac87.000 EUR",
+    "salary_min": 65000.0,
+    "salary_max": 87000.0,
+    "salary_currency": "EUR",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2436,
+   "output_tokens": 269,
+   "cost_usd": 0.0005109600000000001,
+   "seconds": 1.061,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.057,
+     "input_tokens": 2436,
+     "output_tokens": 269,
+     "messages_hash": "8d29a4069b64e17cba829f7c00f657a2de0c275564bab3bfa729a3d9322bcee0"
+    }
+   ]
+  },
+  "jobicy:163116": {
+   "at": "2026-12-23T05:28:05+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "React",
+     "Next.js",
+     "Vue",
+     "frontend",
+     "backend",
+     "APIs",
+     "databases",
+     "production debugging",
+     "authentication",
+     "integrations",
+     "reliability"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "This role is remote",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1830,
+   "output_tokens": 185,
+   "cost_usd": 0.0003777,
+   "seconds": 0.965,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.96,
+     "input_tokens": 1830,
+     "output_tokens": 185,
+     "messages_hash": "5f1751b27de4159fa0925c7f47ca9b775a926c73841b22e3fa0d089bd04de1c4"
+    }
+   ]
+  },
+  "jobicy:163215": {
+   "at": "2026-12-23T05:28:21+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "business intelligence",
+     "database concepts",
+     "Snowflake",
+     "Redshift",
+     "BigQuery",
+     "Fivetran",
+     "Matillion",
+     "ETL",
+     "Python",
+     "SQL"
+    ],
+    "nice_to_have_skills": [
+     "SaaS",
+     "cloud architectures",
+     "data analytics business use cases",
+     "business consulting",
+     "AI/Apps development",
+     "startup experience"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "Remote \u2013 Mid-Atlantic Region",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2407,
+   "output_tokens": 278,
+   "cost_usd": 0.00050927,
+   "seconds": 0.959,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.952,
+     "input_tokens": 2407,
+     "output_tokens": 278,
+     "messages_hash": "a205437f56880752233ef5317a6bd86ebf76d477151a068c6a75ba349d847c84"
+    }
+   ]
+  },
+  "jobicy:163253": {
+   "at": "2026-12-23T05:28:42+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "performance marketing",
+     "growth marketing",
+     "demand generation",
+     "B2B SaaS",
+     "AI",
+     "HR Tech",
+     "recruiting technology",
+     "paid media",
+     "LinkedIn",
+     "Meta",
+     "Google",
+     "ad platforms",
+     "funnel economics",
+     "CPL",
+     "CAC",
+     "LTV",
+     "landing pages",
+     "CRO",
+     "creative testing",
+     "video",
+     "UGC",
+     "analytics",
+     "dashboards",
+     "CRM",
+     "experimentation",
+     "attribution",
+     "copywriting"
+    ],
+    "nice_to_have_skills": [
+     "HubSpot",
+     "Salesforce",
+     "Webflow",
+     "Framer",
+     "GA4",
+     "Segment",
+     "Mixpanel",
+     "Amplitude",
+     "Clay",
+     "Zapier",
+     "Make",
+     "AI tools"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 3154,
+   "output_tokens": 468,
+   "cost_usd": 0.0007046600000000001,
+   "seconds": 1.214,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.208,
+     "input_tokens": 3154,
+     "output_tokens": 468,
+     "messages_hash": "882ac7603d76f26e7df2dbb4389bc911cc33c213edaf038fb900aea7d313c606"
+    }
+   ]
+  },
+  "jobicy:163255": {
+   "at": "2026-12-23T05:29:11+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Java",
+     "Spring Boot",
+     "Hibernate",
+     "REST API",
+     "PostgreSQL",
+     "MySQL",
+     "Docker",
+     "Kubernetes",
+     "Helm",
+     "Git",
+     "OAuth"
+    ],
+    "nice_to_have_skills": [
+     "Ruby-to-Java migration"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": "Remote (U.S.)",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "$130,000 - $140,000 annually",
+    "salary_min": 130000.0,
+    "salary_max": 140000.0,
+    "salary_currency": "USD",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1727,
+   "output_tokens": 139,
+   "cost_usd": 0.00034363000000000004,
+   "seconds": 0.719,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.715,
+     "input_tokens": 1727,
+     "output_tokens": 139,
+     "messages_hash": "b1e958de8086f851f72547ea177da5920cbc7e347eb5854557a2e95254caa864"
+    }
+   ]
+  },
+  "jobicy:163269": {
+   "at": "2026-12-23T05:29:25+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "engineering experience",
+     "Salesforce",
+     "Clay",
+     "HubSpot",
+     "Outreach",
+     "Gong",
+     "Gainsight",
+     "APIs",
+     "prompt engineering",
+     "retrieval-augmented generation",
+     "vector databases",
+     "tool calling",
+     "evaluation frameworks",
+     "observability",
+     "Amazon Web Services",
+     "Google Cloud Platform",
+     "containers",
+     "serverless infrastructure",
+     "infrastructure as code",
+     "continuous integration",
+     "continuous delivery",
+     "monitoring",
+     "alerting",
+     "Structured Query Language",
+     "data modeling",
+     "version control",
+     "code review",
+     "debugging",
+     "coding standards"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": "Staff",
+    "seniority": "lead",
+    "remote_type_quote": "remote opportunity within Canada and the USA",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "The annual base salary for this role is between $139,000 USD and $202,000 USD",
+    "salary_min": 139000.0,
+    "salary_max": 202000.0,
+    "salary_currency": "USD",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 3087,
+   "output_tokens": 360,
+   "cost_usd": 0.0006543900000000001,
+   "seconds": 1.155,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.148,
+     "input_tokens": 3087,
+     "output_tokens": 360,
+     "messages_hash": "926007a3d5d4e51934aa1efc8bb6db500a4d95d4b1daeac044b2718eda32453a"
+    }
+   ]
+  },
+  "jobicy:163301": {
+   "at": "2026-12-23T05:29:52+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "sales",
+     "account management",
+     "team leadership",
+     "forecasting",
+     "revenue tracking",
+     "CPaaS",
+     "SaaS",
+     "complex sales negotiations",
+     "data driven",
+     "analytical",
+     "cross-functional",
+     "customer experience"
+    ],
+    "nice_to_have_skills": [
+     "executive presence",
+     "local APAC language proficiency",
+     "travel"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": "remote",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2619,
+   "output_tokens": 245,
+   "cost_usd": 0.0005334300000000001,
+   "seconds": 0.933,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.929,
+     "input_tokens": 2619,
+     "output_tokens": 245,
+     "messages_hash": "2b9f5b224cb8de85bcaf08e3f9d2260f0786a57dfd14feeae54e734dbabde726"
+    }
+   ]
+  },
+  "jobicy:163342": {
+   "at": "2026-12-23T05:30:15+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "fire protection engineering",
+     "fire protection system requirements",
+     "fire detection equipment",
+     "alarm systems",
+     "fire suppression systems",
+     "fire codes and standards interpretation",
+     "NFPA 30",
+     "NFPA 400",
+     "NFPA 1",
+     "NFPA 13",
+     "NFPA 15",
+     "NFPA 11",
+     "NFPA 68",
+     "NFPA 69",
+     "NFPA 101",
+     "IBC/IFC",
+     "combustion and explosion principles",
+     "performance-based assessment",
+     "fire hazard and consequence modelling methods",
+     "investigate causes of fire and explosion incidents"
+    ],
+    "nice_to_have_skills": [
+     "System Design",
+     "Code Consulting Experience",
+     "industrial chemical applications",
+     "licensure",
+     "PE license",
+     "client relationships"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 1755,
+   "output_tokens": 260,
+   "cost_usd": 0.00039195000000000007,
+   "seconds": 0.893,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.89,
+     "input_tokens": 1755,
+     "output_tokens": 260,
+     "messages_hash": "3b0fbb427244247de5b323ffd8fc7fc2534c6b3d81e80a554149d14343843372"
+    }
+   ]
+  },
+  "jobicy:163358": {
+   "at": "2026-12-23T05:30:31+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "Kotlin",
+     "Java",
+     "AWS",
+     "Kubernetes",
+     "TypeScript",
+     "REST APIs",
+     "AI tools"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "#LI-Remote",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "$125,000\u2014$175,000 USD",
+    "salary_min": 125000.0,
+    "salary_max": 175000.0,
+    "salary_currency": "USD",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2075,
+   "output_tokens": 200,
+   "cost_usd": 0.00042475,
+   "seconds": 0.941,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.938,
+     "input_tokens": 2075,
+     "output_tokens": 200,
+     "messages_hash": "268489c6a1d37694c9d42d708083cce0cad4f64d0398ff4847d3abecc90131c2"
+    }
+   ]
+  },
+  "jobicy:169990": {
+   "at": "2026-12-23T05:30:49+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "React",
+     "Express.js",
+     "GraphQL",
+     "REST",
+     "Drizzle",
+     "TypeORM",
+     "Knex",
+     "Sequelize",
+     "TypeScript",
+     "Git",
+     "GitFlow",
+     "PostgreSQL",
+     "PostGIS",
+     "AWS",
+     "CI/CD",
+     "containers",
+     "networking",
+     "managed services"
+    ],
+    "nice_to_have_skills": [
+     "Secret clearance",
+     "hybrid on-site",
+     "Agile Scrum",
+     "Mapbox",
+     "WebGL",
+     "D3.js",
+     "Visx",
+     "Charts.js",
+     "Protobuffers",
+     "GraphQL Subscriptions",
+     "SSE",
+     "Websockets",
+     "spectrum engineering",
+     "RF engineering",
+     "physics",
+     "product design collaboration",
+     "ISSOs",
+     "government stakeholders"
+    ],
+    "seniority_quote": "Senior",
+    "seniority": "senior",
+    "remote_type_quote": "Fully remote",
+    "remote_type": "remote",
+    "employment_type_quote": "full time",
+    "employment_type": "full_time",
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2092,
+   "output_tokens": 341,
+   "cost_usd": 0.00047840000000000003,
+   "seconds": 0.995,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.993,
+     "input_tokens": 2092,
+     "output_tokens": 341,
+     "messages_hash": "3caf546d58869b7f1925c4582f441d209f00600ac629e85bd689e21591cfa6ee"
+    }
+   ]
+  },
+  "jobicy:170002": {
+   "at": "2026-12-23T05:31:08+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "sales",
+     "cold-calling",
+     "cold outreach",
+     "sales pipeline",
+     "sales cadences",
+     "email outreach",
+     "sales presentation",
+     "Zoom",
+     "contract management",
+     "onboarding",
+     "B2B",
+     "marketing agency",
+     "English",
+     "phone",
+     "communication"
+    ],
+    "nice_to_have_skills": [],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "This is a work-from-home setup.",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "Hourly compensation is in $USD",
+    "salary_min": 9.0,
+    "salary_max": 9.0,
+    "salary_currency": "USD",
+    "salary_period": "hour"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2265,
+   "output_tokens": 393,
+   "cost_usd": 0.00052653,
+   "seconds": 1.16,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.154,
+     "input_tokens": 2265,
+     "output_tokens": 393,
+     "messages_hash": "660144dc47cbc991c7161dacd8a2f899af3a9f4dcec56d343c64281f8c2b257a"
+    }
+   ]
+  },
+  "jobicy:170005": {
+   "at": "2026-12-23T05:31:29+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "consumer products",
+     "owning revenue and margin",
+     "budget",
+     "retail relationships",
+     "B2B partnerships",
+     "negotiator",
+     "field partnership growth programs",
+     "demand generation",
+     "customer insights",
+     "communication",
+     "agency and contractor management"
+    ],
+    "nice_to_have_skills": [
+     "experience launching a consumer brand in the UK",
+     "connected hardware product"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "remote with occasional travel",
+    "remote_type": "remote",
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": "\u00a385,000 - \u00a3110,000",
+    "salary_min": 85000.0,
+    "salary_max": 110000.0,
+    "salary_currency": "GBP",
+    "salary_period": "year"
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2258,
+   "output_tokens": 157,
+   "cost_usd": 0.00044038,
+   "seconds": 0.882,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 0.878,
+     "input_tokens": 2258,
+     "output_tokens": 157,
+     "messages_hash": "65ce344194c0741f6401cf2f4776ae96193135ef30573798d029e0d63f015f2a"
+    }
+   ]
+  },
+  "jobicy:170014": {
+   "at": "2026-12-23T05:31:48+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "2+ years of dedicated payroll processing experience.",
+     "Proven experience processing payroll for Global EORs and contractors, specifically with systems like Deel.",
+     "Hands\u2011on experience supporting payroll audits, reconciliations, and maintaining internal controls.",
+     "An understanding of payroll processes and regulations across various European countries such as the UK, Spain and/or France.",
+     "Demonstrated ability to identify inefficiencies and implement automated solutions in payroll."
+    ],
+    "nice_to_have_skills": [
+     "Experience supporting payroll during periods of rapid company growth or scaling operations.",
+     "Proven track record of improving payroll system utilization and data integrity.",
+     "Exposure to international payroll processes or global payroll vendors."
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": "remote role",
+    "remote_type": "remote",
+    "employment_type_quote": "Part-Time",
+    "employment_type": "part_time",
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2060,
+   "output_tokens": 349,
+   "cost_usd": 0.00047584000000000005,
+   "seconds": 1.011,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.008,
+     "input_tokens": 2060,
+     "output_tokens": 349,
+     "messages_hash": "099ec4bbb1d1fdbe5017f561bb440975ea2bf482615c1409b14e6e1176f639c9"
+    }
+   ]
+  },
+  "jobicy:170038": {
+   "at": "2026-12-23T05:32:07+00:00",
+   "error": null,
+   "answer": {
+    "required_skills": [
+     "AACE",
+     "earned value management",
+     "owner-side commercial controls",
+     "budgeting",
+     "commitment tracking",
+     "EAC forecasting",
+     "cash flow forecasting",
+     "change control",
+     "contractor change orders",
+     "claims negotiation",
+     "GMP adjustments",
+     "contract strategy",
+     "cost audits",
+     "cost reporting",
+     "portfolio dashboards",
+     "executive reporting",
+     "board reporting",
+     "lender reporting",
+     "partner reporting",
+     "month-end close",
+     "accruals",
+     "capitalization",
+     "fixed-asset reporting",
+     "cost data integration",
+     "cost team leadership",
+     "cost engineering",
+     "cost analysts",
+     "Oracle Unifier",
+     "EcoSys",
+     "Procore",
+     "ERP integration",
+     "greenfield construction",
+     "MEP-intensive facilities",
+     "hyperscale data center",
+     "stage-gate",
+     "Front-End Loading",
+     "EPC",
+     "design-build",
+     "GMP",
+     "BI tools"
+    ],
+    "nice_to_have_skills": [
+     "hyperscale",
+     "cloud",
+     "colocation",
+     "mission-critical data center development",
+     "building cost management function from ground up",
+     "multi-billion-dollar capital programs",
+     "stage-gate or Front-End Loading",
+     "EPC",
+     "design-build",
+     "GMP",
+     "lender, joint venture, partner cost reporting",
+     "BI tools"
+    ],
+    "seniority_quote": null,
+    "seniority": null,
+    "remote_type_quote": null,
+    "remote_type": null,
+    "employment_type_quote": null,
+    "employment_type": null,
+    "salary_quote": null,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_period": null
+   },
+   "attempts": 1,
+   "model": "openai/gpt-oss-20b",
+   "input_tokens": 2709,
+   "output_tokens": 774,
+   "cost_usd": 0.00073917,
+   "seconds": 1.575,
+   "calls": [
+    {
+     "error": null,
+     "seconds": 1.57,
+     "input_tokens": 2709,
+     "output_tokens": 774,
+     "messages_hash": "f0d0538d2a6f68fe4aecd06d4ecc427cadad744f76bbe49baeeeff1021faa7b7"
+    }
+   ]
   }
  },
  "sessions": [
@@ -1747,6 +3080,17 @@
    "stopped_because": "session budget reached",
    "finished_at": "2026-12-22T13:06:33+00:00",
    "remaining": 25
+  },
+  {
+   "started_at": "2026-12-23T05:24:36+00:00",
+   "commit": "7ee8cd5",
+   "working_tree_clean": true,
+   "labels_sha": "225f1a5b017c44c2",
+   "protocol_frozen_at": "2026-12-22T11:00:42+00:00",
+   "sent": 25,
+   "stopped_because": null,
+   "finished_at": "2026-12-23T05:32:35+00:00",
+   "remaining": 0
   }
  ]
 }

@@ -19,7 +19,7 @@ Each phase starts only after it is approved.
 | 6C | Reliability audit, agent and extraction hardening | Done: guard, grounding, search-filter and eval-check defects fixed with regression tests; injection tests with an obeying model. Scripted tests only: repeated live runs are in 7C |
 | 7A | One evaluation command, human labelling, versioned datasets | Done: runner, registry, snapshots, metrics, comparisons, blind annotation. No human labels yet |
 | 7B | Larger search and recommendation benchmarks | Done: 80 queries, 25 candidates, AI labels |
-| 7C | Larger extraction and agent evaluations | Infrastructure, frozen protocol, blind AI labels and 42 scenarios done; scripted and development runs pass. Confirmatory runs wait for the code-freeze commit and quota |
+| 7C | Larger extraction and agent evaluations | Closed. Held-out extraction meets 7 of 7 thresholds; agent 75 of 84 live runs, 0 unrequested changes. AI labels only, so the human-label criteria are not met |
 | 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
 | 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
 | 8B | Cloud deployment, dashboard, real-user feedback | Blocked until a deployment is approved |
@@ -316,8 +316,16 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** 5, 6C, 7A, API quota. **Blocked:** 100 requests a day don't cover this.
 - **Prepared:** [60 reserved postings](docs/ingestion.md#reserved-for-the-final-test). The pilot can't serve as
   the final test, because rules were changed after looking at it.
-- **Status (2026-12-22):** frozen, AI-labelled blind (no human labels), benchmark harness and
-  scenarios registered; confirmatory runs pending. See [the report](docs/experiments/phase-7c-report.md).
+- **Status (2026-12-25): closed.** Confirmatory runs complete on the frozen pipeline: 60 of 60
+  held-out postings and 84 of 84 agent runs (28 scenarios × 3), scored without any model call.
+  Extraction meets all 7 registered thresholds (official scorer, 33 postings; a labelled
+  re-score of all 60 after a scorer defect also meets all 7). Agent: 75 of 84 runs passed
+  (81 of 84 after correcting two wrong expected replies in the benchmark), 0 unrequested
+  changes. One genuine model failure (F15, salary currency left out). See
+  [the report](docs/experiments/phase-7c-report.md).
+- **Acceptance status:** frozen before extraction ✅; intervals for every field ✅ (33–60
+  judged values each); human labels without seeing the answers ❌ (AI labels only); a judge's
+  agreement with human labels ❌ (no judge model, no human labels).
 - **Accepted when:** rules, prompt and vocabulary are frozen before the reserved postings are extracted, and a
   human has labelled them without seeing the model's answer; the judge's agreement with human labels is reported next to its scores;
   each field has enough labelled values to give an interval.

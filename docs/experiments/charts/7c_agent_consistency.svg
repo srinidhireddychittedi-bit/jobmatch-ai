@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="132" viewBox="0 0 760 132" font-family="system-ui, sans-serif" font-size="12">
+<title>Repeated-run consistency</title>
+<rect width="760" height="132" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Repeated-run consistency</text>
+<text x="12" y="40" fill="#666666">Scenarios by outcome over their repeats.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">all passed</text>
+<rect x="324" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="338" y="59" fill="#191919">mixed</text>
+<rect x="383" y="50" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="397" y="59" fill="#191919">all failed</text>
+<text x="222" y="88" text-anchor="end" fill="#191919">final scenarios</text>
+<rect x="230" y="70" width="410.7" height="12" rx="3" fill="#257de0"><title>final scenarios, all passed: 25</title></rect>
+<text x="644.7" y="80" fill="#666666">25</text>
+<rect x="230" y="84" width="1.0" height="12" rx="3" fill="#f47230"><title>final scenarios, mixed: 0</title></rect>
+<text x="235.0" y="94" fill="#666666">0</text>
+<rect x="230" y="98" width="49.3" height="12" rx="3" fill="#00b894"><title>final scenarios, all failed: 3</title></rect>
+<text x="283.3" y="108" fill="#666666">3</text>
+<line x1="230" x2="230" y1="64" y2="116" stroke="#dddddd"/>
+</g>
+</svg>

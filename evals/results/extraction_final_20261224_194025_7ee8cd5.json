@@ -1,0 +1,1406 @@
+{
+  "suite": "extraction_final",
+  "generated_at": "2026-12-24T19:40:25+00:00",
+  "commit": "7ee8cd5",
+  "format": "result-v1",
+  "experiment": "extraction_final/default",
+  "working_tree_clean": true,
+  "seed": 0,
+  "datasets": [
+    {
+      "name": "extraction_holdout",
+      "version": "6591aa62dd5b",
+      "path": "evals/data/extraction_holdout.json",
+      "purpose": "final_evaluation",
+      "labels_by": "none",
+      "size": "60 postings"
+    },
+    {
+      "name": "extraction_holdout_labels_ai",
+      "version": "225f1a5b017c",
+      "path": "evals/data/extraction_holdout_labels_ai.json",
+      "purpose": "final_evaluation",
+      "labels_by": "ai",
+      "size": "60 postings"
+    }
+  ],
+  "corpus": {
+    "id": "ac6aa4ed1f2a-f30d444a41df",
+    "corpus": "ac6aa4ed1f2a",
+    "features": "f30d444a41df",
+    "coverage": {
+      "jobs": 1212,
+      "embedded": 1212,
+      "extracted": 103,
+      "with_skills": 92
+    },
+    "config": {
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "vocabulary_version": "516a4788c756",
+      "ranking_weights": {
+        "semantic": 0.5,
+        "required_skills": 0.15,
+        "preferred_skills": 0.05,
+        "seniority": 0.1,
+        "location": 0.12,
+        "salary": 0.05,
+        "freshness": 0.03
+      },
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+    }
+  },
+  "configuration": {
+    "protocol": "evals/protocols/extraction_final.json",
+    "frozen_at": "2026-12-22T11:00:42+00:00",
+    "fingerprint": {
+      "prompt_version": "extract-v2",
+      "system_prompt_sha": "c249887c45d3d7af",
+      "schema_sha": "1d854588e355c176",
+      "max_description_chars": 10000,
+      "model": "openai/gpt-oss-20b",
+      "reasoning_effort": "low",
+      "vocabulary_version": "516a4788c756",
+      "source_sha": {
+        "ingest/extraction.py": "d81d7587a838d317",
+        "ingest/skills.py": "63d39115a6928cc2",
+        "ingest/skills_vocabulary.json": "516a4788c756b7b4",
+        "llm/structured.py": "31e1410372e79efc",
+        "llm/groq_client.py": "e167dffaf6ddb89c"
+      },
+      "holdout_sha": "6591aa62dd5b03f9"
+    },
+    "acceptance": {
+      "validity_rate": {
+        "min": 0.95
+      },
+      "skills_C_precision": {
+        "min": 0.8
+      },
+      "skills_C_recall": {
+        "min": 0.6
+      },
+      "seniority_accuracy": {
+        "min": 0.75
+      },
+      "remote_type_accuracy": {
+        "min": 0.8
+      },
+      "employment_type_accuracy": {
+        "min": 0.8
+      },
+      "invented_rate_after_grounding": {
+        "max": 0.05
+      }
+    },
+    "run_sessions": [
+      {
+        "started_at": "2026-12-22T12:55:21+00:00",
+        "commit": "8211686",
+        "working_tree_clean": true,
+        "labels_sha": "225f1a5b017c44c2",
+        "protocol_frozen_at": "2026-12-22T11:00:42+00:00",
+        "sent": 35,
+        "stopped_because": "session budget reached",
+        "finished_at": "2026-12-22T13:06:33+00:00",
+        "remaining": 25
+      },
+      {
+        "started_at": "2026-12-23T05:24:36+00:00",
+        "commit": "7ee8cd5",
+        "working_tree_clean": true,
+        "labels_sha": "225f1a5b017c44c2",
+        "protocol_frozen_at": "2026-12-22T11:00:42+00:00",
+        "sent": 25,
+        "stopped_because": null,
+        "finished_at": "2026-12-23T05:32:35+00:00",
+        "remaining": 0
+      }
+    ]
+  },
+  "counts": {
+    "examples": 60,
+    "scored": 33,
+    "excluded": 0,
+    "failed": 0
+  },
+  "metric_definitions": {
+    "validity": "answers that parsed against the schema (first try or after the one retry) over postings sent; provider errors are counted apart",
+    "skills A/B": "exact match of skill names after lower-casing and punctuation removal, answer versus label, with no vocabulary",
+    "skills C": "vocabulary skills linked from the answer versus vocabulary skills linked from the label (what production stores); label skills outside the vocabulary are reported as vocabulary misses, not model misses",
+    "precision / recall / f1": "micro-averaged over all postings; None when the denominator is 0; required and preferred skills are also scored alone",
+    "field accuracy": "right / judged (a field in the label's skip list is not judged)",
+    "invented": "a value given although the label says the posting doesn't state one (unsupported attribute)",
+    "wrong": "a value given where the posting states a different one (incorrect attribute)",
+    "missed": "no value although the posting states one",
+    "unknown handling": "postings whose label is null for a field and the answer is also null"
+  },
+  "aggregate": {
+    "validity": {
+      "sent": 60,
+      "valid": 60,
+      "rate": 1.0,
+      "first_try": 60,
+      "after_retry": 0
+    },
+    "skills": {
+      "A: model answer": {
+        "all": {
+          "precision": 0.4070631970260223,
+          "recall": 0.5983606557377049,
+          "f1": 0.4845132743362832,
+          "right": 219,
+          "extra": 319,
+          "missed": 147
+        },
+        "required": {
+          "precision": 0.38478747203579416,
+          "recall": 0.5830508474576271,
+          "f1": 0.46361185983827496,
+          "right": 172,
+          "extra": 275,
+          "missed": 123
+        },
+        "preferred": {
+          "precision": 0.29523809523809524,
+          "recall": 0.43661971830985913,
+          "f1": 0.35227272727272735,
+          "right": 31,
+          "extra": 74,
+          "missed": 40
+        }
+      },
+      "B: after grounding": {
+        "all": {
+          "precision": 0.4149139579349904,
+          "recall": 0.592896174863388,
+          "f1": 0.4881889763779528,
+          "right": 217,
+          "extra": 306,
+          "missed": 149
+        },
+        "required": {
+          "precision": 0.39400921658986177,
+          "recall": 0.5796610169491525,
+          "f1": 0.4691358024691358,
+          "right": 171,
+          "extra": 263,
+          "missed": 124
+        },
+        "preferred": {
+          "precision": 0.30392156862745096,
+          "recall": 0.43661971830985913,
+          "f1": 0.3583815028901734,
+          "right": 31,
+          "extra": 71,
+          "missed": 40
+        }
+      },
+      "C: after vocabulary": {
+        "all": {
+          "precision": 0.8666666666666667,
+          "recall": 0.7878787878787878,
+          "f1": 0.8253968253968254,
+          "right": 78,
+          "extra": 12,
+          "missed": 21
+        },
+        "required": {
+          "precision": 0.7906976744186046,
+          "recall": 0.8,
+          "f1": 0.7953216374269007,
+          "right": 68,
+          "extra": 18,
+          "missed": 17
+        },
+        "preferred": {
+          "precision": 0.75,
+          "recall": 0.21428571428571427,
+          "f1": 0.3333333333333333,
+          "right": 3,
+          "extra": 1,
+          "missed": 11
+        }
+      }
+    },
+    "fields": {
+      "A: model answer": {
+        "seniority": {
+          "accuracy": 0.9393939393939394,
+          "missing_rate": 0.06060606060606061,
+          "unsupported_rate": 0.0,
+          "right": 31,
+          "missed": 2
+        },
+        "remote_type": {
+          "accuracy": 0.8484848484848485,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.15151515151515152,
+          "right": 28,
+          "invented": 5
+        },
+        "employment_type": {
+          "accuracy": 0.9696969696969697,
+          "missing_rate": 0.030303030303030304,
+          "unsupported_rate": 0.0,
+          "right": 32,
+          "missed": 1
+        },
+        "salary_min": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        },
+        "salary_max": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        },
+        "salary_currency": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        },
+        "salary_period": {
+          "accuracy": 0.8787878787878788,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.12121212121212122,
+          "right": 29,
+          "invented": 4
+        }
+      },
+      "B: after grounding": {
+        "seniority": {
+          "accuracy": 0.9393939393939394,
+          "missing_rate": 0.06060606060606061,
+          "unsupported_rate": 0.0,
+          "right": 31,
+          "missed": 2
+        },
+        "remote_type": {
+          "accuracy": 0.9696969696969697,
+          "missing_rate": 0.030303030303030304,
+          "unsupported_rate": 0.0,
+          "right": 32,
+          "missed": 1
+        },
+        "employment_type": {
+          "accuracy": 0.9696969696969697,
+          "missing_rate": 0.030303030303030304,
+          "unsupported_rate": 0.0,
+          "right": 32,
+          "missed": 1
+        },
+        "salary_min": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        },
+        "salary_max": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        },
+        "salary_currency": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        },
+        "salary_period": {
+          "accuracy": 1.0,
+          "missing_rate": 0.0,
+          "unsupported_rate": 0.0,
+          "right": 33
+        }
+      }
+    },
+    "unknown_handling": {
+      "remote_type_kept_null": 19,
+      "employment_type_kept_null": 29,
+      "salary_min_kept_null": 27,
+      "salary_max_kept_null": 27,
+      "salary_currency_kept_null": 27,
+      "salary_period_kept_null": 31,
+      "seniority_kept_null": 18
+    },
+    "grounding_changes": {
+      "right->missed": 1,
+      "invented->right": 9
+    },
+    "vocabulary": {
+      "label_skills": 366,
+      "label_outside_vocabulary": 266,
+      "answer_mentions": 536,
+      "answer_unmatched": 447,
+      "employer_named": 1
+    },
+    "subgroups": {
+      "language=Dutch": {
+        "postings": 1,
+        "skills_C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "right": 0,
+          "extra": 0,
+          "missed": 0
+        },
+        "field_accuracy": 1.0
+      },
+      "language=English": {
+        "postings": 22,
+        "skills_C": {
+          "precision": 0.85,
+          "recall": 0.7640449438202247,
+          "f1": 0.8047337278106509,
+          "right": 68,
+          "extra": 12,
+          "missed": 21
+        },
+        "field_accuracy": 0.9805194805194806
+      },
+      "language=French": {
+        "postings": 2,
+        "skills_C": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "right": 5,
+          "extra": 0,
+          "missed": 0
+        },
+        "field_accuracy": 1.0
+      },
+      "language=German": {
+        "postings": 8,
+        "skills_C": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "right": 5,
+          "extra": 0,
+          "missed": 0
+        },
+        "field_accuracy": 0.9821428571428571
+      },
+      "length=long (>6k)": {
+        "postings": 9,
+        "skills_C": {
+          "precision": 0.5454545454545454,
+          "recall": 0.631578947368421,
+          "f1": 0.5853658536585366,
+          "right": 12,
+          "extra": 10,
+          "missed": 7
+        },
+        "field_accuracy": 0.9682539682539683
+      },
+      "length=medium (3-6k)": {
+        "postings": 17,
+        "skills_C": {
+          "precision": 0.96,
+          "recall": 0.7741935483870968,
+          "f1": 0.8571428571428571,
+          "right": 48,
+          "extra": 2,
+          "missed": 14
+        },
+        "field_accuracy": 1.0
+      },
+      "length=short (<3k)": {
+        "postings": 7,
+        "skills_C": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "right": 18,
+          "extra": 0,
+          "missed": 0
+        },
+        "field_accuracy": 0.9591836734693877
+      },
+      "source=arbeitnow": {
+        "postings": 24,
+        "skills_C": {
+          "precision": 0.8771929824561403,
+          "recall": 0.8064516129032258,
+          "f1": 0.8403361344537815,
+          "right": 50,
+          "extra": 7,
+          "missed": 12
+        },
+        "field_accuracy": 0.9761904761904762
+      },
+      "source=jobicy": {
+        "postings": 9,
+        "skills_C": {
+          "precision": 0.8484848484848485,
+          "recall": 0.7567567567567568,
+          "f1": 0.8000000000000002,
+          "right": 28,
+          "extra": 5,
+          "missed": 9
+        },
+        "field_accuracy": 1.0
+      }
+    },
+    "errors": {
+      "scored": 33,
+      "unlabelled_or_skipped": 27
+    },
+    "acceptance": {
+      "validity_rate": {
+        "value": 1.0,
+        "min": 0.95,
+        "passed": true
+      },
+      "skills_C_precision": {
+        "value": 0.8666666666666667,
+        "min": 0.8,
+        "passed": true
+      },
+      "skills_C_recall": {
+        "value": 0.7878787878787878,
+        "min": 0.6,
+        "passed": true
+      },
+      "seniority_accuracy": {
+        "value": 0.9393939393939394,
+        "min": 0.75,
+        "passed": true
+      },
+      "remote_type_accuracy": {
+        "value": 0.9696969696969697,
+        "min": 0.8,
+        "passed": true
+      },
+      "employment_type_accuracy": {
+        "value": 0.9696969696969697,
+        "min": 0.8,
+        "passed": true
+      },
+      "invented_rate_after_grounding": {
+        "value": 0.0,
+        "max": 0.05,
+        "passed": true
+      }
+    }
+  },
+  "latency_ms": null,
+  "usage": {
+    "postings": 60,
+    "requests": 60,
+    "input_tokens": 126786,
+    "output_tokens": 18392,
+    "tokens_per_posting": 2419.633333333333,
+    "estimated_cost_usd": 0.028175,
+    "estimated_cost_per_valid_extraction": 0.000469579,
+    "latency_s": {
+      "median": 0.995,
+      "p95": 1.406,
+      "calls": 60
+    }
+  },
+  "label_provenance": [
+    "extraction_holdout_labels_ai: AI-generated labels. written by an AI assistant (Claude) from the posting text after the Phase 7C protocol freeze and before any model answer existed"
+  ],
+  "limitations": [
+    "extraction_holdout: not unseen by the whole project",
+    "extraction_holdout: use once, after rules, prompt and vocabulary are frozen; a changed system needs a new set",
+    "extraction_holdout_labels_ai: not reviewed by a human",
+    "extraction_holdout_labels_ai: one labeller, so no agreement figure",
+    "extraction_holdout_labels_ai: the same assistant designed the pipeline being scored",
+    "all postings answered",
+    "labels by one AI assistant, not human-verified; 29 titles seen earlier for search",
+    "one model answer per posting; no repeat runs"
+  ],
+  "examples": [
+    {
+      "key": "arbeitnow:26031-senior-process-engineer-a-wetzikon-102607",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "short (<3k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "verfahrenstechnik",
+        "anlagenbau",
+        "anlagenengineering",
+        "hygienedesign",
+        "deutsch",
+        "englisch"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.141,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:director-of-agronomy-les-ulis-129311",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [
+        "required_skills: data analysis (not in the posting)",
+        "required_skills: regulatory compliance (not in the posting)",
+        "remote_type: onsite (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "seniority": "missed"
+      },
+      "B: after grounding": {
+        "seniority": "missed",
+        "remote_type": "missed"
+      },
+      "label_skills_outside_vocabulary": [
+        "agronomy",
+        "propagation",
+        "tissue culture",
+        "field trials",
+        "biosafety",
+        "sops",
+        "regulated plant systems"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "data analysis"
+      ],
+      "seconds": 1.16,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:enterprise-account-executive-332607",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "salary_period": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "saas sales",
+        "negotiation",
+        "sales forecasting",
+        "cloud",
+        "siem",
+        "xdr"
+      ],
+      "skills_extra_C": [
+        "forecasting"
+      ],
+      "skills_missed_C": [
+        "crm",
+        "observability"
+      ],
+      "seconds": 1.568,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:fahrzeugservice-pflege-in-der-camperbranche-erftstadt-279096",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "handwerkliches geschick",
+        "f\u00fchrerschein klasse b",
+        "teamarbeit"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.887,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:forward-deployed-engineer-full-stack-amsterdam-488717",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "required_skills: conflict management (not in the posting)"
+      ],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "databricks",
+        "spark"
+      ],
+      "seconds": 1.033,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:founders-associate-london-4637",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "recruiting",
+        "okrs",
+        "strategy",
+        "communication",
+        "people operations",
+        "german"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.861,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:growth-manager-london-246538",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "remote_type": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "user acquisition",
+        "affiliate marketing",
+        "paid social",
+        "mobile measurement partner",
+        "cohort analysis",
+        "offerwall",
+        "referral programs",
+        "ai workflows"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "fraud prevention"
+      ],
+      "seconds": 1.013,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:implementation-manager-cheffe-de-projet-deploiement-technique-e-sante-paris-102324",
+      "source": "arbeitnow",
+      "language": "French",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "salary_period": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "hl7",
+        "windows server",
+        "tcp/ip",
+        "vpn",
+        "sftp",
+        "gestion de projet",
+        "analyse de logs",
+        "sant\u00e9"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.073,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:ingenieur-integration-logicielle-h-f-valbonne-370120",
+      "source": "arbeitnow",
+      "language": "French",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "required_skills: integration testing (not in the posting)",
+        "required_skills: software development (not in the posting)",
+        "required_skills: risk management (not in the posting)"
+      ],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "pacs",
+        "dicom",
+        "ris",
+        "vna",
+        "hl7",
+        "iec 62304",
+        "iso 13485",
+        "iso 14971",
+        "mdr",
+        "xray",
+        "confluence",
+        "tests d'int\u00e9gration",
+        "anglais",
+        "cloud",
+        "scripting",
+        "ai imaging"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.049,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:it-projektleiterin-test-und-service-management-zurich-127331",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "short (<3k)",
+      "dropped": [
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "A: model answer": {
+        "remote_type": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "pmi",
+        "testmanagement",
+        "risk-based testing",
+        "testautomatisierung",
+        "service management",
+        "itil",
+        "stakeholdermanagement",
+        "deutsch"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.075,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:junior-product-manager-it-fulfillment-amsterdam-38246",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "business analysis",
+        "user stories",
+        "requirements",
+        "order management",
+        "claude"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.867,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:lab-technician-research-associate-protein-expression-purification-lausanne-376875",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "short (<3k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "protein expression",
+        "protein purification",
+        "buffer exchange",
+        "sop",
+        "cell-free expression",
+        "liquid handlers",
+        "kingfisher"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.956,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:landwirt-feldbau-manager-teamleiter-pflanzenproduktion-im-gemuseanbau-kothen-anhalt-ot-arensdorf-461502",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "short (<3k)",
+      "dropped": [
+        "required_skills: Landwirtschaft (not in the posting)",
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "A: model answer": {
+        "seniority": "missed",
+        "remote_type": "invented"
+      },
+      "B: after grounding": {
+        "seniority": "missed"
+      },
+      "label_skills_outside_vocabulary": [
+        "pflanzenproduktion",
+        "bestandsf\u00fchrung",
+        "landtechnik",
+        "f\u00fchrerschein klasse b",
+        "f\u00fchrerschein klasse t",
+        "f\u00fchrungserfahrung"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.927,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-business-development-manager-munich-germany-150435",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "business development",
+        "capture planning",
+        "proposal development",
+        "pipeline management",
+        "competitive analysis",
+        "far",
+        "dfars",
+        "export controls"
+      ],
+      "skills_extra_C": [
+        "excel",
+        "hubspot",
+        "power bi",
+        "salesforce",
+        "tableau"
+      ],
+      "skills_missed_C": [
+        "crm",
+        "microsoft office"
+      ],
+      "seconds": 0.884,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-business-systems-engineer-united-kingdom-london-hybrid-191774",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "windows server",
+        "virtualization",
+        "relational databases",
+        "backup and restore",
+        "saml",
+        "oidc",
+        "scim",
+        "sox",
+        "scripting",
+        "primavera p6",
+        "infrastructure as code",
+        "powershell"
+      ],
+      "skills_extra_C": [
+        "bash"
+      ],
+      "skills_missed_C": [],
+      "seconds": 0.94,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-consultant-account-director-b2b-technology-amsterdam-15986",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "b2b tech pr",
+        "media strategy",
+        "client counsel",
+        "team leadership",
+        "media relations",
+        "dutch",
+        "enterprise tech",
+        "cyber tech",
+        "fintech"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.921,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-infrastructure-engineer-bern-122345",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "short (<3k)",
+      "dropped": [
+        "remote_type: onsite (no quote from the posting)"
+      ],
+      "A: model answer": {
+        "remote_type": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "windows server",
+        "virtualisierung",
+        "backup & recovery",
+        "netzwerktechnologien",
+        "2nd-level-support",
+        "automatisierung",
+        "veeam",
+        "fortinet"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.91,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-product-manager-search-infrastructure-london-244745",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "search",
+        "ranking",
+        "experiment design",
+        "retrieval",
+        "information retrieval",
+        "sharding",
+        "hybrid retrieval",
+        "re-ranking"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "machine learning"
+      ],
+      "seconds": 1.181,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-project-manager-d365-crm-veenendaal-251596",
+      "source": "arbeitnow",
+      "language": "Dutch",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "crm-implementaties",
+        "projectmanagement",
+        "prince2",
+        "pmi",
+        "ipma",
+        "engels",
+        "dynamics 365 crm"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.693,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:senior-referent-accounting-leverkusen-61297",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "short (<3k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "ifrs",
+        "bilanzierung",
+        "finanzbuchhaltung",
+        "hauptbuch",
+        "jahresabschluss",
+        "sap fi/co",
+        "regulatorische anforderungen energiesektor"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.97,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:site-reliability-engineer-linux-systems-engineer-strasbourg-175835",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "short (<3k)",
+      "dropped": [],
+      "A: model answer": {
+        "employment_type": "missed"
+      },
+      "B: after grounding": {
+        "employment_type": "missed"
+      },
+      "label_skills_outside_vocabulary": [
+        "debian",
+        "rhel",
+        "rocky linux",
+        "ubuntu",
+        "apache",
+        "nginx",
+        "traefik",
+        "docker swarm",
+        "portainer",
+        "puppet",
+        "nagios",
+        "minio",
+        "thanos",
+        "logstash",
+        "kibana",
+        "syslog-ng",
+        "netfilter",
+        "strongswan",
+        "saml",
+        "openid connect",
+        "english",
+        "french"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.036,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:staff-incubation-engineer-3-zurich-90118",
+      "source": "arbeitnow",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "remote_type: onsite (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "remote_type": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "full-stack development",
+        "system architecture",
+        "multi-agent systems"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "ai agents",
+        "containers",
+        "microservices"
+      ],
+      "seconds": 0.862,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:stellvertretende-filialleitung-gerne-quereinsteiger-halle-saale-385542",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "kundenorientierung",
+        "deutsch",
+        "kommunikation",
+        "schichtdienst",
+        "einzelhandel",
+        "gastronomie"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.711,
+      "attempts": 1
+    },
+    {
+      "key": "arbeitnow:validierungsingenieur-barbing-328377",
+      "source": "arbeitnow",
+      "language": "German",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "required_skills: Design-Validation-Pl\u00e4ne (not in the posting)",
+        "required_skills: Test- und Versuchspl\u00e4ne (not in the posting)",
+        "required_skills: technische Normen (not in the posting)",
+        "nice_to_have_skills: statistische Methoden (not in the posting)",
+        "nice_to_have_skills: technische Normen (not in the posting)"
+      ],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "design validation",
+        "statistische methoden",
+        "mess- und regelungstechnik",
+        "deutsch",
+        "englisch",
+        "versuchsplanung",
+        "hydraulik",
+        "fluidtechnik",
+        "elektronik",
+        "imc studio",
+        "sap"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.272,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:163099",
+      "source": "jobicy",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "salary_period": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "systems programming",
+        "compilers",
+        "garbage collectors",
+        "interpreters",
+        "virtual machines",
+        "performance analysis",
+        "profiling",
+        "benchmarking",
+        "debugging",
+        "ai tools"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 1.061,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:163116",
+      "source": "jobicy",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "apis",
+        "databases",
+        "authentication",
+        "english"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.965,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:163215",
+      "source": "jobicy",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "business intelligence",
+        "database concepts",
+        "fivetran",
+        "matillion",
+        "proofs of concept",
+        "demos",
+        "saas",
+        "cloud architectures",
+        "business consulting",
+        "ai apps development"
+      ],
+      "skills_extra_C": [
+        "python",
+        "sql"
+      ],
+      "skills_missed_C": [],
+      "seconds": 0.959,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:163255",
+      "source": "jobicy",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "hibernate",
+        "application security"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "ai coding tools",
+        "aws",
+        "graphql",
+        "microservices",
+        "ruby"
+      ],
+      "seconds": 0.719,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:163342",
+      "source": "jobicy",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "fire protection engineering",
+        "fire detection",
+        "alarm systems",
+        "fire suppression",
+        "nfpa",
+        "consequence modelling",
+        "incident investigation",
+        "driver's license",
+        "pe license",
+        "code consulting"
+      ],
+      "skills_extra_C": [
+        "system design"
+      ],
+      "skills_missed_C": [],
+      "seconds": 0.893,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:169990",
+      "source": "jobicy",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "nice_to_have_skills: product design collaboration (not in the posting)"
+      ],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "orm",
+        "gitflow",
+        "solid",
+        "mapbox",
+        "webgl",
+        "d3.js",
+        "postgis"
+      ],
+      "skills_extra_C": [
+        "containers"
+      ],
+      "skills_missed_C": [
+        "agile",
+        "code review"
+      ],
+      "seconds": 0.995,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:170005",
+      "source": "jobicy",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [
+        "required_skills: communication (not in the posting)",
+        "required_skills: agency and contractor management (not in the posting)",
+        "salary_period: year (the quote doesn't say so)"
+      ],
+      "A: model answer": {
+        "salary_period": "invented"
+      },
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "p&l",
+        "retail partnerships",
+        "b2b partnerships",
+        "negotiation",
+        "demand generation",
+        "budgeting",
+        "consumer brand launch",
+        "connected hardware"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [],
+      "seconds": 0.882,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:170014",
+      "source": "jobicy",
+      "language": "English",
+      "length": "medium (3-6k)",
+      "dropped": [],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "payroll",
+        "deel",
+        "employer of record",
+        "payroll audits",
+        "reconciliations",
+        "european payroll regulations",
+        "automation",
+        "global payroll vendors"
+      ],
+      "skills_extra_C": [],
+      "skills_missed_C": [
+        "internal controls"
+      ],
+      "seconds": 1.011,
+      "attempts": 1
+    },
+    {
+      "key": "jobicy:170038",
+      "source": "jobicy",
+      "language": "English",
+      "length": "long (>6k)",
+      "dropped": [
+        "required_skills: cost data integration (not in the posting)"
+      ],
+      "A: model answer": {},
+      "B: after grounding": {},
+      "label_skills_outside_vocabulary": [
+        "cost management",
+        "aace",
+        "earned value management",
+        "budgeting",
+        "eac forecasting",
+        "cash flow forecasting",
+        "change control",
+        "claims negotiation",
+        "wbs",
+        "oracle unifier",
+        "ecosys",
+        "procore",
+        "aace ccp",
+        "rics",
+        "pmp",
+        "data center",
+        "front-end loading",
+        "epc",
+        "gmp",
+        "bi tools"
+      ],
+      "skills_extra_C": [
+        "accounting"
+      ],
+      "skills_missed_C": [
+        "erp"
+      ],
+      "seconds": 1.575,
+      "attempts": 1
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="156" viewBox="0 0 760 156" font-family="system-ui, sans-serif" font-size="12">
+<title>Tokens per unit (input + output)</title>
+<rect width="760" height="156" fill="#ffffff"/>
+<text x="12" y="22" font-size="15" font-weight="600" fill="#191919">Tokens per unit (input + output)</text>
+<text x="12" y="40" fill="#666666">Extraction shows the mean per posting (no p95 stored); agent shows p50 and p95.</text>
+<g transform="translate(0 0)">
+<rect x="230" y="50" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="244" y="59" fill="#191919">p50</text>
+<rect x="275" y="50" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="289" y="59" fill="#191919">p95</text>
+<text x="222" y="81" text-anchor="end" fill="#191919">extraction, per posting</text>
+<rect x="230" y="70" width="133.5" height="12" rx="3" fill="#257de0"><title>extraction, per posting, p50: 2420</title></rect>
+<text x="367.5" y="80" fill="#666666">2420</text>
+<text x="230" y="93" fill="#666666">not measured</text>
+<text x="222" y="119" text-anchor="end" fill="#191919">agent, per scenario run</text>
+<rect x="230" y="108" width="163.7" height="12" rx="3" fill="#257de0"><title>agent, per scenario run, p50: 2966</title></rect>
+<text x="397.7" y="118" fill="#666666">2966</text>
+<rect x="230" y="122" width="460.0" height="12" rx="3" fill="#f47230"><title>agent, per scenario run, p95: 8336</title></rect>
+<text x="694.0" y="132" fill="#666666">8336</text>
+<line x1="230" x2="230" y1="64" y2="140" stroke="#dddddd"/>
+</g>
+</svg>
