@@ -5,6 +5,7 @@ For every HTTP request this:
   - puts it in a ContextVar so every log line during the request carries it,
   - returns it in the X-Request-ID response header (so a user can quote it in a bug report),
   - logs one "request finished" line with method, path, status and latency,
+  - counts it for the metrics (metrics.py) under its route template, never its real path,
   - turns an unexpected exception into a safe 500 answer that quotes the request id, and
   - adds the standard security headers to every answer.
 """
@@ -21,6 +22,7 @@ from fastapi.responses import JSONResponse
 from jobmatch_ai.api import errors
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.logging_config import request_id_var
+from jobmatch_ai.metrics import RECORDER
 
 logger = logging.getLogger("jobmatch.access")
 
@@ -69,6 +71,9 @@ async def request_id_middleware(
         return response
     finally:
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
+        route = request.scope.get("route")
+        RECORDER.request(getattr(route, "path", "unmatched"), request.method, status_code,
+                         latency_ms)  # fmt: skip
         logger.info(
             "request finished",
             extra={
@@ -110,3 +115,34 @@ async def same_origin_middleware(
             errors.body(403, "Cross-site request refused.", "cross_site"), status_code=403
         )
     return await call_next(request)
+
+
+# The public demonstration answers only these; everything else is refused before any handler
+# runs. A list of what is allowed, not of what is forbidden: an endpoint added later stays
+# closed in the demonstration until it is added here on purpose (docs/demo-mode.md).
+DEMO_ROUTES = [
+    ({"GET", "HEAD"}, re.compile(r"/(health|ready|config)")),
+    ({"GET", "HEAD"}, re.compile(r"/jobs/\d{1,19}")),
+    ({"GET", "HEAD"}, re.compile(r"/demo/walkthrough")),
+    ({"POST"}, re.compile(r"/search")),
+    # Always "not signed in" here (nothing can sign in), which the web app expects to hear.
+    ({"GET"}, re.compile(r"/auth/me")),
+]
+DEMO_REFUSAL = (
+    "This is a portfolio demonstration with made-up jobs: accounts, résumé upload and the "
+    "assistant are switched off."
+)
+
+
+async def demo_mode_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Installed only with JOBMATCH_DEMO_MODE (api/app.py)."""
+    path, method = request.url.path, request.method
+    if any(method in methods and pattern.fullmatch(path) for methods, pattern in DEMO_ROUTES):
+        response = await call_next(request)
+    else:
+        response = JSONResponse(errors.body(403, DEMO_REFUSAL, "demo_mode"), status_code=403)
+    # Search engines: don't list the demonstration's pages or its made-up jobs.
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response

@@ -9,6 +9,7 @@ from fastapi import APIRouter, Request
 
 from jobmatch_ai import ratelimit
 from jobmatch_ai.api.deps import DbSession, OptionalUserId, SearchServicesDep, client_ip
+from jobmatch_ai.config import get_settings
 from jobmatch_ai.profile.store import load_profile
 from jobmatch_ai.search.service import SearchRequest, SearchResponse, search
 
@@ -49,5 +50,8 @@ def search_jobs(
         filters = request.filters.model_copy(update={"exclude_keywords": words})
         request = request.model_copy(update={"filters": filters})
     response = search(db, request, services)
-    db.commit()  # keep the query_log row
+    if get_settings().demo_mode:
+        db.rollback()  # the demonstration keeps nothing a visitor typed
+    else:
+        db.commit()  # keep the query_log row
     return response

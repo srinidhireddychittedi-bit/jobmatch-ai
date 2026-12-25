@@ -4,11 +4,17 @@ Retry policy (hand-written so every rule is visible):
   - Retry network errors, 429 (rate limited) and 5xx (server trouble).
   - Don't retry other 4xx: a 404 or 403 won't fix itself, and hammering a
     source that said "no" is exactly what its terms ask us not to do.
-  - Exponential backoff: 1s, 2s, 4s ... If the server sends Retry-After,
-    wait that long instead (capped, so one bad header can't stall the sync).
+  - Exponential backoff with jitter: about 1s, 2s, 4s ..., each between half and all of
+    that. Jitter spreads retries out, so many clients that failed together don't all come
+    back at the same instant.
+  - If the server sends Retry-After, wait that long. If it asks for more than
+    MAX_WAIT_SECONDS, give up now: the source is rate-limiting us, and the next scheduled run
+    is the polite time to come back. Waiting less than it asked would break its terms.
+  - At most `attempts` requests per URL, so one source can't stall the sync for long.
 """
 
 import logging
+import random
 import time
 from collections.abc import Callable
 from typing import Any
@@ -43,13 +49,14 @@ def get_json(
     *,
     attempts: int = 3,
     sleep: Callable[[float], None] = time.sleep,  # injectable so tests don't actually wait
+    jitter: Callable[[], float] = random.random,  # 0 <= x < 1; tests fix it
 ) -> Any:
     for attempt in range(1, attempts + 1):
         try:
             response = client.get(url, params=params)
         except httpx.TransportError as exc:  # DNS failure, connection reset, timeout ...
             error: str = f"network error: {exc}"
-            wait = 2.0 ** (attempt - 1)
+            wait = backoff_seconds(attempt, jitter())
         else:
             if response.status_code < 400:
                 try:
@@ -59,7 +66,13 @@ def get_json(
             if response.status_code not in RETRYABLE_STATUS:
                 raise SourceFetchError(f"GET {url} -> HTTP {response.status_code} (not retried)")
             error = f"HTTP {response.status_code}"
-            wait = _retry_after_seconds(response) or 2.0 ** (attempt - 1)
+            asked = _retry_after_seconds(response)
+            if asked is not None and asked > MAX_WAIT_SECONDS:
+                raise SourceFetchError(
+                    f"GET {url} -> HTTP {response.status_code}, asked to wait {asked:.0f} s; "
+                    "not retried in this run"
+                )
+            wait = asked if asked is not None else backoff_seconds(attempt, jitter())
 
         if attempt == attempts:
             raise SourceFetchError(f"GET {url} failed after {attempts} attempts: {error}")
@@ -71,11 +84,18 @@ def get_json(
     raise AssertionError("unreachable")  # the loop always returns or raises
 
 
+def backoff_seconds(attempt: int, jitter: float) -> float:
+    """Attempt 1 -> 0.5-1 s, 2 -> 1-2 s, 3 -> 2-4 s ("equal jitter"), capped."""
+    base = min(2.0 ** (attempt - 1), MAX_WAIT_SECONDS)
+    return base / 2 + base / 2 * jitter
+
+
 def _retry_after_seconds(response: httpx.Response) -> float | None:
     value = response.headers.get("Retry-After")
     if value is None:
         return None
     try:
-        return float(value)  # we only handle the "seconds" form, not HTTP dates
+        seconds = float(value)  # we only handle the "seconds" form, not HTTP dates
     except ValueError:
         return None
+    return seconds if seconds >= 0 else None

@@ -121,8 +121,12 @@ trust; an `X-Forwarded-For` header can be written by anyone.
 - **Run uvicorn with `--no-proxy-headers`.** By default uvicorn believes `X-Forwarded-For`
   from 127.0.0.1, which is where Next runs, and would hand the API whatever the browser wrote.
   The browser-test server sets `proxy_headers=False` for the same reason.
-- In production, an edge proxy (load balancer) must overwrite `X-Forwarded-For`, and its
-  address goes into `JOBMATCH_TRUSTED_PROXIES` (8A, with deployment).
+- In production (8A, [deploy.md](deploy.md)), Caddy is the only container reachable from
+  outside, and it **overwrites** `X-Forwarded-For` with the address it saw. The Compose file
+  sets `JOBMATCH_TRUSTED_PROXIES=["172.30.0.0/24"]`, the network that only Caddy and the web
+  server share with the API. Entries may be single addresses or networks (CIDR); a malformed
+  entry stops the app from starting instead of being ignored. The smoke test sends a spoofed
+  header through the real proxy and checks that the per-address limit still applies.
 
 ## Input limits
 
@@ -223,8 +227,8 @@ token is httpOnly. The LLM key exists only in the API's environment.
 - Feedback stores a rating, an optional reason code and an optional comment; the comment box
   asks not to include personal details.
 
-Deleting the profile, conversations, memories and feedback works today. Deleting a whole
-account, and how long anything is kept, are 8A.
+Account deletion, data export, retention and the list of what each LLM call sends are in
+[privacy.md](privacy.md) (8A).
 
 ## Limits of this testing
 
@@ -234,5 +238,144 @@ account, and how long anything is kept, are 8A.
 - The résumé time limit is tested with a limit too short to start a process, not with a real
   slow file, which is hard to build reliably.
 - The CSP check covers the pages listed above. A page added later needs its own check.
-- Not covered yet: email verification, password reset, account deletion, retention, a CAPTCHA,
-  and audit logging of admin actions.
+- Not covered yet: email verification, password reset, a CAPTCHA, and audit logging of admin
+  actions.
+
+## Phase 8A security review
+
+A structured self-review of the code and the production setup on 2026-12-23, **not a
+professional audit or penetration test**. It says what was checked and how; it doesn't make
+the application safe for real users. ✅ checked and tested, ◐ partly, ❌ open.
+
+| Area | State | What was checked |
+|---|---|---|
+| Passwords | ✅ | Argon2id (pwdlib); a dummy hash is checked for unknown emails so timing doesn't reveal accounts |
+| Sessions | ✅ | HS256 token carrying a session id that must exist in `auth_sessions`, not revoked, not expired (8 h default). Sign-out, account deletion and the operator's revoke-all end sessions at once. Cookie `HttpOnly`, `SameSite=Strict`, `Secure` in production (smoke test) |
+| Signing secret | ✅ | Production refuses to start without one of ≥ 32 characters; read from a secret file, never from the image |
+| CSRF | ✅ | Every POST/PUT/DELETE: `Origin` must be our own or listed, `Sec-Fetch-Site: cross-site` refused; plus `SameSite=Strict`. Smoke test through the real proxy |
+| Trusted proxies | ✅ | Caddy overwrites `X-Forwarded-For`; only the internal network is trusted; uvicorn runs with `--no-proxy-headers`; spoofing tested through the stack |
+| Rate limits | ◐ | Counted in PostgreSQL across processes; new limits for export (10/h) and account deletion (5/h). Not load-tested |
+| Security headers | ✅ | Nonce CSP, `nosniff`, `DENY` framing, no `Server` header; checked after both proxies by the smoke test |
+| Input and upload limits | ✅ | Proxy refuses bodies over 6 MB; the API keeps its own limits (64 KB default, 5 MB résumé, parser time limit) |
+| Logging and secrets | ✅ | Spot-check of the whole stack's logs after the smoke test: none of the secret values (or 12+ character fragments of the database URLs) appear, no email address appears, Caddy redacts `Cookie` and `Set-Cookie`. `docker inspect` shows no secret in any container's environment; `docker history` of both images contains none |
+| Database privileges | ✅ | App role can't create, alter or drop tables (tested with SQL); migrations run as the owner in a separate container |
+| Containers | ✅ | Non-root users, read-only root file system, `cap_drop: ALL`, `no-new-privileges`, base images pinned by digest; the database has no published port and no internet route |
+| Python dependencies | ◐ | `pip-audit` on the 194 locked runtime packages (2026-12-23): 1 known vulnerability, pillow 13.0.0, CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 (a crash in `ImageMath` integer division on crafted images). No fixed version on PyPI. *Corrected in Phase 8B:* this row first said the app never imports PIL; it does (pypdf imports it in every process). See "Dependency and container scanning" below for the evidence |
+| npm dependencies | ✅ | `npm audit`: 0 vulnerabilities, production and development dependencies (2026-12-23) |
+| Container images | ◐ | 8A: not scanned. 8B: Trivy, see "Dependency and container scanning" below |
+| TLS | ❌ | 8A serves plain HTTP on 127.0.0.1 only; HTTPS (Caddy's automatic certificates) is 8B |
+
+**Open risks**, in rough order of importance before any real user:
+
+1. No HTTPS yet; must exist before anything is reachable from another machine.
+2. No email verification or password reset (needs an email service: approval).
+3. No external monitoring or alerting: an outage is noticed only by looking.
+4. Backups stay on the same machine; no off-site copy, no encryption at rest beyond file modes.
+5. Rebuilds aren't scheduled, so OS-level fixes arrive only when someone rebuilds (8B adds
+   image scanning and a monthly rebuild to the checklist, not an automatic rebuild).
+6. The pillow advisory above stays open until a fixed release exists.
+7. The migrate container uses the database owner, which can drop anything; it runs only at
+   start-up, but its secret is on the same disk as the others.
+8. Rate limits and the résumé reader's concurrency limit weren't tested under load; the
+   résumé limit is per process.
+9. Docker doesn't restart unhealthy containers, only exited ones; a hung API stays hung until
+   someone acts.
+10. Deleted accounts remain in backups for up to 14 days, and come back after a restore unless
+    the deletion is re-applied by hand.
+11. No audit log of admin actions.
+
+## Dependency and container scanning (Phase 8B)
+
+Run locally on 2026-12-23 and automated in `.github/workflows/security.yml` (every push and
+pull request, and every Monday, because advisories appear without code changes). Dependabot
+(`.github/dependabot.yml`) proposes version updates weekly.
+
+| Scanner | What | Fails on | Local result (2026-12-23) | GitHub (2026-12-25) |
+|---|---|---|---|---|
+| pip-audit 2.10.1 | every package in `uv.lock`, by exact version and hash, nothing installed | any known vulnerability | **fails**: 1, pillow 13.0.0, CVE-2026-137940, no fix version | **fails**: the same single finding |
+| npm audit (npm 11.21.3) | `web/package-lock.json` | runtime packages: any; build tools: high or critical | 0 vulnerabilities | passes |
+| Trivy 0.77.0 | the API and web images (OS and language packages) | high or critical **with a released fix** | passes, after one change (below) | passes |
+
+**First hosted runs (2026-12-25)**, commit `63709bb`: run 51785940612 for the push and run
+51786018414 for pull request #1. In both, only the pip-audit step failed, on the one Pillow
+finding above; no other step failed and no check reported a warning. GitHub secret scanning and
+push protection are on, and secret scanning reported no alerts.
+
+Dependabot alerts and Dependabot security updates were off at first and were turned on in the
+repository settings on 2026-12-25. Their first scan raised one alert, the same Pillow advisory
+with no patched version, from `uv.lock`. Security updates don't wait for the cooldown, so a pull
+request should appear once a fixed Pillow is released. GitHub runs scheduled workflows (the
+Monday scan) and reads `dependabot.yml` only from the default branch, so the weekly scan and the
+weekly version updates start once `phase-7d-ci` is merged into `main`.
+
+**Nothing is suppressed.** There is no `--ignore-vuln`, `.trivyignore` or audit exception in the
+repository, so the Security workflow will fail on Pillow until a fixed version is published.
+That is deliberate: a red check that names a known, documented risk is more honest than a green
+one that hides it.
+
+**Trivy, in detail** (full JSON, all severities, arm64 images built locally):
+
+- API image (Debian 13.8): 0 critical, 53 high, 77 medium, 69 low, 22 unknown. Every high
+  finding is in a Debian package (util-linux, glibc, sqlite, systemd libraries, ncurses, dpkg,
+  perl) with no released fix ("affected" or "fix deferred" by Debian). Pillow shows up as medium
+  with no fix.
+- Web image (Debian 12.15): 1 critical (zlib, CVE-2023-45853, "will not fix" by Debian),
+  34 high. The 22 high findings that had a fix were all in `tar` **inside npm** (and npm's
+  `promzard` had one more, without a fix); the Node base image ships npm, but the server never
+  uses it. The runtime stage now deletes npm, npx,
+  corepack and yarn (`web/Dockerfile`); after that, the high/critical-with-fix scan passes for
+  both images.
+- `ignore-unfixed` is a policy, not a suppression of one advisory: a finding without a released
+  fix can't be fixed by us, only by the distribution. Those are re-checked at every weekly scan
+  and picked up by the monthly rebuild ([deploy-checklist.md](deploy-checklist.md)). CI builds
+  amd64 images, so its counts may differ from these arm64 ones.
+
+**The Pillow advisory** (GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940). The evidence gathered in Phase 8B
+([deploy-plan-8b.md, section 10](deploy-plan-8b.md#10-pillow-advisory-evidence-not-dismissal)):
+
+- Affected version installed: 13.0.0, pulled in by fastembed 0.9.1. The Pillow project's own
+  advisory says 13.1.0 fixes it, but 13.1.0 isn't released. Checked again on 2026-12-25: the
+  newest release on PyPI and on GitHub is 13.0.0; GitHub's advisory database lists no patched
+  version, and OSV lists 13.0.0 as the last affected version; `uv lock --upgrade-package pillow`
+  finds nothing newer.
+- Severity: medium (GitHub). CVSS 4.0 `AV:L/AC:H/AT:P/PR:N/UI:P/VA:H`: a crash (availability),
+  no data read or changed.
+- PIL is loaded in every API, worker and résumé-reader process (pypdf imports it).
+- `PIL.ImageMath` was not loaded on any path tested (API and ingest imports, both models,
+  embedding, reranking, a PDF without text, a PDF containing an image), and no installed package
+  outside Pillow references it.
+- Uploads are PDF or DOCX only, decided by the file's first bytes; the reader runs in a
+  time-limited child process, so a crash there would fail one upload, not the API.
+- The public demonstration accepts no uploads at all (below).
+
+**Exposure and residual risk (2026-12-25).** The repository is public; the application is not
+deployed, and the public demonstration, if hosted, accepts no uploads. Triggering the flaw needs
+code that runs an `ImageMath` divide or modulo on an image an attacker supplies. JobMatch never
+calls `ImageMath` and never decodes an image: résumés are read for text only (pypdf
+`extract_text`, python-docx). Importing all 114 modules of the application loads `PIL.Image`
+(fastembed and pypdf import it) but not `PIL.ImageMath`. Residual risk: low. It would grow if
+image handling were added, or if a dependency started using `ImageMath`.
+
+Options considered:
+
+- Wait for the fixed release, then `uv lock --upgrade-package pillow` and the full test suite
+  (chosen). fastembed accepts any Pillow below 14, so 13.1.0 fits.
+- Remove Pillow: not possible. fastembed requires it and imports it when it loads.
+- Install Pillow from an unreleased upstream commit: rejected, not an official release.
+- Ignore the advisory in pip-audit: rejected. Nothing is suppressed.
+
+Mitigation until a fix exists: the points above and the failing pip-audit check that keeps it
+visible. Dependabot security updates are on, so a pull request should appear when a fix is
+released; once the workflows are on `main`, the Monday scan also re-checks it every week.
+**Status: open, not resolved.**
+
+## The portfolio demonstration (Phase 8B)
+
+With `JOBMATCH_DEMO_MODE=true` ([demo-mode.md](demo-mode.md)) the API answers only
+`GET /health`, `/ready`, `/config`, `/jobs/{id}`, `/demo/walkthrough`, `POST /search` and
+`GET /auth/me`; everything else gets 403 `demo_mode` before any handler runs, whatever cookie is
+sent. It is an allow-list, so an endpoint added later stays closed in the demonstration until
+someone adds it on purpose; a test walks every route in the OpenAPI schema to prove it. No LLM
+client is ever built, search queries aren't stored, every answer carries
+`X-Robots-Tag: noindex, nofollow`, and `/ready` fails if the database contains any account, so the
+demonstration can't be pointed at a database with people's data by mistake.

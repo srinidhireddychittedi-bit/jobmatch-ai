@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "AI job-matching platform: semantic search, recommendations and a career-assistant agent."
 readme = "README.md"
 authors = [
-    { name = "Chittedi Srinidhi Reddy", email = "srinidhireddychittedi@gmail.com" }
+    { name = "Chittedi Srinidhi Reddy", email = "255942048+srinidhireddychittedi-bit@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [

@@ -280,12 +280,15 @@ def run_extraction_final(ctx: Context) -> dict[str, Any]:
     protocol = final.check_frozen()
     checkpoint = final.load_checkpoint()
     answers = checkpoint["answers"]
-    scored = final.score_answers(ctx.session, answers, load_labels(final.LABELS))
+    scored = final.score_answers(
+        ctx.session, answers, load_labels(final.LABELS), final.scorer_of(protocol)
+    )
     total = len(final.holdout_keys())
     return {
         "configuration": {"protocol": str(final.PROTOCOL), "frozen_at": protocol["frozen_at"],
                           "fingerprint": protocol["fingerprint"],
                           "acceptance": protocol["acceptance"],
+                          "scorer": final.scorer_of(protocol),
                           "run_sessions": checkpoint["sessions"]},
         "counts": {"examples": total, "scored": scored["aggregate"]["errors"].get("scored", 0),
                    "excluded": total - len(answers),

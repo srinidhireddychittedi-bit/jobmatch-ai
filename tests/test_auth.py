@@ -462,3 +462,39 @@ def test_job_page(client: TestClient, db: Session) -> None:
     assert page["required_skills"] is None  # not read yet: unknown, not "none"
     assert page["attribution"] is not None or page["source"]
     assert client.get("/jobs/999999999").status_code == 404
+
+
+def test_a_trusted_proxy_network_covers_containers_with_changing_addresses(
+    monkeypatch: Any,
+) -> None:
+    """docker-compose.prod.yml: the edge proxy and the web app sit in 172.30.0.0/24, and only
+    the edge proxy is reachable from outside. It overwrites X-Forwarded-For."""
+    from starlette.requests import Request
+
+    from jobmatch_ai.api.deps import client_ip
+
+    monkeypatch.setenv("JOBMATCH_TRUSTED_PROXIES", '["172.30.0.0/24"]')
+    get_settings.cache_clear()
+
+    def request(peer: str, forwarded: str) -> Request:
+        headers = [(b"x-forwarded-for", forwarded.encode())]
+        return Request({"type": "http", "client": (peer, 1), "headers": headers})
+
+    try:
+        assert client_ip(request("172.30.0.7", "203.0.113.9")) == "203.0.113.9"
+        assert client_ip(request("172.30.0.7", "203.0.113.9, 172.30.0.5")) == "203.0.113.9"
+        assert client_ip(request("172.30.1.7", "203.0.113.9")) == "172.30.1.7"  # outside it
+        assert client_ip(request("172.30.0.7", "not-an-address")) == "not-an-address"
+        assert client_ip(request("172.30.0.7", "")) == "172.30.0.7"
+    finally:
+        get_settings.cache_clear()
+
+
+def test_a_malformed_trusted_proxy_entry_stops_the_start(monkeypatch: Any) -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from jobmatch_ai.config import Settings
+
+    with pytest.raises(ValidationError, match="trusted_proxies"):
+        Settings(_env_file=None, trusted_proxies=["10.0.0.0/33"])

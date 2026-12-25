@@ -5,8 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "./AuthProvider";
+import { useDemo } from "./Demo";
 
-const PUBLIC = [{ href: "/search", label: "Search" }];
+const PUBLIC = [
+  { href: "/search", label: "Search" },
+  { href: "/demo", label: "Walkthrough" },
+];
 const PRIVATE = [
   { href: "/recommendations", label: "Recommendations" },
   { href: "/saved", label: "Saved" },
@@ -18,6 +22,7 @@ const PRIVATE = [
 
 export function Nav() {
   const { user, loading, signOut } = useAuth();
+  const demo = useDemo();
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -65,7 +70,7 @@ export function Nav() {
               </Link>
             </li>
           ))}
-          {!loading && !user && (
+          {!loading && !user && !demo && (
             <>
               <li>
                 <Link

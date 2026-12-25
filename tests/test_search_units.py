@@ -101,6 +101,31 @@ def test_explicit_filters_override_parsed_ones_field_by_field() -> None:
     assert merged.remote_types == ["remote"]  # not set explicitly, so the parsed value stays
 
 
+def test_no_explicit_filters_keep_every_parsed_one() -> None:
+    parsed = SearchFilters(remote_types=["remote"], salary_floor=70000, locations=["Berlin"])
+
+    assert SearchFilters.model_validate({}).merged_over(parsed) == parsed
+
+
+def test_explicitly_cleared_filters_override_parsed_ones() -> None:
+    parsed = SearchFilters(remote_types=["remote"], salary_floor=70000, locations=["Berlin"])
+    cleared = SearchFilters.model_validate({"remote_types": [], "salary_floor": None})
+
+    merged = cleared.merged_over(parsed)
+
+    assert merged.remote_types == []
+    assert merged.salary_floor is None
+    assert merged.locations == ["Berlin"]
+
+
+def test_dropping_unknown_salaries_keeps_the_parsed_salary_floor() -> None:
+    parsed = SearchFilters(salary_floor=70000)
+
+    merged = SearchFilters.model_validate({"include_unknown_salary": False}).merged_over(parsed)
+
+    assert (merged.salary_floor, merged.include_unknown_salary) == (70000, False)
+
+
 def test_expand_location_handles_countries_regions_and_cities() -> None:
     assert "munich" in expand_location("Germany")
     assert "nederland" in expand_location("Holland")

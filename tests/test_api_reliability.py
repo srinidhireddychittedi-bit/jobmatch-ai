@@ -136,7 +136,8 @@ def test_who_is_stored_only_as_a_hash(db: Session) -> None:
     assert key is not None and "192.0.2.1" not in key
 
 
-def test_old_windows_are_deleted(db: Session) -> None:
+def test_old_windows_are_deleted(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("random.random", lambda: 1.0)  # no random cleanup inside hit()
     long_ago = datetime.now(UTC) - timedelta(days=3)
     ratelimit.hit(db, "search_ip", "ip:a", long_ago)
     ratelimit.hit(db, "search_ip", "ip:a")

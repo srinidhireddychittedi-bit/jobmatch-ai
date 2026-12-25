@@ -405,6 +405,39 @@
     "synthetic postings and fictional users, not real traffic"
    ],
    "version": "8c022b5698c0"
+  },
+  {
+   "name": "regression_fixtures",
+   "path": "evals/regression/fixtures.json",
+   "purpose": "regression",
+   "labels_by": "ai",
+   "subjects": "synthetic_profiles",
+   "size": "24 made-up postings, 17 queries, 3 profiles, 10 grounding cases, 11 scripted agent scenarios; a separate fusion world of 15 postings and 7 queries",
+   "origin": "written by an AI assistant (Claude) in Phase 7D for CI; no posting comes from a job board",
+   "exposure": [
+    "thresholds set from the first measurement on version 22e078dcb549 (Phase 7D)",
+    "fusion world added in version 47f8ea997448 with grades written before its first run; the main sections are unchanged and measure the same",
+    "version 2f29b8cfc635 (2026-12-25) adds a reply-start check to R10 and R11, the scripted copies of Phase 7C's F24 and F23, so the corrected expected-reply formatting is exercised without a model"
+   ],
+   "limitations": [
+    "grades and expectations by the assistant that built the system; not reviewed by a human",
+    "a small synthetic world: detects changes, doesn't measure quality on real postings"
+   ],
+   "version": "2f29b8cfc635"
+  },
+  {
+   "name": "regression_embeddings",
+   "path": "evals/regression/embeddings.json",
+   "purpose": "regression",
+   "labels_by": "none",
+   "subjects": "synthetic_profiles",
+   "size": "recorded BAAI/bge-small-en-v1.5 vectors for every text the regression embeds",
+   "origin": "`regression record` with the local FastEmbed model",
+   "exposure": [],
+   "limitations": [
+    "must be recorded again when the embedded text or the model changes"
+   ],
+   "version": "3e939a602900"
   }
  ]
 }

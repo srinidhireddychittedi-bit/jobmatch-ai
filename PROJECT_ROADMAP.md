@@ -1,6 +1,6 @@
 # Project roadmap
 
-Status on 2026-12-21. Phases 0 to 7 rebuild and extend the earlier
+Status on 2026-12-25. Phases 0 to 7 rebuild and extend the earlier
 [jobmatch](https://github.com/srinidhireddychittedi-bit/jobmatch) project; phases 8 and 9 are new.
 Each phase starts only after it is approved.
 
@@ -9,7 +9,7 @@ Each phase starts only after it is approved.
 | 0 | Project setup, configuration, logging, health checks | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. The backfill (28 of 200) continues daily; human review is in phase 7 |
+| 2B | LLM extraction, skills, embeddings | Done: piloted on 40 postings, vocabulary extended to 204 skills. Backfill: 63 of the 200 planned postings, none since 2026-12-22; 103 of 1,212 visible postings LLM-extracted, 92 with skills ([coverage, 2026-12-25](evals/results/coverage_20261225_104633_5b6159a.md)). Human review is still open |
 | 3 | Full-text, vector and hybrid search, query parsing | Done |
 | 4A | Résumé parsing and profiles | Done: checked on invented résumés only |
 | 4B | Recommendations | Done: preliminary evaluation with invented candidates and AI labels |
@@ -20,11 +20,11 @@ Each phase starts only after it is approved.
 | 7A | One evaluation command, human labelling, versioned datasets | Done: runner, registry, snapshots, metrics, comparisons, blind annotation. No human labels yet |
 | 7B | Larger search and recommendation benchmarks | Done: 80 queries, 25 candidates, AI labels |
 | 7C | Larger extraction and agent evaluations | Closed. Held-out extraction meets 7 of 7 thresholds; agent 75 of 84 live runs, 0 unrequested changes. AI labels only, so the human-label criteria are not met |
-| 7D | Regression tests, CI, design comparisons | Partial: tests exist, CI doesn't |
-| 8A | Production infrastructure, scheduled worker, monitoring, privacy | Pending |
-| 8B | Cloud deployment, dashboard, real-user feedback | Blocked until a deployment is approved |
+| 7D | Regression tests, CI, design comparisons | Built and checked locally (2026-12-23): CI workflow, quality gate, targeted fault tests, [design comparisons](docs/design-comparisons.md). First run on GitHub (2026-12-25): passed |
+| 8A | Production infrastructure, scheduled worker, monitoring, privacy | Built and checked locally (2026-12-23): images, production Compose, worker with lock/checkpoints/dead letters, metrics, export and deletion, retention, restore rehearsal. Not deployed; worker kill test simulated only |
+| 8B | Cloud deployment, dashboard, real-user feedback | Not deployed: no paid hosting or cloud deployment, by decision (2026-12-25). Prepared and checked locally: demonstration mode, vulnerability scanning, deployment checklist, the post-7C fixes |
 | 9A | Supervised learning-to-rank | Blocked by missing labels |
-| 9B | Documentation, portfolio, interview material | Pending |
+| 9B | Documentation, portfolio, interview material | Done locally (2026-12-25): screenshots, demonstration script, interview guide, pull-request description. The author's reflections are still to be written |
 
 ## Audit against the original project
 
@@ -42,7 +42,7 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 | API | 21 endpoints, sign-in | Sign-up, sign-in, sign-out, `/auth/me`; public `/search`, `/jobs/{id}`, `/health`, `/ready`; signed-in `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions` (and history), `/me/saved`, `/me/skill-gaps`, `/me/preferences`, `/me/agent/sessions` (messages and a stream), `/me/memories`; 6B: `/me/feedback` (and options), admin-only `/admin/stats` |
 | Web interface | Next.js app | Done in 6A: ten pages, streamed assistant. 6B: feedback, admin page, CSP; 23 browser tests ([docs/web.md](docs/web.md)) |
 | Evaluation | Four separate commands, all labels made by an AI assistant | Search, extraction and recommendation suites, dataset versions, human review page for extraction |
-| CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | Pending: 7D, 8A, 8B |
+| CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | CI workflow and production containers built and checked locally (7D, 8A) and passed on GitHub (2026-12-25); not deployed (8B) |
 
 **Gaps that the original itself lists, and where they are handled:**
 
@@ -240,7 +240,7 @@ numbers so far as accuracy.
 | Incomplete relevance judgements | only jobs some system put in its top 10 are judged; the rest count as 0 | recall-type metrics are unreliable; a new system finding unjudged good jobs is penalised |
 | Little independent interaction data | saves and feedback come from tests and fictional users | no click or save data to evaluate or train on (9A stays blocked) |
 | Limited live agent evaluation | 18 live conversations, one model, one profile; not rerun after 6C | no reliability rate; injection resistance of the real model unmeasured (7C) |
-| Incomplete extraction coverage | 68 of 1,212 jobs extracted, 63 with skills | skill features fall back to the typical value for about 95% of jobs |
+| Incomplete extraction coverage | 68 of 1,212 jobs extracted, 63 with skills (2026-12-22; 103 and 92 on 2026-12-25) | skill features fall back to the typical value for about 95% of jobs (92% on 2026-12-25) |
 
 **Reusable for Phase 7:**
 - **Datasets:** `evals/data/` — search queries and labels, recommendation profiles and AI
@@ -301,7 +301,7 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** 4B, 7A, and the owner's time for labelling.
 - **Accepted when:** a test set is kept apart from the data used for tuning; a human has reviewed
   a stated share of the labels; intervals are reported; negative results are kept.
-- **Status (2026-12-22): implemented, awaiting review.**
+- **Status (2026-12-22): done**, committed as `8839943`.
   - Done: 80 queries and 25 profiles with development and final splits; 743 + 530 new blind AI
     judgements; paired intervals; ablations, masking, before/after-backfill and simulated
     personalisation; charts.
@@ -322,7 +322,9 @@ the metrics. Don't change the weights between the two runs.
   re-score of all 60 after a scorer defect also meets all 7). Agent: 75 of 84 runs passed
   (81 of 84 after correcting two wrong expected replies in the benchmark), 0 unrequested
   changes. One genuine model failure (F15, salary currency left out). See
-  [the report](docs/experiments/phase-7c-report.md).
+  [the report](docs/experiments/phase-7c-report.md). The fixes in
+  [fix-plan-7c.md](docs/fix-plan-7c.md) were made afterwards (see 8B, "Fixes after 7C"); none of
+  them changes a 7C number, and F15 has not been re-measured with a live model.
 - **Acceptance status:** frozen before extraction ✅; intervals for every field ✅ (33–60
   judged values each); human labels without seeing the answers ❌ (AI labels only); a judge's
   agreement with human labels ❌ (no judge model, no human labels).
@@ -332,9 +334,15 @@ the metrics. Don't change the weights between the two runs.
 
 ### 7D. Regression tests and CI
 
-- **Done:** deterministic tests with stand-ins for the LLM and embedding models.
-- **Tasks:** GitHub Actions for tests, Ruff, mypy and migrations; a check that fails if search
-  quality drops on a small fixed dataset; a document of design comparisons.
+- **Done:** deterministic tests with stand-ins for the LLM and embedding models. GitHub Actions
+  workflow (backend, frontend, browser tests; actions, tools and the database image pinned)
+  and the quality gate `evals.regression` on made-up fixtures with recorded embeddings. Fault
+  injection (`experiments/fault_injection.py`): 12 deliberate faults, each now failing at
+  least one test. A fusion experiment showing that a small benchmark can flip on a tie.
+  [Design comparisons](docs/design-comparisons.md) from the measured results. All steps pass
+  locally with no API key.
+- **Hosted run (2026-12-25):** the CI workflow passed on GitHub for the push and the pull
+  request of `63709bb`. No secrets are configured, so no real model could be called.
 - **Accepted when:** CI passes with no API key and makes no real model call.
 
 ### 8A. Production infrastructure
@@ -344,6 +352,23 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** 6B, 7D.
 - **Accepted when:** the whole system starts locally from the images; killing the worker halfway
   loses nothing; a restore has been tried; deleting an account removes all of its rows (tested).
+- **Done (2026-12-23, local only):** multi-stage non-root images for the API (also worker and
+  migrations) and the web app; `docker-compose.prod.yml` with Caddy as the only open port,
+  secrets as files, an internal database network, separate owner and app database roles, health
+  checks, restart policies and graceful stop ([deploy.md](docs/deploy.md)). Worker: advisory
+  lock against overlap, stage checkpoints, abandoned-run recovery, backoff with jitter,
+  long `Retry-After` deferred, dead letters with a retry command ([operations.md](docs/operations.md)).
+  Metrics for requests, readiness, ingestion, freshness, LLM use and cost estimate, and
+  recommendation engagement, each with its denominator on the admin page. Data export, account
+  deletion with password and confirmation, configurable retention ([privacy.md](docs/privacy.md)).
+  Backup and restore scripts with a verified rehearsal on synthetic data
+  ([backup-restore.md](docs/backup-restore.md)). Security self-review with open risks
+  ([security.md](docs/security.md#phase-8a-security-review)). CI gains a `containers` job
+  (images, Compose, smoke test, restore rehearsal); passed on GitHub on 2026-12-25.
+- **Acceptance status:** starts from the images ✅ (smoke test 15/15); restore tried ✅; account
+  deletion removes all rows ✅ (tested); killing the worker halfway ◐: simulated in tests (a crash
+  after storing, a dropped lock connection), not by killing a container during a real sync.
+- **Open:** HTTPS, alerting, off-site backups and image scanning (8B or approval); a load test.
 
 ### 8B. Deployment
 
@@ -352,6 +377,31 @@ the metrics. Don't change the weights between the two runs.
   non-commercial condition and Groq's terms must be checked again first.
 - **Accepted when:** the deployment can be repeated from the guide and rolled back, and each
   source is credited as its terms require.
+- **Prepared locally (2026-12-23), not deployed:** decisions recorded in
+  [deploy-plan-8b.md §15](docs/deploy-plan-8b.md#15-decisions-needed-from-you): no hosting or
+  domain bought yet, no public LLM, Arbeitnow out of any public instance. Built: a read-only
+  demonstration mode enforced by the API (allow-list, no LLM, nothing stored, `noindex`, source
+  switch) on a synthetic dataset with a recorded walkthrough ([demo-mode.md](docs/demo-mode.md));
+  embedding batch 64 → 16 (peak 2,050 → 679 MB, measured); pip-audit, npm audit, Trivy and
+  Dependabot ([security.md](docs/security.md#dependency-and-container-scanning-phase-8b)); a
+  single-server checklist ([deploy-checklist.md](docs/deploy-checklist.md)); portfolio drafts
+  ([docs/portfolio/](docs/portfolio/)).
+- **Fixes after 7C (2026-12-25, committed as `f7bc773`..`5b6159a` on `phase-7d-ci`):** all eight items of
+  [fix-plan-7c.md](docs/fix-plan-7c.md): salary currency from the user's words, evaluator
+  formatting, the unknown-job-number metric (version 2), a versioned field-level extraction
+  scorer, a fail-closed reserved-posting list, no ingestion in demo mode, a retrieval check of
+  embedding batch 16, and golden tests and closed raw checkpoints that keep the 7C results
+  reproducible. No 7C number changed and no live run was repeated.
+- **Search-page fix (2026-12-25):** the search page sent its empty filter fields with every
+  search, overriding the filters read from the typed words (since 6A, `73c0c06`). It now sends
+  only the filters a person sets or clears, with a *Reset filters* button. Six browser tests,
+  five web unit tests and four backend tests cover it. The API, benchmarks and walkthrough were
+  not affected, and no Python source changed.
+- **First hosted runs (2026-12-25):** CI passed; the Security workflow fails only on the Pillow
+  advisory ([security.md](docs/security.md#dependency-and-container-scanning-phase-8b)).
+- **Open:** the Pillow advisory (no fixed release on PyPI or GitHub on 2026-12-25; Dependabot
+  alerts and security updates turned on the same day); hosting, domain, off-site backups and
+  monitoring accounts.
 
 ### 9A. Supervised learning-to-rank
 
@@ -368,6 +418,17 @@ the metrics. Don't change the weights between the two runs.
 - **Depends on:** the phases it describes.
 - **Accepted when:** every number links to a saved result, and AI assistance and the origin of
   the code are stated.
+- **Status (2026-12-25): done locally, apart from the author's own writing.**
+  - Done: README and roadmap corrected, with current database counts from a saved coverage run
+    kept apart from the dated benchmark snapshots; architecture diagram re-drawn and checked by
+    rendering it; 13 screenshots of the local demonstration, the search one retaken from the
+    live page after the search-page fix ([screenshots.md](docs/portfolio/screenshots.md));
+    demonstration instructions checked from a fresh checkout
+    ([demo-script.md](docs/portfolio/demo-script.md)); interview guide with résumé
+    bullets ([interview-guide.md](docs/portfolio/interview-guide.md)); pull-request description
+    ([pr-phase-7d-9b.md](docs/pr-phase-7d-9b.md)).
+  - Not done, by design: "What I learned" and the personal reflections
+    ([ai-ml-guide.md](docs/portfolio/ai-ml-guide.md#my-reflections)) are the author's to write.
 
 ## Baseline configuration
 
@@ -399,6 +460,10 @@ Changes are compared with this and need a decision before they are adopted.
 | 2026-12-21 | Session token in an HttpOnly cookie, backed by a session row | Scripts can't read it, and sign-out ends it on the server |
 | 2026-12-21 | The web app forwards `/api/*` to FastAPI with a Next.js rewrite | One site for the browser: first-party cookie, no CORS, backend address and keys stay on the server |
 | 2026-12-21 | No CSS framework or data-fetching library in the web app | Ten pages don't need them; fewer things to learn and update |
+| 2026-12-25 | Publish as a new repository `jobmatch-ai`, private at first; no history rewriting | The original repository stays unchanged; the first hosted CI runs are seen before anything is public |
+| 2026-12-25 | Repository published as public: github.com/srinidhireddychittedi-bit/jobmatch-ai | The author's decision; replaces "private at first" |
+| 2026-12-25 | Package metadata and new commits use the GitHub noreply email address | Keeps a personal address out of new public content; existing commits are unchanged (no history rewriting) |
+| 2026-12-25 | No paid hosting or cloud deployment | The portfolio runs locally from the documented steps; 8B stays prepared, not deployed |
 
 **Open:** whether to extract more than these 200. New postings appear faster than the free plan can process them.
 

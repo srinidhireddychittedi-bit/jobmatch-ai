@@ -50,6 +50,9 @@ DEFAULT_LIMITS: dict[str, Limit] = {
     "feedback_user": Limit(60, 3600),
     "agent_message_user": Limit(20, 600),
     "agent_day_user": Limit(200, 86400),
+    # Privacy (api/account.py). Deletion asks for the password: limited like a sign-in.
+    "export_user": Limit(10, 3600),
+    "account_delete_user": Limit(5, 3600),
 }
 
 

@@ -126,7 +126,10 @@ def test_stats_count_what_the_database_holds(app: Any, db: Session) -> None:
     assert metrics["visitors"]["value"] is None
     assert metrics["hires"]["value"] is None
     assert all(m["definition"] for m in metrics.values())
-    assert response.json()["jobs_by_source"] == [{"name": source.name, "active": 1, "expired": 1}]
+    assert response.json()["jobs_by_source"] == [{
+        "name": source.name, "active": 1, "expired": 1, "last_success_at": None,
+        "last_status": "failed", "dead_letters": 0,
+    }]  # fmt: skip
     # Counts only: no text from profiles, conversations or emails.
     text = response.text
     for private in ("secret", "Private", "@example.com"):

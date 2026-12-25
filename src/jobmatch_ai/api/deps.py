@@ -6,6 +6,7 @@ An endpoint just declares `db: DbSession` and FastAPI opens a session for the
 request and closes it afterwards. Tests swap it with app.dependency_overrides.
 """
 
+import ipaddress
 from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -43,6 +44,7 @@ def get_search_services() -> SearchServices:
             model=settings.query_model or None,
             timeout=settings.query_timeout_seconds,
             max_retries=0,
+            purpose="query_parsing",
         ),
         reranker=make_reranker(settings),
         llm_timeout_seconds=settings.query_timeout_seconds,
@@ -62,7 +64,7 @@ EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 @lru_cache
 def get_resume_llm() -> LLMClient | None:
     """A person is waiting, so give up after one retry. The rules answer instead."""
-    return make_llm(get_settings(), timeout=30, max_retries=1)
+    return make_llm(get_settings(), timeout=30, max_retries=1, purpose="resume")
 
 
 ResumeLLM = Annotated[LLMClient | None, Depends(get_resume_llm)]
@@ -72,7 +74,9 @@ ResumeLLM = Annotated[LLMClient | None, Depends(get_resume_llm)]
 def get_agent_llm() -> ChatClient | None:
     """No retries in the client: the agent loop retries itself, within its own time limit."""
     settings = get_settings()
-    return make_llm(settings, model=settings.agent_model or None, timeout=25, max_retries=0)
+    return make_llm(
+        settings, model=settings.agent_model or None, timeout=25, max_retries=0, purpose="agent"
+    )
 
 
 AgentLLM = Annotated[ChatClient | None, Depends(get_agent_llm)]
@@ -117,11 +121,21 @@ def client_ip(request: Request) -> str:
     then the last address in it that isn't one of our proxies: a client can put anything
     at the start of that header, but each proxy appends what it saw."""
     peer = request.client.host if request.client else "unknown"
-    trusted = get_settings().trusted_proxies
-    if peer not in trusted:
+    trusted = [
+        ipaddress.ip_network(entry, strict=False) for entry in get_settings().trusted_proxies
+    ]
+    if not _is_trusted(peer, trusted):
         return peer
     forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",")]
-    return next((a for a in reversed(forwarded) if a and a not in trusted), peer)
+    return next((a for a in reversed(forwarded) if a and not _is_trusted(a, trusted)), peer)
+
+
+def _is_trusted(address: str, trusted: list[ipaddress.IPv4Network | ipaddress.IPv6Network]) -> bool:
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:  # "unknown", or garbage in the header: never a proxy of ours
+        return False
+    return any(ip in network for network in trusted)
 
 
 def limit_ip(name: str) -> Callable[..., None]:

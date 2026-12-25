@@ -32,6 +32,7 @@ from jobmatch_ai.db.session import get_engine
 from jobmatch_ai.evals import results
 from jobmatch_ai.evals.extraction_eval import SAMPLE_PATH, TOKENS_PER_MINUTE, language
 from jobmatch_ai.evals.live import RecordingLLM, redact
+from jobmatch_ai.ingest.reserved import reserved_keys
 from jobmatch_ai.ingest.skills import SkillMatcher
 from jobmatch_ai.ingest.sync import EXTRACTION_LOCK, extract_job
 from jobmatch_ai.ingest.text import title_levels
@@ -170,10 +171,9 @@ def active_jobs(session: Session) -> dict[str, tuple[str, Job]]:
 
 
 def held_out() -> frozenset[str]:
-    """Keys that no extraction may touch before the final test."""
-    if not HOLDOUT_PATH.exists():
-        return frozenset()
-    return frozenset(json.loads(HOLDOUT_PATH.read_text())["postings"])
+    """Keys that no extraction may touch: the package's reserved list, which copies
+    HOLDOUT_PATH (tests check that). Raises instead of returning an empty set."""
+    return reserved_keys()
 
 
 def pilot_keys() -> set[str]:

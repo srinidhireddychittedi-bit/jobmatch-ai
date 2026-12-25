@@ -21,6 +21,7 @@ from jobmatch_ai.config import Settings
 from jobmatch_ai.db.models import Job, JobEmbedding, QueryLog, Source
 from jobmatch_ai.db.session import get_session
 from jobmatch_ai.llm.groq_client import GroqClient
+from jobmatch_ai.llm.metered import MeteredClient
 from jobmatch_ai.search.filters import SearchFilters, filter_conditions
 from jobmatch_ai.search.retrieval import fulltext_ids, vector_ids
 from jobmatch_ai.search.service import SearchRequest, SearchServices, search
@@ -302,6 +303,35 @@ def test_search_endpoint(client: TestClient, jobs: dict[str, Job]) -> None:
     assert body["results"][0]["source"]
 
 
+def test_search_endpoint_keeps_parsed_filters_that_are_not_sent(
+    client: TestClient, jobs: dict[str, Job]
+) -> None:
+    """The web page sends only the filters a person touched (web/lib/filters.ts)."""
+
+    def ask(query: str, filters: dict[str, Any]) -> Any:
+        response = client.post("/search", json={"query": query, "filters": filters})
+        assert response.status_code == 200
+        return response.json()
+
+    untouched = ask("remote backend jobs paying over 60k", {})
+    assert untouched["filters"]["remote_types"] == ["remote"]
+    assert untouched["filters"]["salary_floor"] == 60000
+    assert untouched["filters"]["include_unknown_salary"] is True
+    assert jobs["words"].id not in [r["id"] for r in untouched["results"]]  # it's onsite
+
+    cleared = ask("remote backend", {"remote_types": []})
+    assert cleared["filters"]["remote_types"] == []
+    assert jobs["words"].id in [r["id"] for r in cleared["results"]]
+
+    picked = ask("remote backend", {"remote_types": ["onsite"]})
+    assert [r["id"] for r in picked["results"]] == [jobs["words"].id]
+
+    # None of these jobs states a salary, so dropping unknown salaries leaves nothing.
+    strict = ask("remote backend jobs paying over 60k", {"include_unknown_salary": False})
+    assert strict["filters"]["salary_floor"] == 60000
+    assert strict["results"] == []
+
+
 @pytest.mark.parametrize(
     "payload",
     [
@@ -329,5 +359,6 @@ def test_search_llm_gives_up_quickly(monkeypatch: pytest.MonkeyPatch) -> None:
     llm = get_search_services().llm
     get_search_services.cache_clear()
 
-    assert isinstance(llm, GroqClient)
-    assert (llm._client.timeout, llm._client.max_retries) == (5.0, 0)
+    assert isinstance(llm, MeteredClient) and llm.purpose == "query_parsing"
+    assert isinstance(llm.inner, GroqClient)
+    assert (llm.inner._client.timeout, llm.inner._client.max_retries) == (5.0, 0)

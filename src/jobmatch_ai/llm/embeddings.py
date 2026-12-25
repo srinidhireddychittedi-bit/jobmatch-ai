@@ -30,9 +30,13 @@ class Embedder(Protocol):
 
 
 class FastEmbedEmbedder:
-    def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5", dim: int = 384) -> None:
+    def __init__(
+        self, model_name: str = "BAAI/bge-small-en-v1.5", dim: int = 384, batch_size: int = 16
+    ) -> None:
         self.model_name = model_name
         self.dim = dim
+        # FastEmbed's own default is 256 texts per model call; peak memory grows with it.
+        self.batch_size = batch_size
         self._model: TextEmbedding | None = None
 
     def _load(self) -> "TextEmbedding":
@@ -45,8 +49,9 @@ class FastEmbedEmbedder:
         return self._model
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        # .embed() yields one numpy array per text; batching happens inside.
-        return [vector.tolist() for vector in self._load().embed(list(texts))]
+        # .embed() yields one numpy array per text, running the model on batch_size at a time.
+        vectors = self._load().embed(list(texts), batch_size=self.batch_size)
+        return [vector.tolist() for vector in vectors]
 
     def embed_query(self, text: str) -> list[float]:
         prefix = BGE_QUERY_PREFIX if "bge" in self.model_name.lower() else ""

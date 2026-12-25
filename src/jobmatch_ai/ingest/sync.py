@@ -16,24 +16,32 @@ Then, once for all sources: expire jobs past expires_at or too old.
 "Idempotent" means running it twice in a row changes nothing the second
 time: no new rows, no LLM calls, no embedding work (tested).
 
-Steps 5 and 6 find their work with a query ("jobs whose extraction_hash /
-embedding hash differs from content_hash"), not from in-memory state. If a
-sync crashes halfway, the next run simply picks up what's left.
+Checkpoints: each step commits before the next starts and records itself in
+`ingest_runs.stage`. Steps 5 and 6 find their work with a query ("jobs whose
+extraction_hash / embedding hash differs from content_hash"), and step 7 re-checks every job
+embedded since the source's last successful run, not only this run's. So if a sync is killed
+halfway, the next run picks up what's left: nothing is lost and nothing is stored twice.
+The run that was killed stays 'running' until the next sync marks it 'abandoned'.
+
+Only one sync may run at a time (`sync_lock`, a PostgreSQL advisory lock). Postings that fail
+the same step again and again go to the dead-letter table (deadletters.py).
 """
 
 import logging
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import httpx
-from sqlalchemy import and_, func, literal, or_, select, text, update
+from sqlalchemy import Engine, and_, func, literal, or_, select, text, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from jobmatch_ai.db.models import Company, IngestRun, Job, JobEmbedding, JobSkill, Source
 from jobmatch_ai.db.queries import run_query
+from jobmatch_ai.ingest import deadletters
 from jobmatch_ai.ingest.connectors.base import Connector, RawJob
 from jobmatch_ai.ingest.enrich import (
     JobValues,
@@ -44,6 +52,7 @@ from jobmatch_ai.ingest.enrich import (
 )
 from jobmatch_ai.ingest.extraction import ExtractionOutcome, cached_extraction, extract
 from jobmatch_ai.ingest.http import SourceFetchError
+from jobmatch_ai.ingest.reserved import reserved_keys
 from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
 from jobmatch_ai.ingest.text import (
     normalize_company_name,
@@ -51,17 +60,21 @@ from jobmatch_ai.ingest.text import (
     normalize_title,
     title_overlap,
 )
-from jobmatch_ai.llm.base import LLMClient, LLMError, LLMUnavailableError
+from jobmatch_ai.llm.base import LLMClient, LLMError, LLMUnavailableError, MalformedOutputError
 from jobmatch_ai.llm.embeddings import Embedder
 from jobmatch_ai.llm.pricing import estimate_cost_usd
 from jobmatch_ai.llm.structured import StructuredOutputError
 
 logger = logging.getLogger(__name__)
 
-EMBED_BATCH_SIZE = 64
+# Jobs embedded per commit. Memory is bounded by the embedder's own batch size
+# (JOBMATCH_EMBEDDING_BATCH_SIZE), not by this.
+EMBED_COMMIT_EVERY = 64
 
 # Held by a backfill batch and by a rebuild, so that they never change the same jobs at once.
 EXTRACTION_LOCK = 20261220
+# Held by a sync for its whole length: a scheduled run and a manual one never overlap.
+SYNC_LOCK = 20261223
 
 # Below this, two titles name different jobs however similar their descriptions are.
 # In the first real sync, every cross-source pair with similarity >= 0.95 but unlike
@@ -92,7 +105,7 @@ class SyncOptions:
     max_extractions_per_source: int = 200  # cost cap per run
     max_age_days: int = 60
     token_budget: int | None = None  # stop extraction once a run has used this many tokens
-    # "source:external_id" of postings never to extract (the reserved final test set).
+    # More "source:external_id" never to extract, besides the reserved list (always applied).
     do_not_extract: frozenset[str] = frozenset()
     # Skip "missing -> expired" if a complete fetch returned fewer than this
     # share of the jobs we currently hold as active for that source.
@@ -100,6 +113,8 @@ class SyncOptions:
     # Cosine similarity above which two same-company postings count as the same job.
     # A starting guess, to be tuned against labelled pairs (Phase 7).
     dedup_similarity: float = 0.95
+    # Asked between sources; True stops the sync there (the worker sets it on SIGTERM).
+    should_stop: Callable[[], bool] = lambda: False
 
 
 @dataclass
@@ -111,11 +126,51 @@ class SyncReport:
 # --- Entry points ------------------------------------------------------------------
 
 
+@contextmanager
+def sync_lock(engine: Engine) -> Iterator[bool]:
+    """Yields True if this process may sync now, False if another sync holds the lock.
+
+    A session-level advisory lock on a connection of its own, held until the block ends. If
+    the process dies, PostgreSQL drops the connection and with it the lock, so a killed worker
+    can never leave the lock stuck.
+    """
+    with engine.connect() as connection:
+        acquired = bool(connection.execute(select(func.pg_try_advisory_lock(SYNC_LOCK))).scalar())
+        connection.commit()
+        try:
+            yield acquired
+        finally:
+            if acquired:
+                connection.execute(select(func.pg_advisory_unlock(SYNC_LOCK)))
+                connection.commit()
+
+
+def mark_abandoned_runs(session: Session, now: datetime) -> int:
+    """Runs still 'running' when a new sync starts were stopped from outside (killed process,
+    restarted machine). Only call this while holding SYNC_LOCK: then no run is really going."""
+    result = session.execute(
+        update(IngestRun)
+        .where(IngestRun.status == "running")
+        .values(
+            status="abandoned", finished_at=now, error="the process stopped before the run finished"
+        )
+    )
+    session.commit()
+    return result.rowcount  # type: ignore[attr-defined, no-any-return]
+
+
 def sync_all(
     session: Session, connectors: Sequence[Connector], deps: SyncDeps, options: SyncOptions
 ) -> SyncReport:
+    """Sync every source. The caller holds `sync_lock` (the CLI does)."""
     report = SyncReport()
+    abandoned = mark_abandoned_runs(session, deps.now())
+    if abandoned:
+        logger.warning("marked interrupted runs as abandoned", extra={"count": abandoned})
     for connector in connectors:
+        if options.should_stop():
+            logger.info("stop requested; remaining sources wait for the next run")
+            break
         # One source failing must not stop the others.
         report.runs.append(sync_source(session, connector, deps, options))
 
@@ -167,21 +222,28 @@ def sync_source(
         run.fetched = len(result.jobs) + result.skipped
         run.failed = result.skipped
         run.complete_listing = result.complete
+        checkpoint(session, run, "fetched")
         matcher = SkillMatcher(session)
 
         upsert_jobs(session, source, result.jobs, run, matcher, now, options.max_age_days)
-        session.commit()
+        checkpoint(session, run, "stored")
 
         if result.complete:
             seen = {raw.external_id for raw in result.jobs}
             run.expired = expire_missing(session, source, seen, now, options.expire_guard_ratio)
-            session.commit()
+            checkpoint(session, run, "expired")
 
         extract_pending(session, source, deps.llm, matcher, run, options)
+        checkpoint(session, run, "extracted")
         embedded_ids = embed_pending(session, source, deps.embedder, run, now)
-        run.duplicates = mark_duplicates(
-            session, embedded_ids, deps.embedder.model_name, options.dedup_similarity
+        checkpoint(session, run, "embedded")
+        to_check = sorted(
+            set(embedded_ids) | set(unchecked_since_last_success(session, source, deps.embedder))
         )
+        run.duplicates = mark_duplicates(
+            session, to_check, deps.embedder.model_name, options.dedup_similarity
+        )
+        checkpoint(session, run, "deduplicated")
 
         source.last_synced_at = now
         return _finish(session, run, deps, status="succeeded")
@@ -191,6 +253,38 @@ def sync_source(
         session.rollback()
         _finish(session, run, deps, status="failed", error=f"{type(exc).__name__}: {exc}")
         raise
+
+
+def checkpoint(session: Session, run: IngestRun, stage: str) -> None:
+    """Commit the finished step and say so on the run."""
+    run.stage = stage
+    session.commit()
+
+
+def unchecked_since_last_success(session: Session, source: Source, embedder: Embedder) -> list[int]:
+    """Jobs of this source embedded after its last successful run started.
+
+    A successful run checked everything it embedded for duplicates. Anything embedded later
+    by a run that then died before its duplicate check is found here.
+    """
+    last_success = session.scalar(
+        select(func.max(IngestRun.started_at)).where(
+            IngestRun.source_id == source.id, IngestRun.status == "succeeded"
+        )
+    )
+    statement = (
+        select(Job.id)
+        .join(JobEmbedding, JobEmbedding.job_id == Job.id)
+        .where(
+            Job.source_id == source.id,
+            Job.status == "active",
+            Job.duplicate_of_id.is_(None),
+            JobEmbedding.model_name == embedder.model_name,
+        )
+    )
+    if last_success is not None:
+        statement = statement.where(JobEmbedding.embedded_at > last_success)
+    return list(session.scalars(statement))
 
 
 def add_cost(run: IngestRun, cost_usd: float) -> None:
@@ -286,8 +380,13 @@ def upsert_jobs(
         )
     }
     companies: dict[str, int] = {}
+    letters = deadletters.load(session, source.id, "store")
 
     for raw in unique.values():
+        content_hash = raw_content_hash(raw)
+        if deadletters.is_dead(letters, raw.external_id, content_hash):
+            run.skipped_dead += 1
+            continue
         try:
             # A savepoint per job: one malformed posting rolls back only itself.
             with session.begin_nested():
@@ -302,13 +401,20 @@ def upsert_jobs(
                     companies,
                     max_age_days,
                 )
-        except Exception:
+        except Exception as exc:
             run.failed += 1
             # The rollback may have undone a company insert whose id we cached.
             companies.clear()
             logger.exception(
                 "failed to store job", extra={"source": source.name, "external_id": raw.external_id}
             )
+            deadletters.record_failure(
+                session, source.id, "store", raw.external_id, content_hash,
+                f"{type(exc).__name__}: {exc}", now,
+            )  # fmt: skip
+        else:
+            if raw.external_id in letters:
+                deadletters.record_success(session, source.id, "store", raw.external_id)
 
 
 def is_stale(job: Job, now: datetime, max_age_days: int) -> bool:
@@ -445,13 +551,20 @@ def extract_pending(
 ) -> None:
     if llm is None:
         return
+    # Every extraction passes here, so the reserved evaluation postings are excluded here too;
+    # if their list can't be read, this raises instead of extracting them (ingest/reserved.py).
+    excluded = options.do_not_extract | reserved_keys()
+    letters = deadletters.load(session, source.id, "extract")
+    dead = [(key, content_hash) for key, (content_hash, is_dead) in letters.items() if is_dead]
     pending = session.scalars(
         select(Job)
         .where(
             Job.source_id == source.id,
             Job.status == "active",
-            (literal(f"{source.name}:") + Job.external_id).not_in(options.do_not_extract),
+            (literal(f"{source.name}:") + Job.external_id).not_in(excluded),
             or_(Job.extraction_hash.is_(None), Job.extraction_hash != Job.content_hash),
+            # Dead for this content; changed content is tried again.
+            tuple_(Job.external_id, Job.content_hash).not_in(dead),
         )
         .order_by(Job.posted_at.desc().nulls_last())  # newest first, if the cap cuts in
         .limit(options.max_extractions_per_source)
@@ -473,6 +586,14 @@ def extract_pending(
                 run.output_tokens += exc.usage.output_tokens
                 add_cost(run, estimate_cost_usd(llm.model, exc.usage))
             logger.warning("extraction failed", extra={"job_id": job.id, "error": str(exc)})
+            if isinstance(exc, (StructuredOutputError, MalformedOutputError)):
+                # The provider answered, but not usably: this posting's fault, not an outage.
+                if deadletters.record_failure(
+                    session, source.id, "extract", job.external_id, job.content_hash,
+                    f"{type(exc).__name__}: {exc}", utc_now(),
+                ):  # fmt: skip
+                    logger.warning("posting moved to dead letters", extra={"job_id": job.id})
+                session.commit()
             outages = outages + 1 if isinstance(exc, LLMUnavailableError) else 0
             if outages == MAX_CONSECUTIVE_LLM_OUTAGES:
                 # The rest stay queued (extraction_hash is unset) for the next run.
@@ -488,6 +609,8 @@ def extract_pending(
         run.input_tokens += outcome.usage.input_tokens
         run.output_tokens += outcome.usage.output_tokens
         add_cost(run, outcome.cost_usd)
+        if job.external_id in letters:
+            deadletters.record_success(session, source.id, "extract", job.external_id)
         session.commit()  # checkpoint: finished (and paid-for) work survives a crash
 
 
@@ -571,8 +694,8 @@ def embed_pending(
     ).all()
 
     embedded: list[int] = []
-    for start in range(0, len(rows), EMBED_BATCH_SIZE):
-        batch = rows[start : start + EMBED_BATCH_SIZE]
+    for start in range(0, len(rows), EMBED_COMMIT_EVERY):
+        batch = rows[start : start + EMBED_COMMIT_EVERY]
         vectors = embedder.embed_documents(
             [embedding_text(r.title, r.name or "", r.location, r.description) for r in batch]
         )

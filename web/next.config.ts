@@ -7,6 +7,10 @@ import type { NextConfig } from "next";
 const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
+  // A self-contained server (server.js plus only the files it needs), for the Docker image:
+  // web/Dockerfile sets NEXT_OUTPUT=standalone. Other builds stay as they were, so
+  // `next start` (development and the browser tests) works unchanged.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Every page fetches its own data in the browser with the user's cookie, so there is
   // nothing for server-side caching to do. Off keeps the model simple.
   cacheComponents: false,

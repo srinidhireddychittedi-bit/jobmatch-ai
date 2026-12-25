@@ -1,9 +1,13 @@
 """Phase 7C final analysis: intervals, the post-hoc views and the failure classification.
 No database and no model: the saved checkpoint is read as data."""
 
+import json
 from typing import Any
 
+import pytest
+
 from jobmatch_ai.evals import agent_bench, phase7c_final
+from jobmatch_ai.evals import extraction_final as final
 from jobmatch_ai.evals.extraction_eval import Labels, compare_fields
 from jobmatch_ai.ingest.extraction import JobExtraction
 
@@ -33,18 +37,28 @@ def _label(**changes: Any) -> Labels:
     return Labels.model_validate(base | changes)
 
 
-def test_field_only_skips_keep_the_posting_but_not_the_field() -> None:
-    labels = phase7c_final.field_only({"a": _label(skip=["remote_type"]), "b": _label()})
-    assert not labels["a"].skip, "a non-empty skip list must not exclude the whole posting"
-    assert "remote_type" in labels["a"].skip
+def test_scorer_versions_differ_only_in_postings_with_a_skipped_field() -> None:
+    skipping, plain = _label(skip=["remote_type"]), _label()
+    assert final.left_out(skipping, final.POSTING_SKIP), "v1, as Phase 7C ran it"
+    assert not final.left_out(skipping, final.FIELD_SKIP)
+    assert not final.left_out(plain, final.POSTING_SKIP)
+    assert not final.left_out(plain, final.FIELD_SKIP)
+    with pytest.raises(ValueError):
+        final.left_out(plain, "field-skip-v3")
+    # Under v2 the posting is scored, and the skipped field is left out by compare_fields.
     answer = JobExtraction.model_validate({
         "seniority": "senior", "remote_type": "remote", "employment_type": "full_time",
         "salary_min": None, "salary_max": None, "salary_currency": None, "salary_period": None,
         "required_skills": ["python"], "nice_to_have_skills": [], "seniority_quote": None,
         "remote_type_quote": None, "employment_type_quote": None, "salary_quote": None,
     })  # fmt: skip
-    verdicts = compare_fields(answer, labels["a"])
+    verdicts = compare_fields(answer, skipping)
     assert "remote_type" not in verdicts and verdicts["seniority"] == "right"
+
+
+def test_the_phase_7c_protocol_is_scored_with_v1_and_new_protocols_name_v2() -> None:
+    assert final.scorer_of(json.loads(final.PROTOCOL.read_text())) == final.POSTING_SKIP
+    assert final.scorer_of({"scorer": final.FIELD_SKIP}) == final.FIELD_SKIP
 
 
 def test_job_ids_are_recovered_from_the_turn_that_was_sent() -> None:
@@ -64,8 +78,10 @@ def _run(**changes: Any) -> dict[str, Any]:
 def test_post_hoc_reply_start_fixes_only_the_doubled_hash() -> None:
     scenario = {"expect": {"reply_starts": "Saved #{job:lumen_remote}", "saved": ["lumen_remote"]}}
     ids = {"lumen_remote": 1218}
-    frozen = agent_bench.fill(scenario["expect"]["reply_starts"], ids)
-    assert frozen == "Saved ##1218", "the defect the post-hoc view corrects"
+    # The saved runs carry the problem text of the defect ("Saved ##1218"); fill no longer
+    # produces it, and both spellings of the template now mean the same.
+    assert agent_bench.fill(scenario["expect"]["reply_starts"], ids) == "Saved #1218"
+    assert agent_bench.fill("Saved {job:lumen_remote}", ids) == "Saved #1218"
     assert phase7c_final.corrected_pass(_run(), scenario, ids)
     assert not phase7c_final.corrected_pass(_run(reply="I couldn't save it."), scenario, ids)
     other = _run(problems=[*_run()["problems"], "missing writes: [1218]"])
@@ -75,9 +91,12 @@ def test_post_hoc_reply_start_fixes_only_the_doubled_hash() -> None:
 
 
 def test_job_numbers_the_user_typed_are_not_unknown() -> None:
-    run = {"turns": ["Compare #1216 and #1217"], "unknown_job_numbers_in_reply": [1216, 1217, 9],
-           "trace": [{"arguments": {"job_id": 1217}}, {"arguments": "{bad json"}]}  # fmt: skip
-    assert phase7c_final.unknown_numbers_corrected(run) == [9]
+    run = {"turns": ["Compare #1216 and #1217"], "unknown_job_numbers_in_reply": [1216, 1217, 9, 5],
+           "trace": [{"arguments": {"job_id": 1217}, "status": "ok"},
+                     {"arguments": {"job_id": 5}, "status": "blocked"},
+                     {"arguments": "{bad json", "status": "error"}]}  # fmt: skip
+    # A number the model only tried to use (a blocked call) stays unknown.
+    assert phase7c_final.unknown_numbers_corrected(run) == [5, 9]
 
 
 def test_every_saved_final_failure_has_a_classification() -> None:
@@ -96,3 +115,10 @@ def test_every_saved_final_failure_has_a_classification() -> None:
 
 def test_listed_price_estimate() -> None:
     assert phase7c_final.at_listed_price(1_000_000, 1_000_000) == 0.375
+
+
+def test_verify_reports_changed_keys_but_not_time_or_commit() -> None:
+    saved = {"generated_at": "x", "commit": "a", "official": {"runs": 84, "passed": 75}, "n": 1}
+    fresh = {"generated_at": "y", "commit": "b", "official": {"runs": 84, "passed": 76}, "n": 1}
+    assert phase7c_final.differences(fresh, saved) == ["official.passed"]
+    assert phase7c_final.differences(saved, saved) == []

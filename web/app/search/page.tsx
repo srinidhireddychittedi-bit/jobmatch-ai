@@ -7,7 +7,8 @@ import { DecisionButtons } from "@/components/DecisionButtons";
 import { JobCard } from "@/components/JobCard";
 import { Empty, ErrorMessage, Loading } from "@/components/Status";
 import { api, ApiError } from "@/lib/api";
-import { label, splitList, workplace } from "@/lib/format";
+import { chosenFilters, UNTOUCHED, type FilterForm } from "@/lib/filters";
+import { label, workplace } from "@/lib/format";
 import type { SearchFilters, SearchResponse } from "@/lib/types";
 
 const REMOTE = ["remote", "hybrid", "onsite"];
@@ -37,12 +38,7 @@ function describe(filters: SearchFilters): string[] {
 export default function SearchPage() {
   const { user } = useAuth();
   const [query, setQuery] = useState("");
-  const [locations, setLocations] = useState("");
-  const [remote, setRemote] = useState<string[]>([]);
-  const [seniority, setSeniority] = useState<string[]>([]);
-  const [salaryFloor, setSalaryFloor] = useState("");
-  const [includeUnknown, setIncludeUnknown] = useState(true);
-  const [days, setDays] = useState("");
+  const [form, setForm] = useState<FilterForm>(UNTOUCHED);
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -52,14 +48,7 @@ export default function SearchPage() {
     setLoading(true);
     setError(null);
     try {
-      const filters = {
-        locations: splitList(locations),
-        remote_types: remote,
-        seniorities: seniority,
-        salary_floor: salaryFloor ? Number(salaryFloor) : null,
-        include_unknown_salary: includeUnknown,
-        posted_within_days: days ? Number(days) : null,
-      };
+      const filters = chosenFilters(form);
       setResponse(
         await api<SearchResponse>("/search", {
           method: "POST",
@@ -73,6 +62,11 @@ export default function SearchPage() {
     }
   }
 
+  function change<K extends keyof FilterForm>(name: K, value: FilterForm[K]) {
+    setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  const touched = Object.values(form).some((value) => value !== null);
   const used = response ? describe(response.filters) : [];
 
   return (
@@ -91,19 +85,23 @@ export default function SearchPage() {
           />
           <p className="hint">
             Plain words work. Places, &ldquo;remote&rdquo;, seniority and salaries in your words
-            are turned into filters, shown below the results.
+            are turned into filters, shown above the results.
           </p>
         </div>
         <details>
           <summary>More filters</summary>
+          <p className="hint">
+            A filter you set or clear here replaces the one read from your words, until you
+            reset the filters.
+          </p>
           <div className="grid spaced">
             <div className="field">
               <label htmlFor="locations">Locations</label>
               <input
                 id="locations"
-                value={locations}
+                value={form.locations ?? ""}
                 placeholder="Berlin, Lisbon"
-                onChange={(e) => setLocations(e.target.value)}
+                onChange={(e) => change("locations", e.target.value)}
               />
             </div>
             <div className="field">
@@ -113,8 +111,8 @@ export default function SearchPage() {
                 type="number"
                 min={1}
                 max={365}
-                value={days}
-                onChange={(e) => setDays(e.target.value)}
+                value={form.postedWithinDays ?? ""}
+                onChange={(e) => change("postedWithinDays", e.target.value)}
               />
             </div>
             <fieldset>
@@ -123,8 +121,8 @@ export default function SearchPage() {
                 <label className="inline" key={value}>
                   <input
                     type="checkbox"
-                    checked={remote.includes(value)}
-                    onChange={() => setRemote(toggle(remote, value))}
+                    checked={(form.remoteTypes ?? []).includes(value)}
+                    onChange={() => change("remoteTypes", toggle(form.remoteTypes ?? [], value))}
                   />
                   {workplace(value)}
                 </label>
@@ -136,8 +134,8 @@ export default function SearchPage() {
                 <label className="inline" key={value}>
                   <input
                     type="checkbox"
-                    checked={seniority.includes(value)}
-                    onChange={() => setSeniority(toggle(seniority, value))}
+                    checked={(form.seniorities ?? []).includes(value)}
+                    onChange={() => change("seniorities", toggle(form.seniorities ?? [], value))}
                   />
                   {label(value)}
                 </label>
@@ -150,25 +148,30 @@ export default function SearchPage() {
                 type="number"
                 min={0}
                 step={1000}
-                value={salaryFloor}
-                onChange={(e) => setSalaryFloor(e.target.value)}
+                value={form.salaryFloor ?? ""}
+                onChange={(e) => change("salaryFloor", e.target.value)}
               />
               <p className="hint">Currencies are not converted.</p>
               <label className="inline">
                 <input
                   type="checkbox"
-                  checked={includeUnknown}
-                  onChange={(e) => setIncludeUnknown(e.target.checked)}
+                  checked={form.includeUnknownSalary ?? true}
+                  onChange={(e) => change("includeUnknownSalary", e.target.checked)}
                 />
                 Keep jobs that don&apos;t state a salary (most don&apos;t)
               </label>
             </div>
           </div>
         </details>
-        <p>
+        <p className="row">
           <button type="submit" disabled={loading}>
             Search
           </button>
+          {touched && (
+            <button type="button" className="secondary" onClick={() => setForm(UNTOUCHED)}>
+              Reset filters
+            </button>
+          )}
         </p>
       </form>
 

@@ -1,0 +1,107 @@
+# Known vulnerabilities in what we ship: locked Python packages (pip-audit), npm packages
+# (npm audit) and the two production images (Trivy). Separate from CI because new advisories
+# appear without any change here: it also runs every Monday.
+#
+# A finding fails this workflow; nothing is suppressed. Policy and current findings:
+# docs/security.md, "Dependency and container scanning". Known at the time of writing: pip-audit
+# fails on Pillow 13.0.0 (CVE-2026-137940) until a fixed Pillow is published.
+#
+# Pinned: actions by commit SHA (version in the comment), pip-audit and Trivy by version.
+
+name: Security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.13"
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "24"
+  PIP_AUDIT_VERSION: "2.10.1"
+  TRIVY_VERSION: "v0.77.0"
+
+jobs:
+  python-packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Audit every locked package (production and development)
+        # The exact versions and hashes of uv.lock; nothing is installed (--disable-pip).
+        run: |
+          uv export --locked --all-groups --no-emit-project --format requirements-txt \
+            -o requirements-audit.txt
+          uvx "pip-audit==${PIP_AUDIT_VERSION}" --disable-pip --require-hashes \
+            -r requirements-audit.txt --desc on
+
+  npm-packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Reads package-lock.json; nothing is installed.
+      - name: Packages the web server runs (any severity fails)
+        run: npm audit --omit=dev --audit-level=low
+      - name: Build and test tools (high or critical fails)
+        run: npm audit --audit-level=high
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the production images
+        run: |
+          docker build -t jobmatch-api:scan .
+          docker build -t jobmatch-web:scan --build-arg API_URL=http://api:8000 web
+      # High and critical findings that have a fix fail the job. Findings without a released fix
+      # (most Debian base-image CVEs) can't be acted on and are left out (ignore-unfixed); the
+      # monthly rebuild in docs/deploy-checklist.md picks fixes up when they are released.
+      - name: Scan the API image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: image
+          image-ref: jobmatch-api:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          version: ${{ env.TRIVY_VERSION }}
+      - name: Scan the web image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: image
+          image-ref: jobmatch-web:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          version: ${{ env.TRIVY_VERSION }}
+          skip-setup-trivy: true

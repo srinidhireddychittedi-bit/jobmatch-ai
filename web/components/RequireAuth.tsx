@@ -7,11 +7,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useAuth } from "./AuthProvider";
+import { DemoNotice, useDemo } from "./Demo";
 import { Loading } from "./Status";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading, endedReason } = useAuth();
   const path = usePathname();
+  const demo = useDemo();
+  if (demo) return <DemoNotice what="This page" />;
   if (loading) return <Loading />;
   if (!user) {
     return (

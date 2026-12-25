@@ -1,0 +1,205 @@
+# Production-like setup on one machine (docs/deploy.md). Separate from docker-compose.yml,
+# which only runs the development database.
+#
+#   scripts/make-secrets.sh                      # once: random passwords and keys
+#   docker compose -f docker-compose.prod.yml up -d --wait
+#   docker compose -f docker-compose.prod.yml --profile worker up -d    # scheduled ingestion
+#
+# Containers: proxy (the only open port) -> web -> api -> db; migrate runs once before api;
+# worker (profile "worker") syncs the job sources on a schedule.
+# Secrets are files under deploy/secrets/, mounted at /run/secrets: never in an image, in an
+# environment variable or in this file.
+
+name: jobmatch-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-hardening: &hardening
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging: *logging
+
+x-app: &app
+  <<: *hardening
+  image: ${API_IMAGE:-jobmatch-api:local}
+  tmpfs:
+    - /tmp
+  environment:
+    JOBMATCH_ENVIRONMENT: production
+    JOBMATCH_SECRETS_DIR: /run/secrets
+    JOBMATCH_LOG_LEVEL: ${JOBMATCH_LOG_LEVEL:-INFO}
+    # "groq" needs deploy/secrets/jobmatch_groq_api_key. "none" runs without an LLM.
+    JOBMATCH_LLM_PROVIDER: ${JOBMATCH_LLM_PROVIDER:-none}
+    # The address people open in the browser, e.g. ["https://jobs.example.org"].
+    JOBMATCH_WEB_ORIGINS: ${JOBMATCH_WEB_ORIGINS:-["http://localhost:8480", "http://127.0.0.1:8480"]}
+    # The proxy and web containers live in this network; only the proxy is reachable from
+    # outside, and it overwrites X-Forwarded-For (deploy/Caddyfile).
+    JOBMATCH_TRUSTED_PROXIES: '["172.30.0.0/24"]'
+    # The public portfolio demonstration (docs/demo-mode.md): "true" leaves only search, job
+    # pages and the recorded walkthrough, with no LLM. Load its jobs with
+    # `docker compose ... run --rm api python -m jobmatch_ai.demo seed`.
+    JOBMATCH_DEMO_MODE: ${JOBMATCH_DEMO_MODE:-false}
+    # Sources synced and shown, as JSON, e.g. '["demo"]' or '["remotive", "jobicy"]'; null = all.
+    JOBMATCH_JOB_SOURCES: ${JOBMATCH_JOB_SOURCES:-null}
+  secrets:
+    - jobmatch_database_url
+    - jobmatch_jwt_secret
+    - jobmatch_groq_api_key
+
+services:
+  db:
+    image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: jobmatch
+      POSTGRES_DB: jobmatch
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+      - app_db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres-init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    # No published port: only containers on the "data" network reach the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobmatch -d jobmatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Time for a clean shutdown (a checkpoint) before Docker kills it.
+    stop_grace_period: 60s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    # Migrations run as the database owner; the app itself connects as jobmatch_app.
+    secrets:
+      - source: migrate_database_url
+        target: jobmatch_database_url
+      - jobmatch_jwt_secret
+      - jobmatch_groq_api_key
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *app
+    networks: [data, web]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # /ready, not /health: "healthy" then means the database answers too. Docker doesn't
+      # restart a container for being unhealthy, so this reports; it never causes restarts.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    profiles: [worker]
+    command: ["python", "-m", "jobmatch_ai.ingest", "schedule",
+              "--every", "${INGEST_EVERY_SECONDS:-21600}", "--no-llm", "--cleanup"]
+    # The worker needs the internet (job sources); the database stays on "data" only.
+    networks: [data, web]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The worker writes the time by which it will write again; late means stuck.
+      test: ["CMD", "python", "-c", "import sys, time; sys.exit(time.time() > int(open('/tmp/jobmatch-worker-heartbeat').read()))"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    # SIGTERM finishes the current source; anything longer resumes from the checkpoints.
+    stop_grace_period: 120s
+    restart: unless-stopped
+
+  web:
+    <<: *hardening
+    image: ${WEB_IMAGE:-jobmatch-web:local}
+    environment:
+      # Read at request time (web/lib/demo.ts): the banner, hidden account pages, noindex.
+      JOBMATCH_DEMO_MODE: ${JOBMATCH_DEMO_MODE:-false}
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    networks: [web]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  proxy:
+    <<: *hardening
+    image: caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "65534:65534"
+    tmpfs:
+      - /data
+      - /config
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      # Localhost only in 8A. A public deployment (8B) publishes 80 and 443 here.
+      - "127.0.0.1:${HTTP_PORT:-8480}:8080"
+    networks: [web]
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  # No way out to the internet from here: the database can't be reached by, or reach, anything
+  # but the app containers.
+  data:
+    internal: true
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  pgdata:
+
+secrets:
+  postgres_password:
+    file: ./deploy/secrets/postgres_password
+  app_db_password:
+    file: ./deploy/secrets/app_db_password
+  migrate_database_url:
+    file: ./deploy/secrets/migrate_database_url
+  jobmatch_database_url:
+    file: ./deploy/secrets/jobmatch_database_url
+  jobmatch_jwt_secret:
+    file: ./deploy/secrets/jobmatch_jwt_secret
+  jobmatch_groq_api_key:
+    file: ./deploy/secrets/jobmatch_groq_api_key

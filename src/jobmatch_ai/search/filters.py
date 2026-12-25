@@ -15,7 +15,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import ColumnElement, func, not_, or_, select
 
-from jobmatch_ai.db.models import Company, Job
+from jobmatch_ai.config import get_settings
+from jobmatch_ai.db.models import Company, Job, Source
 from jobmatch_ai.search.locations import location_regex
 
 RemoteType = Literal["onsite", "hybrid", "remote"]
@@ -63,8 +64,12 @@ class SearchFilters(BaseModel):
 
 
 def base_conditions() -> list[ColumnElement[bool]]:
-    """Conditions every search applies: only live jobs, one row per real job."""
-    return [Job.status == "active", Job.duplicate_of_id.is_(None)]
+    """Conditions every search applies: only live jobs, one row per real job, and only from
+    the sources JOBMATCH_JOB_SOURCES allows."""
+    conditions = [Job.status == "active", Job.duplicate_of_id.is_(None)]
+    if (shown := get_settings().job_sources) is not None:
+        conditions.append(Job.source_id.in_(select(Source.id).where(Source.name.in_(shown))))
+    return conditions
 
 
 def filter_conditions(filters: SearchFilters, now: datetime) -> list[ColumnElement[bool]]:

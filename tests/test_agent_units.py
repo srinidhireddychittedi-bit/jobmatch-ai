@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 
+from jobmatch_ai import grounding
 from jobmatch_ai.agent import guard
 from jobmatch_ai.agent.guard import Request, job_action, own_words
 from jobmatch_ai.agent.tools import TOOLS
@@ -176,3 +177,25 @@ def test_a_garbled_tool_name_is_recovered_and_nothing_else() -> None:
     assert salvage_tool_call(body({"name": "save_job"}, code="rate_limit"), tools) is None
     assert salvage_tool_call({"error": {"code": "tool_use_failed"}}, tools) is None
     assert salvage_tool_call("not a dict", tools) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "stored", "expected"),
+    [
+        ("at least 60000 EUR a year", None, "EUR"),
+        ("at least 60000 eur", None, "EUR"),
+        ("mindestens 60.000 Euro", None, "EUR"),
+        ("at least £50k", "EUR", "GBP"),
+        ("at least 90k CAD", None, "CAD"),
+        ("at least 60000", "CHF", "CHF"),
+        ("at least 60000", None, None),
+        ("at least $90k", "USD", "USD"),
+        ("at least $90k", "EUR", None),  # "$" contradicts the stored EUR
+        ("at least 90 dollars an hour", None, None),  # which dollar?
+        ("60000 EUR or 65000 USD", "EUR", None),
+    ],
+)
+def test_the_salary_currency_comes_from_the_users_words(
+    text: str, stored: str | None, expected: str | None
+) -> None:
+    assert grounding.stated_currency(text, stored) == expected

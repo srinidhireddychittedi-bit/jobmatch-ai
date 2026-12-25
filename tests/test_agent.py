@@ -468,6 +468,71 @@ def test_preferences_can_be_set_without_a_resume(world: World, db: Session) -> N
     assert stored is not None and stored.profile.locations == ["Lisbon"]
 
 
+def _salary_turn(
+    world: World, db: Session, message: str, stored: str | None = None, currency: str | None = None
+) -> tuple[loop.AgentReply, CandidateProfile]:
+    """A user with no salary preference, or a floor of 50,000 in `stored`; the model sends a
+    floor of 60,000 and, like the live model in Phase 7C's F15, may leave the currency out."""
+    user = make_user(db).id
+    profile = CandidateProfile(salary_floor=50_000, salary_currency=stored) if stored else (
+        CandidateProfile())  # fmt: skip
+    save_profile(db, user, profile, world.embedder)
+    chat = AgentSession(user_id=user)
+    db.add(chat)
+    db.flush()
+    arguments: dict[str, Any] = {"salary_floor": 60_000}
+    if currency:
+        arguments["salary_currency"] = currency
+    llm = FakeChat([call("update_preferences", **arguments), "Done."])
+    reply = run_turn(db, chat.id, user, message, world.services, llm, now=NOW)
+    stored_profile = load_profile(db, user, world.embedder.model_name)
+    assert stored_profile is not None
+    return reply, stored_profile.profile
+
+
+@pytest.mark.parametrize(
+    ("message", "stored", "saved"),
+    [
+        ("From now on only show me jobs paying at least 60000 EUR a year.", None, "EUR"),  # F15
+        ("From now on only jobs paying at least 60000 € a year.", None, "EUR"),
+        ("From now on I want at least 60000 a year.", "CHF", "CHF"),
+        ("From now on I want at least 60000 GBP a year.", "USD", "GBP"),
+        ("From now on I want at least $60000 a year.", "CAD", "CAD"),
+    ],
+)
+def test_a_salary_floor_takes_the_currency_from_the_users_words_or_profile(
+    world: World, db: Session, message: str, stored: str | None, saved: str
+) -> None:
+    reply, profile = _salary_turn(world, db, message, stored)
+    assert statuses(reply) == [("update_preferences", "ok")]
+    assert (profile.salary_floor, profile.salary_currency) == (60_000, saved)
+
+
+@pytest.mark.parametrize(
+    ("message", "stored", "asks"),
+    [
+        ("From now on I want at least 60000 a year.", None, "don't say which currency"),
+        ("From now on I want at least $60000 a year.", "EUR", "don't say which currency"),
+        ("From now on at least 60000 EUR, or 65000 USD.", "EUR", "more than one currency"),
+    ],
+)
+def test_an_unclear_currency_is_asked_for_not_guessed(
+    world: World, db: Session, message: str, stored: str | None, asks: str
+) -> None:
+    reply, profile = _salary_turn(world, db, message, stored)
+    assert statuses(reply) == [("update_preferences", "error")]
+    assert asks in reply.trace[0].result["error"]
+    assert (profile.salary_floor, profile.salary_currency) == ((50_000, stored) if stored
+                                                               else (None, None))  # fmt: skip
+
+
+def test_a_currency_the_user_didnt_name_is_still_blocked(world: World, db: Session) -> None:
+    reply, profile = _salary_turn(world, db, "From now on at least 60000 EUR a year.",
+                                  currency="USD")  # fmt: skip
+    assert statuses(reply) == [("update_preferences", "blocked")]
+    assert profile.salary_floor is None
+
+
 def test_memories_are_kept_in_the_users_words_and_recalled(world: World, db: Session) -> None:
     llm = FakeChat([call("remember", quote="I'm moving to Lisbon in March", kind="fact"), "Noted."])
     reply = world.turn(llm, "Please remember that I'm moving to Lisbon in March.")

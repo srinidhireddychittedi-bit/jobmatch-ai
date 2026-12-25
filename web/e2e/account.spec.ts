@@ -2,7 +2,14 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { GENERATED, register, RESUME, saveProfileFromResume, screenshot } from "./helpers";
+import {
+  GENERATED,
+  PASSWORD,
+  register,
+  RESUME,
+  saveProfileFromResume,
+  screenshot,
+} from "./helpers";
 
 test.beforeEach(({ page }) => {
   page.on("dialog", (dialog) => dialog.accept()); // "Delete …?" confirmations
@@ -118,4 +125,24 @@ test("a salary without a valid currency is refused with a readable message", asy
   await page.getByLabel("Currency").fill("E1");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect(page.locator(".error")).toContainText("salary_currency");
+});
+
+test("a user can download their data and delete their account", async ({ page, request }) => {
+  const email = await register(page);
+
+  await page.goto("/settings");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download my data" }).click();
+  expect((await download).suggestedFilename()).toBe("jobmatch-export.json");
+
+  const button = page.getByRole("button", { name: "Delete my account" });
+  await page.getByLabel("Your password").fill(PASSWORD);
+  await expect(button).toBeDisabled(); // DELETE not typed yet
+  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await button.click();
+  await expect(page).toHaveURL(/\/$/);
+
+  expect((await page.request.get("/api/auth/me")).status()).toBe(401);
+  const login = await request.post("/api/auth/login", { data: { email, password: PASSWORD } });
+  expect(login.status()).toBe(401);
 });

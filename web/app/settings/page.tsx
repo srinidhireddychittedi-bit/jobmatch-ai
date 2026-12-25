@@ -157,6 +157,84 @@ function PreferencesForm({ initial }: { initial: PreferencesResponse }) {
           Sign out
         </button>
       </div>
+
+      <YourData />
+    </>
+  );
+}
+
+// Export and deletion (api/account.py, docs/privacy.md).
+function YourData() {
+  const { setUser } = useAuth();
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function onDelete(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setDeleting(true);
+    try {
+      await api("/me/account/delete", { method: "POST", json: { password, confirmation } });
+      setUser(null);
+      router.push("/");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Your account could not be deleted.");
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <>
+      <h2>Your data</h2>
+      <div className="card">
+        <p>
+          Download everything this app stores about you: profile, saved and dismissed jobs,
+          recommendations shown, conversations, memories, feedback and searches, as a JSON file.
+        </p>
+        {/* A plain link: the browser downloads the file with the session cookie. */}
+        <a className="button" href="/api/me/export" download>
+          Download my data
+        </a>
+      </div>
+      <form className="card" onSubmit={onDelete} aria-labelledby="delete-heading">
+        <h3 id="delete-heading">Delete my account</h3>
+        <p>
+          This deletes your account and everything stored with it, at once and for good. You are
+          signed out on every device. It can&apos;t be undone.
+        </p>
+        <div className="field">
+          <label htmlFor="delete-password">Your password</label>
+          <input
+            id="delete-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="delete-confirmation">Type DELETE to confirm</label>
+          <input
+            id="delete-confirmation"
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+            autoComplete="off"
+            required
+          />
+        </div>
+        {error && <ErrorMessage message={error} />}
+        <button
+          type="submit"
+          className="danger"
+          disabled={deleting || confirmation !== "DELETE" || password === ""}
+        >
+          {deleting ? "Deleting…" : "Delete my account"}
+        </button>
+      </form>
     </>
   );
 }

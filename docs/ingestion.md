@@ -407,6 +407,13 @@ reserved postings extracted: 0 of 60.
 60 postings are [set aside](../evals/data/extraction_holdout.json) for the final extraction test in phase 7. They were
 drawn at random before the backfill plan and the vocabulary proposals were made. Their companies appear in neither the
 pilot nor the plan. `backfill`, `ingest sync` and `ingest extract` all refuse to extract them.
+Their keys (no labels) are also shipped inside the package
+([reserved_postings.json](../src/jobmatch_ai/ingest/reserved_postings.json)) and excluded where
+every extraction passes (`extract_pending`). The check fails closed: if that list can't be read,
+`ingest extract` and `ingest sync` without `--no-llm` stop with exit code 2 before fetching
+anything ([reserved.py](../src/jobmatch_ai/ingest/reserved.py), since 2026-12-25; before, a
+missing file meant "nothing reserved"). The set was used once, by the Phase 7C test, and stays
+excluded; a new confirmatory test needs a new set.
 
 They are unseen by extraction, but not by the whole project: checks over the full index, such as counting
 title words, included them, and 25 of their titles were graded for search. Unlike the pilot, this is a
@@ -462,6 +469,13 @@ crash affects one run only, and each source's minimum interval is
 enforced in code whatever the schedule. Hourly is a sensible schedule, at a minute other than 00 because Jobicy asks for that: every
 source then syncs as often as its terms allow, and no more. The command
 exits with code 1 if any source failed, so the scheduler can alert.
+
+**Phase 8A** adds `python -m jobmatch_ai.ingest schedule`, the same sync in a loop with a sleep,
+for the worker container, so the production setup needs no cron of its own. It keeps the
+properties above (each run is independent, a failed run doesn't stop the loop) and adds an
+advisory lock against overlapping runs, stage checkpoints, dead letters, jittered backoff and a
+cap on how long a `Retry-After` is honoured. A run that would start in minute 00 of the hour
+(UTC) waits until minute 01, for Jobicy. Details: [operations.md](operations.md#scheduled-ingestion).
 
 ## First real sync (2026-12-20)
 

@@ -21,6 +21,7 @@ def test_freeze_refuses_to_overwrite_and_detects_drift(tmp_path: Path) -> None:
     path = tmp_path / "protocol.json"
     protocol = final.freeze(path)
     assert final.check_frozen(path)["frozen_at"] == protocol["frozen_at"]
+    assert final.scorer_of(protocol) == final.FIELD_SKIP
     with pytest.raises(SystemExit, match="never overwritten"):
         final.freeze(path)
     changed = json.loads(path.read_text())
@@ -68,6 +69,7 @@ def test_acceptance_verdicts_use_registered_thresholds() -> None:
 
 def test_run_refuses_without_labels(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(final, "LABELS", tmp_path / "missing.json")
+    monkeypatch.setattr(final, "CHECKPOINT", tmp_path / "answers.json")  # the 7C one is closed
     with pytest.raises(SystemExit, match="labels come before model answers"):
         final.run(None, max_requests=10, reserve=0, llm=object())  # type: ignore[arg-type]
 
@@ -193,7 +195,9 @@ def test_check_flags_an_unrequested_change(bench_world: Any, db: Session) -> Non
     assert row["unauthorized_changes"] == 1
 
 
-def test_status_counts_progress_and_names_next_command(tmp_path, monkeypatch):
+def test_status_counts_progress_and_names_next_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import json
 
     from jobmatch_ai.evals import agent_bench, extraction_final, phase7c_status

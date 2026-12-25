@@ -2,7 +2,7 @@
 
 // Counts for an administrator (api/admin.py). The server decides who may see them: for anyone
 // else /admin/stats answers 403, whatever this page shows. Only counts arrive here, never a
-// profile, a résumé or a conversation. The full dashboard is Phase 8.
+// profile, a résumé or a conversation. Request and LLM counts start when Phase 8A was deployed.
 
 import { RequireAuth } from "@/components/RequireAuth";
 import { ErrorMessage, Loading } from "@/components/Status";
@@ -69,6 +69,9 @@ function Stats() {
                 <th scope="col">Source</th>
                 <th scope="col">Active</th>
                 <th scope="col">Expired</th>
+                <th scope="col">Last successful sync</th>
+                <th scope="col">Last run</th>
+                <th scope="col">Dead letters</th>
               </tr>
             </thead>
             <tbody>
@@ -77,11 +80,55 @@ function Stats() {
                   <th scope="row">{row.name}</th>
                   <td className="number">{row.active}</td>
                   <td className="number">{row.expired}</td>
+                  <td>
+                    {row.last_success_at
+                      ? new Date(row.last_success_at).toLocaleString("en-GB")
+                      : "never"}
+                  </td>
+                  <td>{row.last_status ?? "none"}</td>
+                  <td className="number">{row.dead_letters}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      </section>
+      <section aria-labelledby="llm-purpose">
+        <h2 id="llm-purpose">LLM calls by purpose, last 30 days</h2>
+        {data.llm_by_purpose.length === 0 ? (
+          <p className="hint">No LLM calls recorded in the last 30 days.</p>
+        ) : (
+          <div className="table-scroll">
+            <table className="metrics">
+              <thead>
+                <tr>
+                  <th scope="col">Purpose</th>
+                  <th scope="col">Calls</th>
+                  <th scope="col">Without an answer</th>
+                  <th scope="col">Tokens</th>
+                  <th scope="col">Mean time (ms)</th>
+                  <th scope="col">Estimated cost (USD)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.llm_by_purpose.map((row) => (
+                  <tr key={row.purpose}>
+                    <th scope="row">{row.purpose}</th>
+                    <td className="number">{row.calls}</td>
+                    <td className="number">{row.errors}</td>
+                    <td className="number">{row.tokens.toLocaleString("en")}</td>
+                    <td className="number">{row.mean_latency_ms ?? "–"}</td>
+                    <td className="number">{row.estimated_cost_usd.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="hint">
+          Cost is tokens times the list price: an estimate, not a bill. The free plan charges
+          nothing.
+        </p>
       </section>
     </>
   );
