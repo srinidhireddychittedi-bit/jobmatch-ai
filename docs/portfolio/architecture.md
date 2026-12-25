@@ -7,44 +7,52 @@ the parts of the application and the path of each kind of request.
 ## Components
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart TB
     browser([Browser])
 
-    subgraph server["One machine (docker-compose.prod.yml)"]
-        proxy["proxy<br/>Caddy: HTTPS, body limit,<br/>real client address"]
-        web["web<br/>Next.js 16 / React 19<br/>pages, forwards /api/*"]
-        subgraph api["api (FastAPI, 2 processes)"]
-            guard["middleware<br/>origin check, rate limits,<br/>demo allow-list"]
-            search["search<br/>full text + vector,<br/>RRF fusion, filters"]
-            recs["recommendations<br/>weighted score + reasons"]
-            profile["résumé → profile<br/>rules or LLM, grounded"]
-            agent["assistant<br/>tool loop, write guard,<br/>answer checks, memory"]
-            models["FastEmbed (ONNX, in image)<br/>bge-small-en-v1.5 embeddings<br/>MiniLM cross-encoder (off by default)"]
+    subgraph server["One machine: docker-compose.prod.yml, published only on 127.0.0.1"]
+        proxy["<b>proxy</b> · Caddy<br/>plain HTTP, 6 MB body limit"]
+        web["<b>web</b> · Next.js 16, React 19<br/>pages; forwards /api/* to the API"]
+        subgraph api["api · FastAPI, 2 processes"]
+            guard["<b>request checks</b><br/>origin check, rate limits, demo allow-list"]
+            subgraph features["features"]
+
+                search["<b>search</b><br/>full text + vector,<br/>RRF fusion, filters"]
+                recs["<b>recommendations</b><br/>weighted score,<br/>reasons, skill gaps"]
+                profile["<b>résumé → profile</b><br/>rules or LLM,<br/>every value grounded"]
+                agent["<b>assistant</b><br/>tools incl. search and recs,<br/>write guard, answer checks, memory"]
+            end
+            models["<b>FastEmbed</b> (ONNX, in the image)<br/>bge-small-en-v1.5 embeddings · MiniLM reranker, off by default"]
         end
-        worker["worker (optional)<br/>scheduled sync, retention"]
-        db[("PostgreSQL 17 + pgvector<br/>jobs, skills, embeddings,<br/>accounts, memories, metrics")]
+        worker["<b>worker</b> (optional, same image)<br/>scheduled sync: fetch, clean, embed,<br/>deduplicate; retention cleanup"]
+        db[("<b>PostgreSQL 17 + pgvector</b><br/>jobs, skills, embeddings, accounts, memories, metrics<br/>internal network, no published port")]
     end
 
-    sources["Job sources<br/>Remotive, Jobicy, Arbeitnow"]
-    llm["LLM provider (optional)<br/>Groq gpt-oss-20b or Ollama"]
+    sources["<b>Job sources</b><br/>Remotive, Jobicy, Arbeitnow"]
+    llm["<b>LLM provider</b> (optional)<br/>Groq gpt-oss-20b or Ollama"]
 
-    browser --> proxy --> web --> guard
-    guard --> search & recs & profile & agent
-    search & recs & agent --> models
-    search & recs & profile & agent --> db
-    agent -. tool calls .-> search & recs
-    profile -. optional .-> llm
-    agent -. optional .-> llm
+    browser --> proxy --> web --> guard --> features
+    features --> models
+    features --> db
+    features -. optional .-> llm
     worker --> sources
-    worker --> models
     worker --> db
     worker -. optional extraction .-> llm
 ```
 
 Dotted lines are optional. With `JOBMATCH_LLM_PROVIDER=none` (the production default) and in the
 portfolio demonstration, no box talks to an LLM: query filters come from rules, résumés are read
-by rules, and the assistant answers from a template built from tool results. Postgres sits on a
-network with no route to the internet; only the proxy has a published port.
+by rules, recommendation summaries come from templates, and the assistant answers from a template
+built from tool results. Postgres sits on a network with no route to the internet; only the proxy
+has a published port, and only on 127.0.0.1. The proxy serves plain HTTP; HTTPS is a step of the
+deployment checklist ([deploy-checklist.md](../deploy-checklist.md)), not something this setup
+does. The worker runs the same image in its own container and loads its own copy of the
+embedding model.
+
+Checked on 2026-12-25 by rendering this diagram with Mermaid 13.0.0, in light and dark themes, and
+comparing each label with the code (weights, 11 tools, RRF k = 60, two API processes, batch 16,
+60-day expiry, the Caddyfile).
 
 ## Request paths
 
