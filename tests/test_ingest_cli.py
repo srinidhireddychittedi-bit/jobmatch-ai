@@ -23,7 +23,9 @@ def test_sync_command_exit_code_after_session_closes(
     # after the session had closed (DetachedInstanceError).
     monkeypatch.setattr(cli, "Session", lambda engine: db)  # main() closes it, like production
     monkeypatch.setattr(cli, "get_engine", lambda: None)
-    monkeypatch.setattr(cli, "all_connectors", lambda: [FakeConnector(jobs=[make_raw()])])
+    # run_sync takes its sources from enabled_connectors; patching all_connectors alone left
+    # the real job boards in place, so the test fetched them over the network.
+    monkeypatch.setattr(cli, "enabled_connectors", lambda names: [FakeConnector(jobs=[make_raw()])])
     monkeypatch.setattr(cli, "make_embedder", lambda settings: FakeEmbedder())
     monkeypatch.setattr(cli, "sync_lock", lambda engine: nullcontext(True))
     monkeypatch.setattr(cli, "flush_all", lambda: True)
