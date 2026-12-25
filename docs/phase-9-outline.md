@@ -1,7 +1,7 @@
 # Phase 9B documentation outline
 
-Prepared 2026-12-23 (worktree commit `c52d79b`); checklist updated 2026-12-23 after the 8B
-demonstration work. Drafts now exist in [portfolio/](portfolio/). An outline for the final portfolio
+Prepared 2026-12-23 (worktree commit `c52d79b`); checklist updated 2026-12-25 after the 9B
+documentation work. Drafts now exist in [portfolio/](portfolio/). An outline for the final portfolio
 documentation. **It may only use results that exist as saved runs**, each cited with its file.
 Anything not yet measured is listed as pending and must not be written up as a result. Phase 9A
 (learning-to-rank) stays blocked: there are no human labels and no real interactions.
@@ -44,11 +44,12 @@ Anything not yet measured is listed as pending and must not be written up as a r
 - Datasets and registry versions, leakage checks, blind annotation tool, paired bootstrap
   intervals ([evals.md](evals.md), [phase-7b-report.md](experiments/phase-7b-report.md)).
 - Why AI labels limit the conclusions (learning guide 7D, section 10).
-- 7C protocol: frozen extraction rules, reserved postings, scenario design. **Results: pending.**
+- 7C protocol: frozen extraction rules, reserved postings, scenario design. Results: [phase-7c-report.md](experiments/phase-7c-report.md) (official and post-hoc, labelled).
 
 ### 4. Reliability and testing
-- Test counts with the 8B changes: 968 backend tests, 15 web unit tests, 24 browser tests and 5
-  demonstration browser tests, all passing locally on 2026-12-23; regression gate 11/11 metrics.
+- Test counts after the post-7C fixes and the search-page fix: 1,023 backend tests, 20 web unit
+  tests, 30 browser tests and 5 demonstration browser tests, all passing locally on 2026-12-25;
+  regression gate 11/11 metrics.
 - Fault injection: 12 deliberate faults, each caught by at least one test (7D).
 - Graceful degradation tests (8A): LLM down, source down, database down.
 
@@ -80,31 +81,31 @@ Anything not yet measured is listed as pending and must not be written up as a r
 
 ## Completion checklist
 
-Done (drafts, to be reviewed by you):
+Done (2026-12-25, to be reviewed by you):
 
-- [x] Architecture diagram: [portfolio/architecture.md](portfolio/architecture.md) (Mermaid; check
-      that GitHub renders it).
+- [x] Architecture diagram: [portfolio/architecture.md](portfolio/architecture.md), re-drawn and
+      checked by rendering it in light and dark themes.
 - [x] Evidence-backed summary: [portfolio/project-summary.md](portfolio/project-summary.md).
 - [x] AI/ML contributions guide with accurate wording: [portfolio/ai-ml-guide.md](portfolio/ai-ml-guide.md).
-- [x] Demonstration script and screenshot list: [portfolio/demo-script.md](portfolio/demo-script.md),
-      [portfolio/screenshots.md](portfolio/screenshots.md).
+- [x] Demonstration script, checked from a fresh checkout: [portfolio/demo-script.md](portfolio/demo-script.md).
+- [x] Screenshots of the local demonstration: [portfolio/screenshots.md](portfolio/screenshots.md).
+- [x] Interview guide with résumé bullets: [portfolio/interview-guide.md](portfolio/interview-guide.md).
 - [x] Recorded walkthrough on synthetic data: [demo/walkthrough.md](demo/walkthrough.md).
 - [x] Design decisions with evidence: [design-comparisons.md](design-comparisons.md).
+- [x] README and roadmap corrected; current database counts from a saved coverage run.
+- [x] Pull-request description: [pr-phase-7d-9b.md](pr-phase-7d-9b.md).
 
 Yours to do:
 
-- [ ] Review and commit the 8B work; push when you decide (first hosted CI run).
-- [ ] Capture the screenshots from the list.
 - [ ] Write the personal reflections (placeholder in the AI/ML guide) and "What I learned".
-- [ ] Résumé bullets in your own words, checked against the "words to use" table.
-- [ ] Decide on hosting (deploy-plan §15, items 1–3 and 9–11).
+- [ ] Put the résumé bullets in your own words, keeping their qualifiers.
+- [ ] Commit, create the private `jobmatch-ai` repository, push, and read the first hosted CI run.
 
-Blocked:
+Blocked or open:
 
 | Item | Blocked on |
 |---|---|
 | Human review of any labels | your time; the annotation tool exists |
-| First hosted CI run | pushing the branch (your decision); `security.yml` will report the open Pillow advisory until a fix is released |
-| Public demonstration URL and screenshots of it | hosting decision and deployment |
+| First hosted CI run | pushing the branch; `security.yml` will report the open Pillow advisory until a fix is released |
+| Public demonstration URL | no paid hosting or cloud deployment, by decision (2026-12-25) |
 | 9A learning-to-rank | human labels or real interactions |
-| README rewrite as the portfolio front page | the items above, so its numbers are final |

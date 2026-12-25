@@ -12,7 +12,7 @@ pretrained models only; nothing has been trained. It runs locally, also as produ
 | 0 | Project setup, configuration, logging, health check | Done |
 | 1 | PostgreSQL schema, migrations, SQL queries | Done |
 | 2A | Job collection, cleaning, deduplication | Done |
-| 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open, and only 68 of 1,212 visible postings are extracted so far |
+| 2B | LLM extraction, skills, embeddings | Code done and piloted on 40 postings. Human review is open. The development database has 103 of 1,212 visible postings LLM-extracted and 92 with skills ([coverage, 2026-12-25](evals/results/coverage_20261225_104633_5b6159a.md)) |
 | 3 | Full-text, vector and hybrid search, filters, optional reranking | Done |
 | 4A | Résumé parsing, candidate profiles | Done. Checked on invented résumés only |
 | 4B | Recommendations | Done. Evaluated on invented candidates with AI labels only |
@@ -26,7 +26,8 @@ pretrained models only; nothing has been trained. It runs locally, also as produ
 | 7D | Regression checks, CI | Built and checked locally; not yet run on GitHub |
 | 8A | Production images, scheduled worker, monitoring, privacy, backups | Built and checked locally on one machine; not deployed |
 | 8B | Cloud deployment | Not deployed. Prepared locally: read-only demonstration mode on synthetic data, vulnerability scanning, deployment checklist ([plan](docs/deploy-plan-8b.md)) |
-| 9 | Learning-to-rank, if enough labelled data exists | Planned |
+| 9A | Learning-to-rank | Blocked: no human labels and no real interactions to learn from |
+| 9B | Documentation and portfolio | Done locally: screenshots, demonstration script, interview guide. The author's own reflections are still to be written |
 
 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) has the detailed phases, an audit against the original
 project, acceptance criteria and open decisions.
@@ -90,7 +91,17 @@ postings: search and job pages work; registration, sign-in, résumés, the assis
 endpoint answer 403 from the API; no LLM is called and nothing typed is stored. The features that
 need a person's data are shown in a recorded walkthrough on fictional profiles, with scripted
 model replies labelled as such ([docs/demo-mode.md](docs/demo-mode.md),
-[recording](docs/demo/walkthrough.md)). Portfolio material: [docs/portfolio/](docs/portfolio/).
+[recording](docs/demo/walkthrough.md)). To run it from a fresh checkout, follow
+[docs/portfolio/demo-script.md](docs/portfolio/demo-script.md#before-you-start).
+
+| Hybrid search on synthetic jobs | Recommendations with reasons (recorded) |
+|---|---|
+| ![Search results for "payments": keyword and meaning matches, each card marked as a synthetic posting](docs/portfolio/screenshots/02-search-hybrid.png) | ![Walkthrough step 3: three jobs ranked for a fictional backend developer, each with its score, reason and missing skills](docs/portfolio/screenshots/06-recommendations.png) |
+| **Skill gaps over saved jobs (recorded)** | **A write the user didn't ask for is refused (scripted model)** |
+| ![Walkthrough step 4: the skills a fictional person's saved jobs need and their profile lacks](docs/portfolio/screenshots/07-skill-gaps.png) | ![Walkthrough step 8: a save requested by text inside a posting is blocked; the same save asked for by the person goes through](docs/portfolio/screenshots/11-guarded-writes.png) |
+
+All 13 screenshots, with what each shows: [docs/portfolio/screenshots.md](docs/portfolio/screenshots.md).
+Portfolio material: [docs/portfolio/](docs/portfolio/).
 
 ## Collect jobs
 
@@ -123,7 +134,8 @@ curl -s localhost:8000/search -H 'content-type: application/json' \
   -d '{"query": "remote python backend jobs in Europe", "limit": 5}'
 ```
 
-Measured on 1,213 jobs and 43 queries, with relevance graded by an AI assistant:
+Measured in Phase 3 on 1,213 jobs and 43 queries, with relevance graded by an AI assistant
+([result, 2026-12-20](evals/results/search_20261220_064313_c8dd92f-dirty.md)):
 
 | Method | NDCG@10 | Median time |
 |---|---|---|
@@ -134,6 +146,13 @@ Measured on 1,213 jobs and 43 queries, with relevance graded by an AI assistant:
 
 Hybrid is clearly better than full-text. Its lead over vector search is within the
 range of chance, and reranking showed no gain. See [docs/search.md](docs/search.md).
+
+**Search-page fix (2026-12-25):** the web app's search page used to send its empty filter fields
+with every search, and those overrode the filters read from the typed words, so "remote … over
+70k" in the browser searched without them. The page now sends only the filters a person sets or
+clears, and *Reset filters* brings back the ones read from the words; six browser tests cover it
+([search.spec.ts](web/e2e/search.spec.ts)). The API, the benchmarks and the recorded walkthrough
+were not affected, so no result above changed.
 
 ## Candidate profile
 
@@ -159,8 +178,11 @@ checked by a person:
 
 The weighted ranking respects place and level better, and gives up some closeness of the work for it. The
 first column favours it, because it uses the same facts. Adjusting to saves and dismissals showed no
-measurable gain. Skills are known for only 48 of 1,213 jobs. See [docs/recommendations.md](docs/recommendations.md).
-(Kind-of-work column re-run on 2026-12-22 with the completed v2 labels; it was 0.648.)
+measurable gain. When this was measured, skills were known for only 48 of 1,213 jobs
+([result, 2026-12-20](evals/results/recommendations_20261220_171527_8866ee5-dirty.md)); the Phase 7B
+benchmark below ran with 92 of 1,212, the same as the development database on 2026-12-25
+([coverage](evals/results/coverage_20261225_104633_5b6159a.md)). See [docs/recommendations.md](docs/recommendations.md).
+(Kind-of-work column re-run on 2026-12-22 with the completed v2 labels, [result](evals/results/recommendations_20261222_101851_7fc2a47-dirty.md); it was 0.648.)
 
 ### Phase 7B experiments
 
@@ -190,7 +212,12 @@ assistant wrote beforehand (not reviewed by a person):
   scenarios); no run changed anything the user didn't ask for, and the guard blocked the model
   each time it followed an instruction planted in its memory. One real failure: the model left
   out the currency of a salary preference (F15). The other two failing scenarios had a wrong
-  expected reply in the benchmark itself; corrected, 81 of 84.
+  expected reply in the benchmark itself; corrected, 81 of 84 (post-hoc, after correcting that
+  defect).
+- **After 7C.** F15 is fixed in code: a preference change now takes the currency from the user's
+  own words ([fix plan](docs/fix-plan-7c.md)). Deterministic tests with a scripted model cover it,
+  but no live model has been run since, so the official result stays 75 of 84 and there is no
+  new live score.
 
 Report with intervals, failure analysis and limits: [docs/experiments/phase-7c-report.md](docs/experiments/phase-7c-report.md).
 
@@ -207,7 +234,7 @@ asked to, and drafts cover letters. The model chooses the tools; the code checks
 - if the model fails after a save, the reply still confirms the save, read back from the
   database. The original project showed an error in that case.
 
-Tested with a scripted model (151 tests, 12 of them with a model that obeys injected
+In Phase 5 it was tested with a scripted model (151 tests, 12 of them with a model that obeys injected
 instructions). A live smoke test with `openai/gpt-oss-20b` passed 8 of 9 scenarios after fixes,
 at 1 to 2 seconds and about 3,000 tokens per simple turn. That's 18 conversations in all, which
 doesn't measure accuracy ([results](docs/agent.md#live-check-2026-12-21)). Reading those runs
@@ -268,7 +295,10 @@ npm run e2e:demo                 # the same against the API in demonstration mod
 ```
 
 The browser tests recreate a database called `jobmatch_e2e_test` with five made-up jobs and use
-a scripted assistant: they call no AI service.
+a scripted assistant: they call no AI service. On 2026-12-25 (commit 5b6159a plus the search-page
+fix, before it was committed) all of this passed locally: 1,023 backend tests with every outbound
+network request refused, 20 web unit tests, 30 browser tests, 5 demonstration browser tests and
+11 of 11 regression thresholds.
 
 GitHub Actions runs all of this on every push and pull request
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)), with its own Postgres and no secrets;
@@ -308,6 +338,7 @@ src/jobmatch_ai/
   grounding.py         checks that extracted values are really in the text
   llm/                 LLM and embedding clients behind small interfaces
   evals/               measures search, extraction, recommendations and the assistant; saves results
+  demo/                synthetic jobs, the demonstration seed and the walkthrough recorder
 experiments/           one-off comparisons and small educational scripts
 scripts/               secrets, smoke test, backup, restore and the restore rehearsal
 deploy/                Caddyfile and the database's init script for docker-compose.prod.yml
