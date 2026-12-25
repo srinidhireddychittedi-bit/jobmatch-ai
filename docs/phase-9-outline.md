@@ -99,13 +99,16 @@ Yours to do:
 
 - [ ] Write the personal reflections (placeholder in the AI/ML guide) and "What I learned".
 - [ ] Put the résumé bullets in your own words, keeping their qualifiers.
-- [ ] Commit, create the private `jobmatch-ai` repository, push, and read the first hosted CI run.
+- [x] Commit, create the `jobmatch-ai` repository (published as public), push, and read the first
+  hosted CI run (2026-12-25: CI passed; Security fails only on the Pillow advisory).
+- [x] Turn on Dependabot alerts and security updates in the repository settings (2026-12-25).
+- [ ] Review and merge pull request #1 (a merge commit, as the description says).
 
 Blocked or open:
 
 | Item | Blocked on |
 |---|---|
 | Human review of any labels | your time; the annotation tool exists |
-| First hosted CI run | pushing the branch; `security.yml` will report the open Pillow advisory until a fix is released |
+| Pillow advisory | a Pillow release with the fix (13.1.0, named by the Pillow project, not released on 2026-12-25) |
 | Public demonstration URL | no paid hosting or cloud deployment, by decision (2026-12-25) |
 | 9A learning-to-rank | human labels or real interactions |

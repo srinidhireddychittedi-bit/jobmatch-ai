@@ -48,7 +48,7 @@ the labels are AI-written, there are no real users, and it isn't deployed."
 | Held-out extraction (official) | all 7 thresholds met; skill precision 0.867, recall 0.788; invented values 9 → 0 after grounding | the frozen scorer judged 33 of 60 postings; AI-written answer keys | [phase-7c-report §4](../experiments/phase-7c-report.md#4-extraction-results) |
 | Live assistant runs (official) | 75 of 84 passed, 0 unrequested changes, interval 0.75–1.00 over scenarios | synthetic scenarios; post-hoc 81 of 84 after fixing two wrong expected replies | [phase-7c-report §5](../experiments/phase-7c-report.md#5-agent-results) |
 | Embedding batch 64 → 16 | peak memory 2,050 → 679 MB; 1 of 560 top-10 lists changed | one machine; NDCG@10 change −0.0001 | [project-summary](project-summary.md#measured-results) |
-| Engineering checks | 1,023 backend tests; regression gate 11 of 11; 12 planted faults all caught | local runs; GitHub Actions hasn't run yet | [project-summary](project-summary.md#engineering-checks-local-2026-12-25) |
+| Engineering checks | 1,023 backend tests; regression gate 11 of 11; 12 planted faults all caught | backend and gate counts confirmed by the first GitHub Actions run (2026-12-25); the faults were run locally | [project-summary](project-summary.md#engineering-checks-local-2026-12-25) |
 | Data | 1,213 postings in the first sync; 103 of 1,212 visible postings LLM-extracted on 2026-12-25 | the free LLM quota limits extraction | [coverage](../../evals/results/coverage_20261225_104633_5b6159a.md) |
 
 ## Questions by topic
@@ -93,8 +93,8 @@ order:
   and training on AI labels would teach a model to copy the AI.
 - **"Is it secure, and is it deployed?"** It is not deployed, has no users and had no
   professional security review. A self-review lists the open risks. One dependency advisory
-  (Pillow, no fixed release yet) is reported, not suppressed, so the security workflow is
-  expected to fail.
+  (Pillow, no fixed release yet) is reported, not suppressed, so the security workflow fails:
+  it did on the first GitHub run, on that one finding only.
 - **"Tell me about a bug you found."** The search page sent its empty filter fields with every
   search, and the API, which lets any filter it is sent replace the one read from the words,
   dropped "remote" and "over 70k". The API tests passed because none sent the page's request; it

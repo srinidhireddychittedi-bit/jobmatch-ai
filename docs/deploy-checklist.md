@@ -19,8 +19,9 @@ Size: 2 vCPU, 4 GB RAM, 40 GB disk. The demonstration stack used about 730 MiB i
 
 - [ ] Phase 7C confirmatory runs finished; 7D, 8A and 8B reviewed, committed and merged by the
       owner.
-- [ ] The first hosted GitHub Actions run of `ci.yml` and `security.yml` has finished, and its
-      result is read (not assumed). `security.yml` fails on the open Pillow advisory until
+- [x] The first hosted GitHub Actions run of `ci.yml` and `security.yml` has finished, and its
+      result is read (not assumed). 2026-12-25: CI passed; Security failed only on
+      Pillow. `security.yml` fails on the open Pillow advisory until
       Pillow 13.1.0 is on PyPI ([security.md](security.md#dependency-and-container-scanning-phase-8b)).
       Decide then: wait for the fix, or deploy with that one documented failure.
 - [ ] Source terms and prices re-read on the day ([deploy-plan-8b.md §9](deploy-plan-8b.md)).

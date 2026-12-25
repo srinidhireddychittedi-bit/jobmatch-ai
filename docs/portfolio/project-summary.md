@@ -65,7 +65,9 @@ human-validated results. Quote the official numbers; give the post-hoc ones only
   image (2026-12-23); `pip-audit` reports one open advisory (Pillow 13.0.0, no fixed release on
   PyPI on 2026-12-25; vulnerable function not reachable as far as tested)
   ([security.md](../security.md#dependency-and-container-scanning-phase-8b)).
-- GitHub Actions workflows exist but **have not run on GitHub yet**.
+- GitHub Actions, first hosted runs (2026-12-25, commit `63709bb`, push and pull request): the CI
+  workflow passed with the same counts as locally; the Security workflow failed only on the
+  Pillow advisory.
 
 ## Limitations
 

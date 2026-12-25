@@ -22,11 +22,16 @@ The frozen 7C protocol, scenarios, held-out data and saved results are byte-iden
 - Containers: production smoke test, restore rehearsal, and the demonstration built from a fresh clone by following `docs/portfolio/demo-script.md` (19 of 19 checks; repeated with the search-page fix applied).
 - Documentation: every Markdown link and anchor resolves; all four Mermaid diagrams render.
 
-This PR is the first time either workflow runs on GitHub.
+## Hosted results (2026-12-25)
+
+First GitHub Actions runs, on `63709bb` (push) and on the pull-request merge commit:
+
+- **CI** (runs 51785940667 and 51786018431): all four jobs passed. Backend: 1,023 tests, lint, types, migrations, registry and frozen-protocol checks, regression gate 11 of 11. Frontend: lint, typecheck, 20 unit tests, build. Browser: 30 tests and 5 demonstration tests. Containers: smoke test 15 of 15, non-root and read-only checks, demonstration 19 of 19, restore rehearsal. The same counts as the local run.
+- **Security** (runs 51785940612 and 51786018414): npm audit and both Trivy scans passed; pip-audit failed on the Pillow advisory only, as expected below.
 
 ## Expected failure
 
-The **Security** workflow will fail: pip-audit reports Pillow 13.0.0 (CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9), a dependency of fastembed. As of 2026-12-25 PyPI has no fixed release. This is deliberate: nothing is suppressed. Evidence and policy are in `docs/security.md`, "Dependency and container scanning".
+The **Security** workflow fails (confirmed by the hosted runs above): pip-audit reports Pillow 13.0.0 (CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9), a dependency of fastembed. As of 2026-12-25 PyPI has no fixed release. This is deliberate: nothing is suppressed. Evidence and policy are in `docs/security.md`, "Dependency and container scanning".
 
 ## Search-page fix
 

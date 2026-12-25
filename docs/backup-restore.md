@@ -9,7 +9,8 @@ Scripts: [backup.sh](../scripts/backup.sh), [restore.sh](../scripts/restore.sh),
 [verify_restore.py](../scripts/verify_restore.py),
 [restore_rehearsal.sh](../scripts/restore_rehearsal.sh),
 [seed_synthetic.py](../scripts/seed_synthetic.py). CI runs the rehearsal on every push
-(`containers` job in [ci.yml](../.github/workflows/ci.yml)); it has not run on GitHub yet.
+(`containers` job in [ci.yml](../.github/workflows/ci.yml)); it first passed on GitHub on
+2026-12-25.
 
 ## What a backup is
 

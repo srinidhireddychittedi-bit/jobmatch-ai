@@ -288,14 +288,25 @@ the application safe for real users. ✅ checked and tested, ◐ partly, ❌ ope
 
 Run locally on 2026-12-23 and automated in `.github/workflows/security.yml` (every push and
 pull request, and every Monday, because advisories appear without code changes). Dependabot
-(`.github/dependabot.yml`) proposes updates weekly and security fixes when they exist. None of
-this has run on GitHub yet: the repository hasn't been pushed with these files.
+(`.github/dependabot.yml`) proposes version updates weekly.
 
-| Scanner | What | Fails on | Local result (2026-12-23) |
-|---|---|---|---|
-| pip-audit 2.10.1 | every package in `uv.lock`, by exact version and hash, nothing installed | any known vulnerability | **fails**: 1, pillow 13.0.0, CVE-2026-137940, no fix version |
-| npm audit (npm 11.21.3) | `web/package-lock.json` | runtime packages: any; build tools: high or critical | 0 vulnerabilities |
-| Trivy 0.77.0 | the API and web images (OS and language packages) | high or critical **with a released fix** | passes, after one change (below) |
+| Scanner | What | Fails on | Local result (2026-12-23) | GitHub (2026-12-25) |
+|---|---|---|---|---|
+| pip-audit 2.10.1 | every package in `uv.lock`, by exact version and hash, nothing installed | any known vulnerability | **fails**: 1, pillow 13.0.0, CVE-2026-137940, no fix version | **fails**: the same single finding |
+| npm audit (npm 11.21.3) | `web/package-lock.json` | runtime packages: any; build tools: high or critical | 0 vulnerabilities | passes |
+| Trivy 0.77.0 | the API and web images (OS and language packages) | high or critical **with a released fix** | passes, after one change (below) | passes |
+
+**First hosted runs (2026-12-25)**, commit `63709bb`: run 51785940612 for the push and run
+51786018414 for pull request #1. In both, only the pip-audit step failed, on the one Pillow
+finding above; no other step failed and no check reported a warning. GitHub secret scanning and
+push protection are on, and secret scanning reported no alerts.
+
+Dependabot alerts and Dependabot security updates were off at first and were turned on in the
+repository settings on 2026-12-25. Their first scan raised one alert, the same Pillow advisory
+with no patched version, from `uv.lock`. Security updates don't wait for the cooldown, so a pull
+request should appear once a fixed Pillow is released. GitHub runs scheduled workflows (the
+Monday scan) and reads `dependabot.yml` only from the default branch, so the weekly scan and the
+weekly version updates start once `phase-7d-ci` is merged into `main`.
 
 **Nothing is suppressed.** There is no `--ignore-vuln`, `.trivyignore` or audit exception in the
 repository, so the Security workflow will fail on Pillow until a fixed version is published.
@@ -322,8 +333,13 @@ one that hides it.
 **The Pillow advisory** (GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940). The evidence gathered in Phase 8B
 ([deploy-plan-8b.md, section 10](deploy-plan-8b.md#10-pillow-advisory-evidence-not-dismissal)):
 
-- Affected version installed: 13.0.0, pulled in by fastembed 0.9.1. The Pillow project says 13.1.0
-  fixes it; 13.1.0 isn't on PyPI (checked again 2026-12-23).
+- Affected version installed: 13.0.0, pulled in by fastembed 0.9.1. The Pillow project's own
+  advisory says 13.1.0 fixes it, but 13.1.0 isn't released. Checked again on 2026-12-25: the
+  newest release on PyPI and on GitHub is 13.0.0; GitHub's advisory database lists no patched
+  version, and OSV lists 13.0.0 as the last affected version; `uv lock --upgrade-package pillow`
+  finds nothing newer.
+- Severity: medium (GitHub). CVSS 4.0 `AV:L/AC:H/AT:P/PR:N/UI:P/VA:H`: a crash (availability),
+  no data read or changed.
 - PIL is loaded in every API, worker and résumé-reader process (pypdf imports it).
 - `PIL.ImageMath` was not loaded on any path tested (API and ingest imports, both models,
   embedding, reranking, a PDF without text, a PDF containing an image), and no installed package
@@ -332,8 +348,25 @@ one that hides it.
   time-limited child process, so a crash there would fail one upload, not the API.
 - The public demonstration accepts no uploads at all (below).
 
-Mitigation until a fix exists: the points above, the failing pip-audit check that keeps it
-visible, and Dependabot, which opens a security update when a fixed version appears.
+**Exposure and residual risk (2026-12-25).** The repository is public; the application is not
+deployed, and the public demonstration, if hosted, accepts no uploads. Triggering the flaw needs
+code that runs an `ImageMath` divide or modulo on an image an attacker supplies. JobMatch never
+calls `ImageMath` and never decodes an image: résumés are read for text only (pypdf
+`extract_text`, python-docx). Importing all 114 modules of the application loads `PIL.Image`
+(fastembed and pypdf import it) but not `PIL.ImageMath`. Residual risk: low. It would grow if
+image handling were added, or if a dependency started using `ImageMath`.
+
+Options considered:
+
+- Wait for the fixed release, then `uv lock --upgrade-package pillow` and the full test suite
+  (chosen). fastembed accepts any Pillow below 14, so 13.1.0 fits.
+- Remove Pillow: not possible. fastembed requires it and imports it when it loads.
+- Install Pillow from an unreleased upstream commit: rejected, not an official release.
+- Ignore the advisory in pip-audit: rejected. Nothing is suppressed.
+
+Mitigation until a fix exists: the points above and the failing pip-audit check that keeps it
+visible. Dependabot security updates are on, so a pull request should appear when a fix is
+released; once the workflows are on `main`, the Monday scan also re-checks it every week.
 **Status: open, not resolved.**
 
 ## The portfolio demonstration (Phase 8B)

@@ -23,7 +23,7 @@ pretrained models only; nothing has been trained. It runs locally, also as produ
 | 7A | Evaluation infrastructure: one command, dataset registry, corpus snapshots, common metrics, blind annotation | Done. No human labels yet; the recommendation suite needs 3 new judgements before it can score again |
 | 7B | Search and recommendation benchmarks | Done. AI labels, not human-reviewed |
 | 7C | Extraction and agent evaluation | Done. Held-out extraction meets all 7 registered thresholds; agent 75 of 84 live runs passed, 0 unrequested changes. AI labels, not human-reviewed ([report](docs/experiments/phase-7c-report.md)) |
-| 7D | Regression checks, CI | Built and checked locally; not yet run on GitHub |
+| 7D | Regression checks, CI | Done. First GitHub Actions runs (2026-12-25): CI passed; Security fails only on the open Pillow advisory |
 | 8A | Production images, scheduled worker, monitoring, privacy, backups | Built and checked locally on one machine; not deployed |
 | 8B | Cloud deployment | Not deployed. Prepared locally: read-only demonstration mode on synthetic data, vulnerability scanning, deployment checklist ([plan](docs/deploy-plan-8b.md)) |
 | 9A | Learning-to-rank | Blocked: no human labels and no real interactions to learn from |
@@ -303,8 +303,10 @@ network request refused, 20 web unit tests, 30 browser tests, 5 demonstration br
 GitHub Actions runs all of this on every push and pull request
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)), with its own Postgres and no secrets;
 [security.yml](.github/workflows/security.yml) runs pip-audit, npm audit and Trivy, also weekly
-([docs/security.md](docs/security.md#dependency-and-container-scanning-phase-8b)). Neither has run on
-GitHub yet.
+([docs/security.md](docs/security.md#dependency-and-container-scanning-phase-8b)). First hosted runs,
+2026-12-25 (commit 63709bb, push and pull request): every CI job passed, with the same counts as
+the local run; Security failed only in pip-audit, on the Pillow advisory, which has no fixed
+release yet.
 The quality gate fails the run if a metric falls below its threshold
 ([docs/evals.md](docs/evals.md#7d-regression-checks-and-ci)). Why each design was chosen, with
 the measured evidence and its limits: [docs/design-comparisons.md](docs/design-comparisons.md).

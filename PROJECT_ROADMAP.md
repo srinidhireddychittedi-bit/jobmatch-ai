@@ -20,7 +20,7 @@ Each phase starts only after it is approved.
 | 7A | One evaluation command, human labelling, versioned datasets | Done: runner, registry, snapshots, metrics, comparisons, blind annotation. No human labels yet |
 | 7B | Larger search and recommendation benchmarks | Done: 80 queries, 25 candidates, AI labels |
 | 7C | Larger extraction and agent evaluations | Closed. Held-out extraction meets 7 of 7 thresholds; agent 75 of 84 live runs, 0 unrequested changes. AI labels only, so the human-label criteria are not met |
-| 7D | Regression tests, CI, design comparisons | Built and checked locally (2026-12-23): CI workflow, quality gate, targeted fault tests, [design comparisons](docs/design-comparisons.md). Not yet run on GitHub |
+| 7D | Regression tests, CI, design comparisons | Built and checked locally (2026-12-23): CI workflow, quality gate, targeted fault tests, [design comparisons](docs/design-comparisons.md). First run on GitHub (2026-12-25): passed |
 | 8A | Production infrastructure, scheduled worker, monitoring, privacy | Built and checked locally (2026-12-23): images, production Compose, worker with lock/checkpoints/dead letters, metrics, export and deletion, retention, restore rehearsal. Not deployed; worker kill test simulated only |
 | 8B | Cloud deployment, dashboard, real-user feedback | Not deployed: no paid hosting or cloud deployment, by decision (2026-12-25). Prepared and checked locally: demonstration mode, vulnerability scanning, deployment checklist, the post-7C fixes |
 | 9A | Supervised learning-to-rank | Blocked by missing labels |
@@ -42,7 +42,7 @@ Compared on 2026-12-20 with the original's README, `docs/`, saved evaluation res
 | API | 21 endpoints, sign-in | Sign-up, sign-in, sign-out, `/auth/me`; public `/search`, `/jobs/{id}`, `/health`, `/ready`; signed-in `/me/resume`, `/me/profile`, `/me/recommendations` (and `/{job_id}/summary`), `/me/interactions` (and history), `/me/saved`, `/me/skill-gaps`, `/me/preferences`, `/me/agent/sessions` (messages and a stream), `/me/memories`; 6B: `/me/feedback` (and options), admin-only `/admin/stats` |
 | Web interface | Next.js app | Done in 6A: ten pages, streamed assistant. 6B: feedback, admin page, CSP; 23 browser tests ([docs/web.md](docs/web.md)) |
 | Evaluation | Four separate commands, all labels made by an AI assistant | Search, extraction and recommendation suites, dataset versions, human review page for extraction |
-| CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | CI workflow and production containers built and checked locally (7D, 8A), not yet run on GitHub; not deployed (8B) |
+| CI, deployment, dashboard | CI and Docker image. The README lists deployment as to do | CI workflow and production containers built and checked locally (7D, 8A) and passed on GitHub (2026-12-25); not deployed (8B) |
 
 **Gaps that the original itself lists, and where they are handled:**
 
@@ -341,7 +341,8 @@ the metrics. Don't change the weights between the two runs.
   least one test. A fusion experiment showing that a small benchmark can flip on a tie.
   [Design comparisons](docs/design-comparisons.md) from the measured results. All steps pass
   locally with no API key.
-- **Open:** the first run on GitHub (only a hosted run counts as "CI passes").
+- **Hosted run (2026-12-25):** the CI workflow passed on GitHub for the push and the pull
+  request of `63709bb`. No secrets are configured, so no real model could be called.
 - **Accepted when:** CI passes with no API key and makes no real model call.
 
 ### 8A. Production infrastructure
@@ -363,7 +364,7 @@ the metrics. Don't change the weights between the two runs.
   Backup and restore scripts with a verified rehearsal on synthetic data
   ([backup-restore.md](docs/backup-restore.md)). Security self-review with open risks
   ([security.md](docs/security.md#phase-8a-security-review)). CI gains a `containers` job
-  (images, Compose, smoke test, restore rehearsal); not yet run on GitHub.
+  (images, Compose, smoke test, restore rehearsal); passed on GitHub on 2026-12-25.
 - **Acceptance status:** starts from the images ✅ (smoke test 15/15); restore tried ✅; account
   deletion removes all rows ✅ (tested); killing the worker halfway ◐: simulated in tests (a crash
   after storing, a dropped lock connection), not by killing a container during a real sync.
@@ -396,8 +397,11 @@ the metrics. Don't change the weights between the two runs.
   only the filters a person sets or clears, with a *Reset filters* button. Six browser tests,
   five web unit tests and four backend tests cover it. The API, benchmarks and walkthrough were
   not affected, and no Python source changed.
-- **Open:** the Pillow advisory (no fixed release on PyPI on 2026-12-25); the first hosted CI
-  run; hosting, domain, off-site backups and monitoring accounts.
+- **First hosted runs (2026-12-25):** CI passed; the Security workflow fails only on the Pillow
+  advisory ([security.md](docs/security.md#dependency-and-container-scanning-phase-8b)).
+- **Open:** the Pillow advisory (no fixed release on PyPI or GitHub on 2026-12-25; Dependabot
+  alerts and security updates turned on the same day); hosting, domain, off-site backups and
+  monitoring accounts.
 
 ### 9A. Supervised learning-to-rank
 
@@ -457,6 +461,8 @@ Changes are compared with this and need a decision before they are adopted.
 | 2026-12-21 | The web app forwards `/api/*` to FastAPI with a Next.js rewrite | One site for the browser: first-party cookie, no CORS, backend address and keys stay on the server |
 | 2026-12-21 | No CSS framework or data-fetching library in the web app | Ten pages don't need them; fewer things to learn and update |
 | 2026-12-25 | Publish as a new repository `jobmatch-ai`, private at first; no history rewriting | The original repository stays unchanged; the first hosted CI runs are seen before anything is public |
+| 2026-12-25 | Repository published as public: github.com/srinidhireddychittedi-bit/jobmatch-ai | The author's decision; replaces "private at first" |
+| 2026-12-25 | Package metadata and new commits use the GitHub noreply email address | Keeps a personal address out of new public content; existing commits are unchanged (no history rewriting) |
 | 2026-12-25 | No paid hosting or cloud deployment | The portfolio runs locally from the documented steps; 8B stays prepared, not deployed |
 
 **Open:** whether to extract more than these 200. New postings appear faster than the free plan can process them.
