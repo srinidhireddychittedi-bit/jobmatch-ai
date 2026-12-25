@@ -446,7 +446,11 @@ def confirm_dismiss(ctx: ToolContext, args: JobIdArgs) -> Confirmed | None:
 def update_preferences(ctx: ToolContext, args: PreferenceArgs) -> dict[str, Any]:
     profile = _profile(ctx) or CandidateProfile()
     words = ctx.request.message
-    currency = args.salary_currency or (profile.salary_currency if args.salary_floor else None)
+    currency = args.salary_currency
+    if args.salary_floor is not None and currency is None:
+        # The model left the currency out: take it from the user's own words or the profile,
+        # never guess (Phase 7C, F15).
+        currency = grounding.stated_currency(words, profile.salary_currency)
     decision = guard.preference_change(
         words,
         remote=args.remote_preference,
@@ -468,7 +472,12 @@ def update_preferences(ctx: ToolContext, args: PreferenceArgs) -> dict[str, Any]
         changes["locations"] = list(dict.fromkeys([*keep, *args.locations]))
     if args.salary_floor is not None:
         if currency is None:
-            raise ToolError("Which currency is the salary in? Ask the user.")
+            named = sorted(grounding.currencies_named(words))
+            raise ToolError(
+                f"The user named more than one currency ({', '.join(named)}). Ask which one."
+                if named else "The user's words don't say which currency, and the profile has "
+                "none that fits. Ask the user which currency."
+            )  # fmt: skip
         changes |= {"salary_floor": args.salary_floor, "salary_currency": currency}
     if args.add_excluded_keywords or args.remove_excluded_keywords:
         removed = {w.casefold() for w in args.remove_excluded_keywords}

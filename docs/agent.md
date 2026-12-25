@@ -88,6 +88,10 @@ characters). It doesn't trust the model's reading of the message.
 - **Preferences:** each value must be in the user's words: "remote" for remote, the place name,
   the salary figure, the excluded word after "never"/"no"/"exclude". The change must also sound
   lasting ("from now on", "I prefer", "only"). The model can't add a salary the user never said.
+  If the model leaves the salary's currency out, the tool takes the one currency the user's
+  message names ("EUR", "€", "£"), else the stored one unless the message contradicts it ("$"
+  with a stored EUR); otherwise, or if two currencies are named, the assistant asks. It never
+  guesses (Phase 7C's F15: "60000 EUR" was refused because the model sent no currency).
 - **Memory:** the stored text must be an exact quote from the user's message, asked to be
   remembered ("remember", "keep in mind", "note that"). It's refused if it contains an email,
   phone number, bank number, password, or health, religion, ethnicity, sexuality, politics,

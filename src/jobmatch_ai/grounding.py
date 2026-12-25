@@ -155,9 +155,34 @@ def states_amount(text: str, amount: float) -> bool:
 def states_currency(text: str, code: str) -> bool:
     if re.search(rf"\b{re.escape(code)}\b", text, re.IGNORECASE):
         return True
-    sign = r"\$|\bdollars?\b" if code in _DOLLARS else _CURRENCY_SIGNS.get(code)
+    sign = _DOLLAR_SIGN if code in _DOLLARS else _CURRENCY_SIGNS.get(code)
     return bool(sign and re.search(sign, text, re.IGNORECASE))
 
 
 def names_a_currency(text: str) -> bool:
     return any(states_currency(text, code) for code in (*_CURRENCY_SIGNS, "CHF", "USD"))
+
+
+_DOLLAR_SIGN = r"\$|\bdollars?\b"
+
+
+def currencies_named(text: str) -> set[str]:
+    """The currency codes the text names without ambiguity: a code ("EUR", "cad") or a sign
+    that belongs to one currency ("€", "£"). "$" and "dollars" name no single currency."""
+    found = {code for code in (*_DOLLARS, *_CURRENCY_SIGNS)
+             if re.search(rf"\b{code}\b", text, re.IGNORECASE)}  # fmt: skip
+    found |= {code for code, sign in _CURRENCY_SIGNS.items()
+              if re.search(sign, text, re.IGNORECASE)}  # fmt: skip
+    return found
+
+
+def stated_currency(text: str, stored: str | None) -> str | None:
+    """The currency of a salary the user states in `text`: the one currency the text names;
+    else the stored currency, unless the text contradicts it ("$" with a stored EUR); else
+    None, which means the user has to be asked. Two named currencies also mean asking."""
+    named = currencies_named(text)
+    if named:
+        return next(iter(named)) if len(named) == 1 else None
+    if re.search(_DOLLAR_SIGN, text, re.IGNORECASE):
+        return stored if stored in _DOLLARS else None
+    return stored
