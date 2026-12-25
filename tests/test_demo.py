@@ -200,6 +200,28 @@ def test_a_disabled_source_is_not_synced_even_by_name(monkeypatch: pytest.Monkey
         get_settings.cache_clear()
 
 
+@pytest.mark.parametrize("argv", [["sync", "--no-llm"], ["sync", "--source", "demo"], ["extract"]])
+def test_demo_mode_refuses_to_sync_or_extract(
+    demo_env: None, argv: list[str], monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:  # fmt: skip
+    # Nothing may be reached: no database, no source, no model.
+    for name in ("get_engine", "sync_lock", "make_llm", "make_embedder", "sync_all"):
+        monkeypatch.setattr(cli, name, lambda *a, **k: pytest.fail("demo mode reached ingestion"))
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(argv)
+    assert exit_info.value.code == 2
+    assert "JOBMATCH_DEMO_MODE is on" in capsys.readouterr().err
+
+
+def test_the_demo_worker_logs_and_keeps_waiting_instead_of_syncing(
+    demo_env: None, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(cli, "sync_lock", lambda *a: pytest.fail("demo mode reached the sync"))
+    assert cli.run_sync(None, False, True, 50) == 2  # what schedule_loop calls each cycle
+    assert "syncing and extraction are disabled" in caplog.text
+
+
 def test_hidden_sources_also_leave_recommendations_and_search_outside_demo_mode(
     db: Session, seeded: dict[str, int], monkeypatch: pytest.MonkeyPatch
 ) -> None:

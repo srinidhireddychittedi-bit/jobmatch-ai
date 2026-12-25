@@ -52,6 +52,7 @@ from jobmatch_ai.ingest.enrich import (
 )
 from jobmatch_ai.ingest.extraction import ExtractionOutcome, cached_extraction, extract
 from jobmatch_ai.ingest.http import SourceFetchError
+from jobmatch_ai.ingest.reserved import reserved_keys
 from jobmatch_ai.ingest.skills import SkillMatcher, sync_vocabulary
 from jobmatch_ai.ingest.text import (
     normalize_company_name,
@@ -104,7 +105,7 @@ class SyncOptions:
     max_extractions_per_source: int = 200  # cost cap per run
     max_age_days: int = 60
     token_budget: int | None = None  # stop extraction once a run has used this many tokens
-    # "source:external_id" of postings never to extract (the reserved final test set).
+    # More "source:external_id" never to extract, besides the reserved list (always applied).
     do_not_extract: frozenset[str] = frozenset()
     # Skip "missing -> expired" if a complete fetch returned fewer than this
     # share of the jobs we currently hold as active for that source.
@@ -550,6 +551,9 @@ def extract_pending(
 ) -> None:
     if llm is None:
         return
+    # Every extraction passes here, so the reserved evaluation postings are excluded here too;
+    # if their list can't be read, this raises instead of extracting them (ingest/reserved.py).
+    excluded = options.do_not_extract | reserved_keys()
     letters = deadletters.load(session, source.id, "extract")
     dead = [(key, content_hash) for key, (content_hash, is_dead) in letters.items() if is_dead]
     pending = session.scalars(
@@ -557,7 +561,7 @@ def extract_pending(
         .where(
             Job.source_id == source.id,
             Job.status == "active",
-            (literal(f"{source.name}:") + Job.external_id).not_in(options.do_not_extract),
+            (literal(f"{source.name}:") + Job.external_id).not_in(excluded),
             or_(Job.extraction_hash.is_(None), Job.extraction_hash != Job.content_hash),
             # Dead for this content; changed content is tried again.
             tuple_(Job.external_id, Job.content_hash).not_in(dead),

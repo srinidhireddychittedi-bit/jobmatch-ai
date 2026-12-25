@@ -39,10 +39,10 @@ from sqlalchemy.orm import Session
 from jobmatch_ai.config import get_settings
 from jobmatch_ai.db.models import IngestDeadLetter, Source
 from jobmatch_ai.db.session import get_engine
-from jobmatch_ai.evals.backfill import held_out
 from jobmatch_ai.ingest import deadletters
 from jobmatch_ai.ingest.connectors import all_connectors, enabled_connectors
 from jobmatch_ai.ingest.http import make_http_client
+from jobmatch_ai.ingest.reserved import ReservedListError, reserved_keys
 from jobmatch_ai.ingest.skills import sync_vocabulary
 from jobmatch_ai.ingest.sync import (
     SyncDeps,
@@ -61,6 +61,9 @@ logger = logging.getLogger("jobmatch.ingest")
 # The worker writes here when it expects to be checked again; its health check compares.
 HEARTBEAT = Path("/tmp/jobmatch-worker-heartbeat")
 LONGEST_RUN_SECONDS = 3 * 3600
+# A sync also expires jobs older than JOBMATCH_JOB_MAX_AGE_DAYS, which would empty the demo.
+DEMO_REFUSAL = ("JOBMATCH_DEMO_MODE is on: syncing and extraction are disabled, so the "
+                "synthetic demo jobs stay as they are (docs/demo-mode.md)")  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -101,6 +104,13 @@ def main(argv: list[str] | None = None) -> int:
     settings = get_settings()
     configure_logging(settings.log_level)
 
+    if settings.demo_mode and args.command == "extract":
+        parser.error(DEMO_REFUSAL)
+    if args.command == "extract" or (args.command == "sync" and not args.no_llm):
+        try:
+            reserved_keys()  # fail closed before anything is fetched or sent
+        except ReservedListError as exc:
+            parser.error(f"{exc}; extraction refused")
     if args.command == "schedule":
         return schedule_loop(args)
     if args.command == "sync":
@@ -137,7 +147,6 @@ def main(argv: list[str] | None = None) -> int:
                     args.max_per_source,
                     sources=sources,
                     token_budget=args.token_budget,
-                    do_not_extract=held_out(),
                 )
             finally:
                 flush_all()
@@ -165,6 +174,13 @@ def run_sync(
     should_stop: "threading.Event | None" = None,
 ) -> int:
     settings = get_settings()
+    if settings.demo_mode:
+        # The worker calls this every cycle: it logs and goes on waiting, rather than exiting
+        # into a restart loop (its container restarts unless stopped).
+        if parser:
+            parser.error(DEMO_REFUSAL)
+        logger.error(DEMO_REFUSAL)
+        return 2
     connectors = enabled_connectors(settings.job_sources)
     if sources:
         unknown = set(sources) - {c.name for c in all_connectors()}
@@ -194,7 +210,6 @@ def run_sync(
                 force=force,
                 max_extractions_per_source=max_extractions,
                 max_age_days=settings.job_max_age_days,
-                do_not_extract=held_out(),
             )
             if should_stop is not None:
                 options.should_stop = should_stop.is_set

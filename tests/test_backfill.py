@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from jobmatch_ai.db.models import AgentMessage, AgentSession, ExtractionCache, Job
 from jobmatch_ai.evals import backfill
 from jobmatch_ai.evals.backfill import allowance, balanced, recent_use, run_batch
+from jobmatch_ai.ingest import sync
 from jobmatch_ai.ingest.sync import backfill_extractions, sync_source
 from jobmatch_ai.llm.base import LLMUnavailableError
 from tests.factories import make_raw, make_user
@@ -49,6 +50,9 @@ def plan(db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[s
     monkeypatch.setattr("time.sleep", lambda seconds: None)
     backfill.PLAN_PATH.write_text(json.dumps({"postings": keys}))
     backfill.HOLDOUT_PATH.write_text(json.dumps({"postings": ["fake:secret"]}))
+    reserved = frozenset({"fake:secret"})  # stands in for the package's reserved list
+    monkeypatch.setattr(backfill, "reserved_keys", lambda: reserved)
+    monkeypatch.setattr(sync, "reserved_keys", lambda: reserved)
     return keys
 
 
@@ -126,7 +130,7 @@ def test_the_general_extract_command_leaves_reserved_postings_out(
     db: Session, plan: list[str]
 ) -> None:
     llm = FakeLLM(default=extraction_json())
-    backfill_extractions(db, llm, 50, do_not_extract=backfill.held_out())
+    backfill_extractions(db, llm, 50)  # the reserved list applies without being passed
     assert extracted(db) == {"a", "b", "c"}
 
 

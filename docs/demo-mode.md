@@ -23,10 +23,13 @@ docker compose -f docker-compose.prod.yml run --rm --no-deps api python -m jobma
 python3 scripts/demo_smoke_test.py http://127.0.0.1:8480
 ```
 
-Don't start the worker for the demonstration: with only `demo` enabled it fetches nothing,
-but every sync also expires jobs older than `JOBMATCH_JOB_MAX_AGE_DAYS` (60), and the demo jobs are
-dated relative to the day they were seeded. To refresh the dates, recreate the database volume
-and seed again: the demonstration database holds nothing else.
+Every sync also expires jobs older than `JOBMATCH_JOB_MAX_AGE_DAYS` (60), and the demo jobs are
+dated relative to the day they were seeded, so **demo mode refuses to ingest**: `ingest sync`
+and `ingest extract` stop with exit code 2, and a worker started by mistake logs the refusal at
+every cycle and keeps waiting instead of syncing (exiting would only make its container restart
+in a loop). Loading the demo dataset (`python -m jobmatch_ai.demo seed`) is unaffected. To
+refresh the dates, recreate the database volume and seed again: the demonstration database
+holds nothing else.
 
 ## What the API enforces (not only the web app)
 

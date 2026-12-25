@@ -407,6 +407,13 @@ reserved postings extracted: 0 of 60.
 60 postings are [set aside](../evals/data/extraction_holdout.json) for the final extraction test in phase 7. They were
 drawn at random before the backfill plan and the vocabulary proposals were made. Their companies appear in neither the
 pilot nor the plan. `backfill`, `ingest sync` and `ingest extract` all refuse to extract them.
+Their keys (no labels) are also shipped inside the package
+([reserved_postings.json](../src/jobmatch_ai/ingest/reserved_postings.json)) and excluded where
+every extraction passes (`extract_pending`). The check fails closed: if that list can't be read,
+`ingest extract` and `ingest sync` without `--no-llm` stop with exit code 2 before fetching
+anything ([reserved.py](../src/jobmatch_ai/ingest/reserved.py), since 2026-12-25; before, a
+missing file meant "nothing reserved"). The set was used once, by the Phase 7C test, and stays
+excluded; a new confirmatory test needs a new set.
 
 They are unseen by extraction, but not by the whole project: checks over the full index, such as counting
 title words, included them, and 25 of their titles were graded for search. Unlike the pilot, this is a
