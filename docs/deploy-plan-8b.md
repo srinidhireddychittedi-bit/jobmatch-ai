@@ -48,6 +48,14 @@ swapped places. Vectors already stored were not recomputed; a database mixing ol
 vectors wasn't tested separately. Report:
 [embedding_batch_20261223_183128_c76b38f-dirty.md](../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md).
 
+**Retrieval checked (2026-12-25):** on a copy of the development database (1,213 postings), all
+vectors were re-embedded with batch 64 and with batch 16 and the Phase 7B search benchmark (80
+queries, every method except reranking) was run on both, on a mix of the two, and on the stored
+vectors. 1,189 of 1,213 vectors came out bit-identical; one top-10 list of 560 changed (one
+hybrid query); mean NDCG@10 differed by −0.0001. Mixing old and new vectors made no further
+difference. Report:
+[embedding_batch_retrieval_20261224_212045_404142f-dirty.md](../evals/results/embedding_batch_retrieval_20261224_212045_404142f-dirty.md).
+
 Search latency through the proxy on 24 synthetic jobs: median 12 ms without reranking, 143 ms
 with reranking (first reranked query 0.31 s). These numbers are for a tiny corpus and are **not**
 comparable with the Phase 7B latencies on 1,212 real postings
@@ -253,8 +261,8 @@ can't change evaluation results. Groq doesn't train on API inputs (Services Agre
 
 **Proposed fix** (not implemented: `evals/backfill.py` is part of the 7C harness, so changing it
 waits until the 7C confirmatory runs are finished and you approve). *Update 2026-12-25: 7C is
-complete; the fix is planned in [fix-plan-7c.md §5](fix-plan-7c.md#5-fail-closed-reserved-posting-protection),
-awaiting approval.*
+complete; the fix is implemented (2026-12-25, uncommitted at the time of writing):
+[fix-plan-7c.md §5](fix-plan-7c.md#5-fail-closed-reserved-posting-protection).*
 
 1. Ship the 60 keys (keys only, no labels) inside the package and load them by package path, not
    the current directory.

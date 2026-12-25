@@ -103,8 +103,6 @@ Blocked:
 
 | Item | Blocked on |
 |---|---|
-| 7C extraction and agent confirmatory results | runs finishing; then the report |
-| Holdout guard fix (fail closed) | 7C finishing, then your approval |
 | Human review of any labels | your time; the annotation tool exists |
 | First hosted CI run | pushing the branch (your decision); `security.yml` will report the open Pillow advisory until a fix is released |
 | Public demonstration URL and screenshots of it | hosting decision and deployment |

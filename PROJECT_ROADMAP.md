@@ -384,8 +384,13 @@ the metrics. Don't change the weights between the two runs.
   Dependabot ([security.md](docs/security.md#dependency-and-container-scanning-phase-8b)); a
   single-server checklist ([deploy-checklist.md](docs/deploy-checklist.md)); portfolio drafts
   ([docs/portfolio/](docs/portfolio/)).
-- **Open:** the Pillow advisory (no fixed release yet); the holdout guard fix and the other fixes
-  found by 7C, planned in [fix-plan-7c.md](docs/fix-plan-7c.md) and awaiting approval; the
+- **Fixes after 7C (2026-12-25, on the branch, awaiting review):** all eight items of
+  [fix-plan-7c.md](docs/fix-plan-7c.md): salary currency from the user's words, evaluator
+  formatting, the unknown-job-number metric (version 2), a versioned field-level extraction
+  scorer, a fail-closed reserved-posting list, no ingestion in demo mode, a retrieval check of
+  embedding batch 16, and golden tests and closed raw checkpoints that keep the 7C results
+  reproducible. No 7C number changed and no live run was repeated.
+- **Open:** the Pillow advisory (no fixed release yet); the
   first hosted CI run; hosting, domain, off-site backups and monitoring accounts.
 
 ### 9A. Supervised learning-to-rank

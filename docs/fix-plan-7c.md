@@ -1,8 +1,56 @@
 # Plan: fixes found by the Phase 7C evaluation
 
-Status (2026-12-25): plan only, nothing implemented. Each item is a separate commit, after
-approval. Sources: [Phase 7C report §7, §8 and §11](experiments/phase-7c-report.md#7-failure-analysis)
+Approved 2026-12-25 and implemented the same day on branch `phase-7d-ci` (uncommitted, awaiting
+review). Sources: [Phase 7C report §7, §8 and §11](experiments/phase-7c-report.md#7-failure-analysis)
 and [deploy plan §11](deploy-plan-8b.md#11-keeping-reserved-evaluation-postings-out-of-extraction).
+The plan as approved follows the outcome table; where the implementation differs, the table says
+how and why.
+
+## Outcome (2026-12-25)
+
+| # | Item | Done | Differs from the plan |
+|---|---|---|---|
+| 1 | Salary currency | `grounding.stated_currency`, used by `tools.update_preferences`; 9 agent-loop tests and 11 unit cases | also: "$" or "dollars" with a non-dollar stored currency asks instead of reusing it |
+| 2 | Expected-reply formatting | `fill` absorbs a "#" before `{job:…}`; regression fixtures R10/R11 check the reply start (version `2f29b8cfc635`) | no "fails on `#{job:`" check: both spellings now mean the same, and the frozen 7C file must keep its two. A golden test checks the fixed template against the saved F23/F24 replies |
+| 3 | Unknown job numbers v2 | `agent_bench.unknown_job_numbers_v2`; `agent_bench report` prints v1 and v2 (7C: 3 and 0) | `score()` unchanged and no new saved field: v2 is computed from saved runs, so the official 7C block stays byte-identical. A blocked call's job id stays unknown |
+| 4 | Versioned extraction scorer | `posting-skip-v1` / `field-skip-v2`, `scorer_of(protocol)`, `freeze` writes v2; `phase7c_final` uses v2 instead of `FieldSkips` | – (v2 reproduces the saved post-hoc view exactly, checked by `verify`) |
+| 5 | Fail-closed reserved postings | `ingest/reserved.py` + `reserved_postings.json`; excluded in `extract_pending`; `extract` and `sync` (with LLM) stop with exit 2 if the list can't be read; `backfill.held_out` delegates | no "evaluation over" override flag; the `status` field is informational |
+| 6 | No ingestion in demo mode | `ingest sync` and `ingest extract` stop with exit 2 | the worker doesn't exit (its container would restart in a loop): it logs the refusal each cycle and keeps waiting |
+| 7 | Batch-size retrieval check | [experiments/embedding_batch_retrieval.py](../experiments/embedding_batch_retrieval.py), [result](../evals/results/embedding_batch_retrieval_20261224_212045_404142f-dirty.md): 1 of 560 top-10 lists changed, NDCG@10 −0.0001; mixing made no difference | the regression gate uses recorded embeddings, so mixing vectors there would test nothing; four vector versions on a database copy instead |
+| 8 | Reproducibility | `tests/test_phase7c_golden.py` (no database), `phase7c_final verify` (read-only), integrity reported instead of raised; the two raw 7C checkpoints are closed (`results.CLOSED_CHECKPOINTS`), and new agent runs take `--checkpoint` | rescoring the extraction needs the 60 postings, which only the development database holds, so that part is the `verify` command, not a CI test. The closed checkpoints were not in the plan: found while checking it (row 8 below) |
+
+### Reproduced before the fix
+
+Each defect was reproduced on a scratch copy of commit 404142f (before the fixes), with the new
+tests or a script, without a model. The same steps pass on the fixed code.
+
+| # | On 404142f | Root cause |
+|---|---|---|
+| 1 | "at least 60000 EUR" with no stored currency: tool error, as in F15. "60000 GBP" with USD stored: saved as 60,000 USD; "$60000" with EUR stored: saved as EUR; "60000 EUR, or 65000 USD": saved as EUR. 6 of the 9 new agent-loop cases fail (one of them only on the wording of the question) | the tool read only the model's `salary_currency` and the stored currency, never the user's words |
+| 2 | `fill("Saved #{job:lumen_remote}")` gives `Saved ##1218` | `fill` replaced `{job:…}` with "#123" and kept the "#" in front of it |
+| 3 | the 3 final runs flagged are F22 #1–#3; every "unknown" number in them was typed by the user and passed to a tool call that ran | version 1 knew only numbers from tool results |
+| 4 | 27 of 60 labels skip at least one field (39 fields); version 1 drops every field of those 27, so 33 postings are scored | a skip anywhere in a label removed the whole posting |
+| 5 | `held_out()` run outside the repository returns 0 keys (60 at the root); the API image contains no `evals/` | a relative path, and a missing file meant "nothing reserved" |
+| 6 | in demo mode `sync --no-llm`, `extract` and the worker's cycle reach ingestion code; `sync --source demo` stops only because "demo" isn't a sync source | the ingest commands never looked at `JOBMATCH_DEMO_MODE` |
+| 7 | not a defect: batch 16 had been measured for memory only | – |
+| 8 | a scripted agent run and an extraction run with nothing left to do rewrote both raw 7C files (SHA-256 `e40e22b5…` → `26385b91…`, `4f54470c…` → `df730b25…`) | every run appends a session record and saves the file |
+
+The golden checks were tested by planting faults, one at a time, in a copy of the fixed code:
+the official score counting version 2 unknown numbers, the old template, the 7C protocol
+defaulting to `field-skip-v2`, one changed byte in the raw agent runs, and the official
+extraction view rescored with v2. Each one fails the golden tests or `verify`.
+
+**Found while verifying, outside the plan.** Two existing tests were not deterministic.
+`test_ingest_cli.py::test_sync_command_exit_code_after_session_closes` fetched the three real
+job boards: since c522773, `run_sync` takes its sources from `enabled_connectors`, which the test
+didn't replace (the new reserved-list test had copied it). And
+`test_api_reliability.py::test_old_windows_are_deleted` failed about once in 50 runs, because
+`ratelimit.hit` deletes old windows itself 2 % of the time. Both tests now replace what they
+depend on. A full run with every outbound request refused by a local proxy passes, and no test
+tried to reach the network.
+
+The 7C results are unchanged: `verify` reports both saved analyses identical, and no live run
+was repeated.
 
 **Ground rule for every item:** the Phase 7C confirmatory results stay exactly as they are. No
 saved result, checkpoint, label file, scenario file or protocol file from 7C is edited. Fixes
