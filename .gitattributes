@@ -1,0 +1,3 @@
+# Generated CSVs (Python csv module, RFC 4180) end lines with CRLF; the CR is part of the
+# line ending, not trailing whitespace. Files are stored byte for byte: no eol conversion.
+*.csv whitespace=cr-at-eol
