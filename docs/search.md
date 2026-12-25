@@ -86,7 +86,9 @@ parser covers the common patterns and runs when there's no LLM, the LLM call
 fails, or its output is still invalid after the retry, so search never
 depends on the LLM. The response says which parser ran (`parsed_by`) and returns
 the applied filters, so a UI can show them as removable chips. Filters the
-user sets explicitly always override parsed ones, field by field. A parsed value that is
+user sets explicitly always override parsed ones, field by field; a field sent empty counts as
+set, so the web page sends only the filters a person set or cleared
+([filters.ts](../web/lib/filters.ts)). A parsed value that is
 out of range ("last 999 days") is ignored. The LLM gets 5 seconds in
 total, because a person is waiting. The provider's own timeout isn't enough: it covers
 each network read, so a slow reply followed by the validation retry took 8 seconds, and a reply

@@ -77,7 +77,7 @@ and no way for one user's page to be served to another.
 |---|---|---|
 | `/` | no | What the app does |
 | `/register`, `/login` | no | Forms; errors from the API shown as they are |
-| `/search` | no | Plain-words query, optional filters, the filters actually used. Save/dismiss when signed in |
+| `/search` | no | Plain-words query, optional filters, the filters actually used. Only filters set or cleared in the form are sent, so the ones read from the words apply otherwise; *Reset filters* undoes the form ([filters.ts](../web/lib/filters.ts)). Save/dismiss when signed in |
 | `/jobs/[id]` | no | One posting with its skills. `null` skills = "not read yet", shown as unknown |
 | `/recommendations` | yes | Ranked jobs, score explained as rule-based, reasons, concerns, matched/missing/unknown skills, save, dismiss, undo, "Is this job relevant to you?" |
 | `/profile` | yes | Upload (PDF/DOCX ≤ 5 MB), consent box saying exactly what is sent to the AI, draft with warnings and what was removed, edit, save, delete |
@@ -224,7 +224,7 @@ npm run e2e                         # browser tests (see below)
 
 `npm run e2e` starts [tests/e2e_server.py](../tests/e2e_server.py), which recreates a database
 called `jobmatch_e2e_test`, adds five made-up jobs and runs the real API with a fake embedder
-and a scripted assistant, then builds the web app into `.next-e2e` and runs 23 tests in the
+and a scripted assistant, then builds the web app into `.next-e2e` and runs 30 tests in the
 Chrome installed on the machine. It also creates a made-up admin account directly in that
 throwaway database, raises the per-address limits (every test arrives from 127.0.0.1) and runs
 uvicorn without proxy headers. It needs the Docker database running. No AI service is called.
