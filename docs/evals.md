@@ -367,6 +367,9 @@ uv run python -m jobmatch_ai.evals.charts_7c [--extraction RESULT.json]
 uv run python -m jobmatch_ai.evals.phase7c_final   # intervals, post-hoc views, failure analysis
 ```
 
+The two `run` commands are how 7C was run. Their checkpoints are closed now, so both commands
+refuse to start (see "Evaluator fixes after 7C" below).
+
 `extraction_final` is the only suite allowed to read a `final_evaluation` dataset, and it is
 left out of `--deterministic`, so a routine run never touches the held-out set. Results and
 status: [docs/experiments/phase-7c-report.md](experiments/phase-7c-report.md).
@@ -381,6 +384,37 @@ user's message. `phase7c_final` reports a separately labelled post-hoc view for 
 postings, still 7 of 7; 81 of 84 runs) and never changes the official numbers. Intervals
 resample postings or scenarios, not individual skills or repeated runs. Details and links:
 [the report](experiments/phase-7c-report.md#at-a-glance).
+
+#### Evaluator fixes after 7C (2026-12-25)
+
+The evaluator defects 7C exposed are fixed for future runs, each as a new version beside the old
+one, so the 7C results stay reproducible ([fix-plan-7c.md](fix-plan-7c.md)):
+
+- **Extraction scorer versions.** `posting-skip-v1` is what 7C ran; `field-skip-v2` leaves out
+  only the skipped field. A protocol names its scorer; the 7C protocol names none and is scored
+  with v1. `freeze` writes v2 into new protocols. v2 on the 7C answers gives exactly the
+  post-hoc view.
+- **Expected replies.** `{job:NAME}` and `#{job:NAME}` both become `#123`. The 7C scenario
+  file is unchanged; regression fixtures R10 and R11 now check the start of the reply.
+- **Unknown job numbers, version 2.** Numbers the user typed and job ids a tool ran with count
+  as known. Computed from saved runs (`agent_bench.unknown_job_numbers_v2`); `agent_bench
+  report` prints it next to the version 1 count, which `score` keeps reporting. 7C: 3 and 0.
+- **Golden checks.** `tests/test_phase7c_golden.py` (no database) and `phase7c_final verify`
+  (reads the development database, read-only) recompute the 7C results and compare them with
+  the saved files.
+- **Closed checkpoints.** `agent_bench_runs.json` and `extraction_final_answers.json` hold the
+  raw 7C runs. Before the fix, `run` (and `agent_bench scripted`) added a session record and
+  rewrote the file even with nothing left to run. Both files are now listed by their SHA-256 in
+  `results.CLOSED_CHECKPOINTS`, and nothing writes to them. A new agent run, for example to test
+  the currency fix with a live model, goes to its own file and is reported as a new experiment:
+  `agent_bench run --split final --repeats 3 --max-requests 80 --checkpoint
+  evals/results/agent_bench_runs_<label>.json`, and `report --checkpoint` with the same path.
+  The 60 extraction postings are spent, so a new extraction evaluation needs a new protocol,
+  holdout and checkpoint. The code the 7C runs used is commit 7ee8cd5.
+
+Chart CSVs are written by Python's `csv` module with CRLF line endings (RFC 4180). They are
+stored byte for byte; `.gitattributes` marks the CR as part of the line ending so that `git diff
+--check` doesn't report it as trailing whitespace.
 
 ### 7D: regression checks and CI
 
@@ -509,6 +543,7 @@ benchmark is: one tie moves the mean by about 0.05. The Phase 7B comparison on r
 | `regression_fixtures` | `cbe861d43ab8` | first draft; never used for thresholds |
 | | `22e078dcb549` | 3 lexical queries, two expectation fixes; thresholds set on this version |
 | | `47f8ea997448` | fusion world added; main sections unchanged |
+| | `2f29b8cfc635` | R10 and R11 also check the start of the reply ("Saved #123"), which exercises the corrected `{job:…}` formatting ([fix plan §2](fix-plan-7c.md#2-f23-and-f24-expected-reply-formatting-evaluator)) |
 | `regression_embeddings` | `2c213ed96304`, `2f9887edee9d` | 68 and 71 vectors |
 | | `3e939a602900` | 93 vectors; the 71 earlier ones unchanged |
 

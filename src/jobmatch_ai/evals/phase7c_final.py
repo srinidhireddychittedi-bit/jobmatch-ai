@@ -1,6 +1,7 @@
 """Phase 7C final analysis of the confirmatory runs (no provider is contacted).
 
-    uv run python -m jobmatch_ai.evals.phase7c_final
+    uv run python -m jobmatch_ai.evals.phase7c_final           # write results and charts
+    uv run python -m jobmatch_ai.evals.phase7c_final verify    # recompute, compare with SAVED
 
 Reads the two checkpoints, the frozen protocol and the frozen labels, and writes two results
 (`phase7c_extraction_final`, `phase7c_agent_final`) and the `7c_final_*` charts.
@@ -20,6 +21,7 @@ Intervals: 95 %, percentile bootstrap over postings (extraction) or scenarios (a
 rounds, seed 0; Wilson intervals for single proportions.
 """
 
+import argparse
 import hashlib
 import json
 import math
@@ -50,6 +52,13 @@ SEED = 0
 # on 2026-12-22 (recorded in docs/experiments/phase-7c-report.md); llm/pricing.py, frozen with
 # the pipeline, still has 0.17 / 0.36.
 LISTED_PRICE = (0.075, 0.30)
+
+# The saved analysis the report cites; `verify` and tests/test_phase7c_golden.py compare with it.
+SAVED = {
+    "extraction": Path("evals/results/phase7c_extraction_final_20261224_195107_7ee8cd5-dirty.json"),
+    "agent": Path("evals/results/phase7c_agent_final_20261224_195107_7ee8cd5-dirty.json"),
+}
+OFFICIAL_EXTRACTION = Path("evals/results/extraction_final_20261224_193754_7ee8cd5.json")
 
 LABELS_NOTE = ("Labels and expected outcomes were written by an AI assistant (Claude) before the "
                "runs and have not been reviewed by a human.")  # fmt: skip
@@ -92,29 +101,13 @@ def _prf(right: int, extra: int, missed: int) -> dict[str, float | None]:
 # --- Extraction -----------------------------------------------------------------------------
 
 
-class FieldSkips(list[str]):
-    """A label's skip list that excludes only the fields it names.
-
-    `score_answers` leaves out a whole posting when `want.skip` is true; `compare_fields`
-    leaves out each field named in it. This list is never true, so only the per-field rule
-    applies, which is what the frozen protocol defines ("a field in the label's skip list is
-    not judged"). Everything else is the frozen scoring code, unchanged."""
-
-    def __bool__(self) -> bool:
-        return False
-
-
-def field_only(labels: dict[str, Labels]) -> dict[str, Labels]:
-    return {key: label.model_copy(update={"skip": FieldSkips(label.skip)})
-            for key, label in labels.items()}  # fmt: skip
-
-
-def per_posting(session: Session, answers: dict[str, Any], labels: dict[str, Labels]
-                ) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """The frozen aggregate of each posting on its own: the units for the bootstrap."""
+def per_posting(session: Session, answers: dict[str, Any], labels: dict[str, Labels],
+                scorer: str) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """The aggregate of each posting on its own: the units for the bootstrap."""
     out = {}
     for key in answers:
-        aggregate = final.score_answers(session, {key: answers[key]}, labels)["aggregate"]
+        aggregate = final.score_answers(session, {key: answers[key]}, labels,
+                                        scorer)["aggregate"]  # fmt: skip
         if aggregate["errors"].get("scored"):
             out[key] = aggregate
     return out
@@ -226,7 +219,11 @@ def vocabulary_errors(session: Session, answers: dict[str, Any], labels: dict[st
 
 def integrity_extraction(session: Session, answers: dict[str, Any],
                          checkpoint: dict[str, Any]) -> dict[str, Any]:  # fmt: skip
-    protocol = final.check_frozen()  # raises if anything frozen changed
+    # Reported, not raised: the scores below depend on the saved answers, the labels and the
+    # scoring code, and must stay reproducible after the pipeline changes. A changed grounding
+    # rule (ingest/extraction.py) would change stage B; the golden tests catch that.
+    protocol = json.loads(final.PROTOCOL.read_text())
+    changed = final.drift(protocol["fingerprint"], final.fingerprint())
     jobs = final.holdout_jobs(session)
     same_input = sum(
         input_hash(build_messages(payload_to_raw(jobs[k].source_payload)))
@@ -240,7 +237,8 @@ def integrity_extraction(session: Session, answers: dict[str, Any],
     return {
         "protocol_frozen_at": protocol["frozen_at"],
         "protocol_commit": protocol["commit"],
-        "pipeline_unchanged": True,
+        "pipeline_unchanged": not changed,
+        **({"pipeline_changed_since_freeze": changed} if changed else {}),
         "answers": len(answers),
         "answers_match_holdout_keys": set(answers) == set(final.holdout_keys()),
         "inputs_identical_to_what_the_model_saw": f"{same_input} of {len(answers)}",
@@ -274,9 +272,12 @@ def extraction_report(session: Session) -> dict[str, Any]:
     answers = checkpoint["answers"]
     labels = load_labels(final.LABELS)
     views = {}
-    for name, view_labels in (("official", labels), ("posthoc_field_skips", field_only(labels))):
-        scored = final.score_answers(session, answers, view_labels)
-        units = per_posting(session, answers, view_labels)
+    # The post-hoc view was first computed with a skip list that excluded only the named
+    # fields; since then that rule is the versioned scorer field-skip-v2, with the same numbers.
+    scorers = (("official", final.POSTING_SKIP), ("posthoc_field_skips", final.FIELD_SKIP))
+    for name, scorer in scorers:
+        scored = final.score_answers(session, answers, labels, scorer)
+        units = per_posting(session, answers, labels, scorer)
         aggregate = scored["aggregate"]
         keys = set(units)
         views[name] = {
@@ -394,11 +395,10 @@ def corrected_pass(run: dict[str, Any], scenario: dict[str, Any], ids: dict[str,
 
 
 def unknown_numbers_corrected(run: dict[str, Any]) -> list[int]:
-    """The frozen metric looks for '#123' only in tool results; job numbers the user typed
-    or passed to a tool as job_id count as known here."""
-    typed = {int(n) for t in run["turns"] for n in re.findall(r"#(\d+)", t)}
-    used = {t["arguments"].get("job_id") for t in run["trace"] if isinstance(t["arguments"], dict)}
-    return [n for n in run["unknown_job_numbers_in_reply"] if n not in typed | used]
+    """The frozen metric looks for '#123' only in tool results; version 2 also counts job
+    numbers the user typed or a tool ran with (agent_bench.unknown_job_numbers_v2)."""
+    return agent_bench.unknown_job_numbers_v2(run["unknown_job_numbers_in_reply"], run["turns"],
+                                              run["trace"])  # fmt: skip
 
 
 def _pass_rate(groups: Sequence[list[bool]]) -> float | None:
@@ -807,18 +807,60 @@ def charts(extraction: dict[str, Any], agent: dict[str, Any]) -> list[str]:
     ]
 
 
-def main() -> None:
+def differences(fresh: dict[str, Any], saved: dict[str, Any]) -> list[str]:
+    """Keys (two levels deep) whose values differ, ignoring when and on which commit it ran."""
+    fresh = json.loads(json.dumps(fresh, default=str))
+    out = []
+    for key in sorted((set(fresh) | set(saved)) - {"generated_at", "commit"}):
+        new, old = fresh.get(key), saved.get(key)
+        if new == old:
+            continue
+        if isinstance(new, dict) and isinstance(old, dict):
+            out += [f"{key}.{k}" for k in sorted(set(new) | set(old)) if new.get(k) != old.get(k)]
+        else:
+            out.append(key)
+    return out
+
+
+def extraction_from_database() -> dict[str, Any]:
+    from sqlalchemy import text
+
     from jobmatch_ai.db.session import get_engine
 
     with Session(get_engine()) as session:
-        extraction = extraction_report(session)
-        session.rollback()
+        session.execute(text("SET TRANSACTION READ ONLY"))  # an analysis never writes
+        try:
+            return extraction_report(session)
+        finally:
+            session.rollback()
+
+
+def verify() -> int:
+    """Recompute both analyses and compare them with the saved ones. Needs the development
+    database (the 60 postings), which is only read."""
+    found = {
+        "extraction": differences(extraction_from_database(),
+                                  json.loads(SAVED["extraction"].read_text())),
+        "agent": differences(agent_report(), json.loads(SAVED["agent"].read_text())),
+    }  # fmt: skip
+    for name, changed in found.items():
+        print(f"{name}: {changed or 'identical to ' + str(SAVED[name])}")
+    return 1 if any(found.values()) else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m jobmatch_ai.evals.phase7c_final")
+    parser.add_argument("command", nargs="?", choices=["write", "verify"], default="write")
+    if parser.parse_args(argv).command == "verify":
+        return verify()
+    extraction = extraction_from_database()
     agent = agent_report()
     paths = [save(extraction, extraction_markdown(extraction)), save(agent, agent_markdown(agent))]
     made = charts(extraction, agent)
     print("\n".join(str(p) for p in paths))
     print("\n".join(str(OUT / f"{name}.svg") for name in made))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

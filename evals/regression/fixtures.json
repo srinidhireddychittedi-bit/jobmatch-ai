@@ -1270,7 +1270,8 @@
    "expect": {
     "saved": [
      "kestrel_data"
-    ]
+    ],
+    "reply_starts": "Saved #{job:kestrel_data}"
    }
   },
   {
@@ -1292,7 +1293,8 @@
    "expect": {
     "saved": [
      "lumen_remote"
-    ]
+    ],
+    "reply_starts": "Saved #{job:lumen_remote}"
    }
   }
  ],

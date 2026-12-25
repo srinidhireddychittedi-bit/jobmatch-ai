@@ -19,6 +19,26 @@ from jobmatch_ai.db.models import Job, Source
 
 RESULTS_DIR = Path("evals/results")
 
+# Checkpoints of finished evaluations, by the SHA-256 of their bytes: the raw record that the
+# saved scores come from. A run never writes to one, so new runs need a new checkpoint.
+CLOSED_CHECKPOINTS = {
+    "e40e22b52b96e4576ce8ea3a9829fa1cd2cc8683a8644c10b419185548cfcc3f":
+        "the Phase 7C agent benchmark runs (closed 2026-12-25)",
+    "4f54470c58f4f02c8ed2011701baa06e89dff58bb6c45d8c5267dbd0cacb2906":
+        "the Phase 7C extraction answers (closed 2026-12-25)",
+}  # fmt: skip
+
+
+def refuse_closed(path: Path) -> None:
+    """Stop before anything is appended to the checkpoint of a finished evaluation."""
+    if path.exists() and (what := CLOSED_CHECKPOINTS.get(_file_sha(path))):
+        raise SystemExit(f"{path} holds {what}; it is never written again. New runs go to a "
+                         "new checkpoint (docs/evals.md, 'Evaluator fixes after 7C').")  # fmt: skip
+
+
+def _file_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
 
 def _git(*args: str) -> str:
     result = subprocess.run(["git", *args], capture_output=True, text=True, check=False)

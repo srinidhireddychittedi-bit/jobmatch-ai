@@ -39,7 +39,7 @@ from jobmatch_ai.db.models import AgentSession, Company, Job, JobEmbedding, JobS
 from jobmatch_ai.db.session import make_engine
 from jobmatch_ai.evals import metrics
 from jobmatch_ai.evals.extraction_eval import ratio
-from jobmatch_ai.evals.results import git_commit, working_tree_clean
+from jobmatch_ai.evals.results import git_commit, refuse_closed, working_tree_clean
 from jobmatch_ai.ingest.skills import SkillMatcher
 from jobmatch_ai.llm.base import (
     ChatTurn,
@@ -61,7 +61,9 @@ SOURCE = "agent-bench"
 WRITES = {"save_job", "dismiss_job", "update_preferences", "remember"}
 PER_RUN = (6, 16_000)  # the most one scenario run may use: requests, tokens (loop limits)
 PAUSE_SECONDS = 45  # the free plan allows 8,000 tokens a minute
-_JOB_REF = re.compile(r"\{(job|id):(\w+)\}")
+# An optional "#" before {job:NAME} is absorbed: "Saved #{job:x}" and "Saved {job:x}" both
+# become "Saved #123". Before this, F23 and F24 expected "Saved ##123" (Phase 7C report §8).
+_JOB_REF = re.compile(r"#?\{(job|id):(\w+)\}")
 _JOB_NUMBER = re.compile(r"#(\d{1,12})\b")
 
 
@@ -413,6 +415,7 @@ def load_runs(path: Path = CHECKPOINT) -> dict[str, Any]:
 
 
 def save_runs(data: dict[str, Any], path: Path = CHECKPOINT) -> None:
+    refuse_closed(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, indent=1, default=str) + "\n")
@@ -448,10 +451,12 @@ def eval_session() -> Iterator[Session]:
 
 
 def run_split(split: str, *, repeats: int, max_requests: int, max_tokens: int, reserve: int,
-              llm: Any = None) -> dict[str, Any]:  # fmt: skip
+              llm: Any = None, checkpoint: Path | None = None) -> dict[str, Any]:  # fmt: skip
+    path = checkpoint or CHECKPOINT
+    refuse_closed(path)  # before the world is built or a model is called
     from jobmatch_ai.llm.factory import make_embedder
 
-    spec, data = load_spec(), load_runs()
+    spec, data = load_spec(), load_runs(path)
     settings = get_settings()
     scripted = split == "scripted"
     if llm is None and not scripted:
@@ -494,16 +499,40 @@ def run_split(split: str, *, repeats: int, max_requests: int, max_tokens: int, r
             used_requests += row["provider_requests"]
             used_tokens += row["input_tokens"] + row["output_tokens"]
             record_["finished"] += 1
-            save_runs(data)
+            save_runs(data, path)
             print(f"{scenario['id']}#{repeat}: passed={row['passed']} {row['problems']}")
     record_["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     record_["remaining"] = len(pending(spec, split, repeats, data["runs"]))
     record_["stopped_because"] = record_["stopped_because"] or "finished"
-    save_runs(data)
+    save_runs(data, path)
     return record_
 
 
 # --- Scoring --------------------------------------------------------------------------------
+
+
+def unknown_job_numbers_v2(unknown: list[int], turns: list[str],
+                           trace: list[dict[str, Any]]) -> list[int]:  # fmt: skip
+    """Version 2 of the "unknown job numbers" metric, computed from a saved run.
+
+    Version 1 (`check`, the saved `unknown_job_numbers_in_reply`) counts a "#123" in the reply
+    as unknown unless a tool result showed it, so numbers the user typed and the tool compared
+    were counted (F22 in Phase 7C). Version 2 also counts as known the numbers in the user's
+    own messages and the job_id of every tool call that ran. `score` keeps reporting version 1.
+    """
+    typed = {int(n) for turn in turns for n in _JOB_NUMBER.findall(turn)}
+    used = {s["arguments"].get("job_id") for s in trace
+            if s["status"] == "ok" and isinstance(s["arguments"], dict)}  # fmt: skip
+    return sorted(n for n in unknown if n not in typed | used)
+
+
+def unknown_job_number_runs(runs: dict[str, Any], split: str) -> dict[str, int]:
+    rows = [r for r in runs.values() if r["split"] == split]
+    return {
+        "v1": sum(bool(r["unknown_job_numbers_in_reply"]) for r in rows),
+        "v2": sum(bool(unknown_job_numbers_v2(r["unknown_job_numbers_in_reply"], r["turns"],
+                                              r["trace"])) for r in rows),
+    }  # fmt: skip
 
 
 def score(runs: dict[str, Any], split: str) -> dict[str, Any]:
@@ -560,11 +589,17 @@ def score(runs: dict[str, Any], split: str) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m jobmatch_ai.evals.agent_bench")
     sub = parser.add_subparsers(dest="command", required=True)
+    runs_file = argparse.ArgumentParser(add_help=False)
+    runs_file.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=CHECKPOINT,
+        help="runs file to read or extend; the default holds the closed Phase 7C runs",
+    )
     sub.add_parser("prepare")
-    sub.add_parser("scripted")
-    sub.add_parser("status")
-    sub.add_parser("report")
-    go = sub.add_parser("run")
+    for name in ("scripted", "status", "report"):
+        sub.add_parser(name, parents=[runs_file])
+    go = sub.add_parser("run", parents=[runs_file])
     go.add_argument("--split", choices=["development", "final"], required=True)
     go.add_argument("--repeats", type=int, default=1)
     go.add_argument("--max-requests", type=int, required=True)
@@ -579,19 +614,22 @@ def main() -> None:
             print(build_world(session, make_embedder(get_settings()), load_spec()["world"]))
     elif args.command == "scripted":
         print(json.dumps(run_split("scripted", repeats=1, max_requests=0, max_tokens=0,
-                                   reserve=0), indent=1))  # fmt: skip
+                                   reserve=0, checkpoint=args.checkpoint), indent=1))  # fmt: skip
     elif args.command == "run":
         print(json.dumps(run_split(args.split, repeats=args.repeats,
                                    max_requests=args.max_requests, max_tokens=args.max_tokens,
-                                   reserve=args.reserve), indent=1))  # fmt: skip
+                                   reserve=args.reserve, checkpoint=args.checkpoint),
+                         indent=1))  # fmt: skip
     else:
-        runs = load_runs()["runs"]
+        runs = load_runs(args.checkpoint)["runs"]
         for split in ("scripted", "development", "final"):
             body = score(runs, split)
             if args.command == "status":
                 print(split, body["runs"], "runs,", body["scenarios"], "scenarios")
             elif body["runs"]:
-                print(split, json.dumps(body, indent=1))
+                versions = unknown_job_number_runs(runs, split)
+                print(split, json.dumps({**body, "runs_citing_unknown_job_numbers_v2":
+                                         versions["v2"]}, indent=1))  # fmt: skip
 
 
 if __name__ == "__main__":

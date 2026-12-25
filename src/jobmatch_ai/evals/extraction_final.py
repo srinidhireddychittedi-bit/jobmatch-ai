@@ -37,7 +37,7 @@ from jobmatch_ai.evals.extraction_eval import (
     ratio,
 )
 from jobmatch_ai.evals.live import RecordingLLM, redact
-from jobmatch_ai.evals.results import git_commit, working_tree_clean
+from jobmatch_ai.evals.results import git_commit, refuse_closed, working_tree_clean
 from jobmatch_ai.ingest import extraction
 from jobmatch_ai.ingest.extraction import JobExtraction, build_messages, ground
 from jobmatch_ai.ingest.skills import SkillMatcher, skill_key, vocabulary_version
@@ -60,6 +60,11 @@ SOURCE_FILES = ("ingest/extraction.py", "ingest/skills.py", "ingest/skills_vocab
 TOKENS_PER_MINUTE = 8000
 ESTIMATED_TOKENS = 2700  # per posting, from the backfill (docs/ingestion.md)
 STAGES = ("A: model answer", "B: after grounding", "C: after vocabulary")
+# Scorer versions. v1 is what Phase 7C ran: it leaves out a whole posting whose label skips any
+# field. v2 leaves out only the named fields, as the metric definition below says. A protocol
+# names its scorer; one that names none (the Phase 7C protocol) is scored with v1.
+POSTING_SKIP = "posting-skip-v1"
+FIELD_SKIP = "field-skip-v2"
 
 METRICS = {
     "validity": "answers that parsed against the schema (first try or after the one retry) "
@@ -121,6 +126,7 @@ def freeze(path: Path = PROTOCOL) -> dict[str, Any]:
         "working_tree_clean": working_tree_clean(),
         "fingerprint": fingerprint(),
         "stages": STAGES,
+        "scorer": FIELD_SKIP,
         "metric_definitions": METRICS,
         "acceptance": ACCEPTANCE,
         "rules": [
@@ -154,6 +160,18 @@ def drift(frozen: dict[str, Any], current: dict[str, Any]) -> list[str]:
     sources = frozen.get("source_sha", {})
     changed += [k for k, v in sources.items() if current.get("source_sha", {}).get(k) != v]
     return changed
+
+
+def scorer_of(protocol: dict[str, Any]) -> str:
+    return str(protocol.get("scorer", POSTING_SKIP))
+
+
+def left_out(label: Labels, scorer: str) -> bool:
+    """Whether a labelled posting is left out of the score. Under v2 a skipped field is left
+    out by compare_fields alone, and the rest of the posting is scored."""
+    if scorer not in (POSTING_SKIP, FIELD_SKIP):
+        raise ValueError(f"unknown scorer {scorer!r}")
+    return scorer == POSTING_SKIP and bool(label.skip)
 
 
 def holdout_keys() -> list[str]:
@@ -196,6 +214,7 @@ def load_checkpoint(path: Path = CHECKPOINT) -> dict[str, Any]:
 
 
 def write_checkpoint(data: dict[str, Any], path: Path = CHECKPOINT) -> None:
+    refuse_closed(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, indent=1) + "\n")
@@ -213,6 +232,7 @@ def plan(pending: int, max_requests: int, requests_left: int | None, reserve: in
 
 
 def run(session: Session, *, max_requests: int, reserve: int, llm: Any = None) -> dict[str, Any]:
+    refuse_closed(CHECKPOINT)  # 7C's answers: even a run with nothing pending would add to them
     protocol = check_frozen()
     if not LABELS.exists():
         raise SystemExit(f"{LABELS} is missing: labels come before model answers")
@@ -307,8 +327,8 @@ def subgroup(raw_text: str, source: str) -> dict[str, str]:
     }  # fmt: skip
 
 
-def score_answers(session: Session, answers: dict[str, Any], labels: dict[str, Labels]
-                  ) -> dict[str, Any]:  # fmt: skip
+def score_answers(session: Session, answers: dict[str, Any], labels: dict[str, Labels],
+                  scorer: str = POSTING_SKIP) -> dict[str, Any]:  # fmt: skip
     from jobmatch_ai.ingest.enrich import payload_to_raw
 
     matcher = SkillMatcher(session)
@@ -329,7 +349,7 @@ def score_answers(session: Session, answers: dict[str, Any], labels: dict[str, L
     vocabulary = Counter[str]()
     for key, entry in answers.items():
         want = labels.get(key)
-        if want is None or want.skip or key not in jobs:
+        if want is None or left_out(want, scorer) or key not in jobs:
             errors["unlabelled_or_skipped"] += 1
             continue
         if entry["answer"] is None:

@@ -412,7 +412,9 @@ the official numbers were seen, with the thresholds unchanged.
    pilot scorer skips only the named field; and the labels skip 39 fields in 27 postings. So 27
    postings, with all their skills and other fields, were dropped from the official score. The
    post-hoc view runs the same frozen scoring code with a skip list that only removes the named
-   fields (`FieldSkips` in [phase7c_final.py](../../src/jobmatch_ai/evals/phase7c_final.py)).
+   fields (`FieldSkips` in [phase7c_final.py](../../src/jobmatch_ai/evals/phase7c_final.py);
+   since 2026-12-25 the same rule is the versioned scorer `field-skip-v2`, which reproduces this
+   view exactly).
    Effect: the verdicts don't change (7 of 7 met); the sample grows from 33 to 60 postings.
 2. **Agent: doubled "#" in two expected replies** (F23, F24; §7). Re-judged only where that was
    the run's sole problem, against the saved reply: 6 runs change from fail to pass; 75 → 81 of
@@ -503,8 +505,10 @@ Nothing was changed in the evaluated application. Supported by these results:
 Not supported: changing prompts, thresholds or grounding rules because of these numbers
 (that would make the holdout a development set), or claiming the guard's value in real use.
 
-Items 1 and 5, the unknown-job-number metric and two ingestion safeguards are planned in
-[fix-plan-7c.md](../fix-plan-7c.md) (not implemented; the results above stay as they are).
+Items 1 and 5, the unknown-job-number metric and two ingestion safeguards were implemented
+afterwards (2026-12-25, [fix-plan-7c.md](../fix-plan-7c.md)). They change future runs and
+future scoring only: every number in this report stays as it was, and is checked by the golden
+tests and `phase7c_final verify` (§13). No run was repeated.
 
 ## 12. Vocabulary failure types (development data, before the freeze)
 
@@ -533,12 +537,24 @@ uv run python -m jobmatch_ai.evals.extraction_final check             # pipeline
 uv run python -m jobmatch_ai.evals.run --suite extraction_final       # official extraction score
 uv run python -m jobmatch_ai.evals.agent_bench report                 # official agent score
 uv run python -m jobmatch_ai.evals.phase7c_final                      # intervals, post-hoc, charts
+uv run python -m jobmatch_ai.evals.phase7c_final verify               # recompute; compare with the saved files
 uv run python -m jobmatch_ai.evals.charts_7c --extraction evals/results/extraction_final_20261224_193754_7ee8cd5.json
 ```
 
 Scoring needs the development database (the holdout postings, the vocabulary) and reads the
 agent database `jobmatch_agent_eval` only for the manual checks in §7. Bootstrap: 10,000 rounds,
 seed 0. Charts: `docs/experiments/charts/7c_*.svg`, each with its numbers in a `.csv` next to it.
+
+`verify` reads the development database inside a read-only transaction and prints "identical"
+or the keys that differ. `tests/test_phase7c_golden.py` checks, without any database, that the
+saved agent runs still score 75 of 84 (81 of 84 post-hoc) and that the saved extraction files
+agree with each other. If a later change to the code breaks either, the change altered how these
+results are computed: add a new version next to the old one. The code the runs used is commit
+`7ee8cd5`.
+
+The two raw checkpoints (`agent_bench_runs.json`, `extraction_final_answers.json`) are closed:
+`run` refuses to write to them, even with nothing left to run, so the inputs of these commands
+stay as they were ([evals.md](../evals.md#evaluator-fixes-after-7c-2026-12-25)).
 
 ## 14. Limitations
 
