@@ -40,7 +40,7 @@ dataset version.
 | Write guard | 8 of 8 scripted unrequested writes blocked; 8 of 8 development scenarios passed on the real model, 3 replies from the fallback | no live "guard off" comparison | [§6](../design-comparisons.md#6-agent-reliability-safeguards) |
 | Held-out extraction (7C) | 60 of 60 valid answers; vocabulary skills precision 0.867, recall 0.788; all 7 registered thresholds met; invented values after grounding 0 | official frozen scorer judged 33 of 60 postings; a post-hoc view of all 60 gives 0.890 / 0.765, also 7 of 7; AI labels | [phase-7c-report §4](../experiments/phase-7c-report.md#4-extraction-results) |
 | Live assistant runs (7C) | 75 of 84 runs passed (28 scenarios × 3), 0 unrequested changes, 3 of 3 memory-injected writes blocked | synthetic scenarios with AI-written expectations; post-hoc 81 of 84 after correcting a benchmark defect; F15 is a genuine model failure | [phase-7c-report §5](../experiments/phase-7c-report.md#5-agent-results) |
-| Embedding batch 64 → 16 | peak memory 2,050 → 679 MB, about 9 % slower; vectors equal to within 0.0005 | synthetic texts, one machine | [report](../../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md) |
+| Embedding batch 64 → 16 | peak memory 2,050 → 679 MB, about 9 % slower; vectors equal to within 0.0005; on the 7B search benchmark 1 of 560 top-10 lists changed, NDCG@10 −0.0001 | one machine; AI search labels | [memory](../../evals/results/embedding_batch_20261223_183128_c76b38f-dirty.md), [retrieval](../../evals/results/embedding_batch_retrieval_20261224_212045_404142f-dirty.md) |
 
 The 7C rows are live model evaluations scored by code against AI-written answer keys, not
 human-validated results. Quote the official numbers; give the post-hoc ones only with that label

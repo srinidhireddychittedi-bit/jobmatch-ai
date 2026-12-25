@@ -1,11 +1,13 @@
 """Tests for settings loading and validation."""
 
+import json
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
 from jobmatch_ai.config import Settings
+from jobmatch_ai.ingest.sync import EMBED_COMMIT_EVERY
 
 
 def test_environment_variable_overrides_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -54,3 +56,14 @@ def test_production_refuses_a_missing_or_short_signing_secret() -> None:
     with pytest.raises(ValidationError, match="JWT_SECRET"):
         Settings(_env_file=None, environment="production", jwt_secret="short")
     assert Settings(_env_file=None, environment="production", jwt_secret="x" * 32)
+
+
+def test_the_embedding_batch_size_is_the_one_whose_search_results_were_checked() -> None:
+    # A new batch size, chunk size or model needs a new run of
+    # experiments/embedding_batch_retrieval.py (docs/fix-plan-7c.md, item 7).
+    settings = Settings(_env_file=None)
+    newest = max(Path("evals/results").glob("embedding_batch_retrieval_*.json"))
+    checked = json.loads(newest.read_text())
+    assert f"b{settings.embedding_batch_size}" in checked["comparisons"]
+    assert checked["configuration"]["chunk"] == EMBED_COMMIT_EVERY
+    assert checked["configuration"]["model"] == settings.embedding_model
